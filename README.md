@@ -1,3 +1,4 @@
 # TEAM 13
 
-Laget av ...
+Laget av:
+ - Christoffer I. Hennie
