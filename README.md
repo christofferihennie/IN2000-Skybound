@@ -3,3 +3,4 @@
 Laget av:
  - Christoffer I. Hennie
  - Maria M. Andersen
+ - Halvard Nese
