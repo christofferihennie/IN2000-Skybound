@@ -2,6 +2,8 @@
 
 Vi har valgt case 1
 
+Fra branch b
+
 Laget av:
  - Christoffer I. Hennie
  - Maria M. Andersen
