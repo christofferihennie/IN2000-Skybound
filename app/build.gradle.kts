@@ -5,6 +5,8 @@ plugins {
 
     id("kotlin-kapt")
     id("com.google.dagger.hilt.android")
+
+    kotlin("plugin.serialization") version "1.9.22"
 }
 
 android {
@@ -40,6 +42,11 @@ android {
     buildFeatures {
         compose = true
     }
+    packagingOptions {
+        resources {
+            excludes.add("META-INF/**")
+        }
+    }
 }
 
 dependencies {
@@ -60,9 +67,12 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 
+
     // Hilt
     implementation(libs.hilt.android)
     kapt(libs.hilt.android.compiler)
+    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
 
     // Ktor
     implementation(libs.ktor.client.core)
@@ -70,6 +80,11 @@ dependencies {
     implementation(libs.ktor.client.content.negotiation)
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.ktor.client.logging)
+
+    // netCDF to read GRIB files
+    implementation("edu.ucar:netcdf4:5.7.0")
+    implementation("edu.ucar:grib:5.7.0")
+    implementation("com.google.guava:guava:33.0.0-jre")
 }
 
 kapt {

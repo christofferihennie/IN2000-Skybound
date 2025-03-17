@@ -16,8 +16,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven {
+            url = uri("https://artifacts.unidata.ucar.edu/repository/unidata-all/")
+        }
     }
 }
-
 rootProject.name = "mvp"
 include(":app")

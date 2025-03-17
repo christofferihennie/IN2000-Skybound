@@ -3,9 +3,9 @@ package no.uio.ifi.in2000.team_13.mvp
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import kotlinx.coroutines.runBlocking
-import no.uio.ifi.in2000.team_13.mvp.data.groundForecast.NowForecastDataSource
+import no.uio.ifi.in2000.team_13.mvp.data.datasource.groundForecast.NowForecastDataSource
+import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.junit.Assert.*
 
 class KtorResponseTest {
 
