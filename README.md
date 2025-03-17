@@ -1,8 +1,6 @@
 # TEAM 13
 
-Vi har valgt case 1
-
-Fra branch b
+Team 13 har valgt case 1 - Rakettoppskyting
 
 Laget av:
  - Christoffer I. Hennie
