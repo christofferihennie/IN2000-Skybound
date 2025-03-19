@@ -42,9 +42,10 @@ android {
     buildFeatures {
         compose = true
     }
-    packagingOptions {
+    packaging {
         resources {
-            excludes.add("META-INF/**")
+            excludes += "META-INF/third-party-licenses/**"
+            excludes += "META-INF/DEPENDENCIES"
         }
     }
 }
@@ -81,10 +82,10 @@ dependencies {
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.ktor.client.logging)
 
-    // netCDF to read GRIB files
-    implementation("edu.ucar:netcdf4:5.7.0")
+    // NetCDF
+    implementation("edu.ucar:cdm-core:5.7.0")
     implementation("edu.ucar:grib:5.7.0")
-    implementation("com.google.guava:guava:33.0.0-jre")
+    implementation("com.google.guava:guava:33.0.0-android")
 }
 
 kapt {
