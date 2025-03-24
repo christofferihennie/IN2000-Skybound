@@ -7,11 +7,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.hilt.navigation.compose.hiltViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import no.uio.ifi.in2000.team_13.mvp.ui.testing.TestingScreen
 import no.uio.ifi.in2000.team_13.mvp.ui.theme.MvpTheme
 
 @AndroidEntryPoint
@@ -22,28 +21,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             MvpTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
+                    TestingScreen(
+                        modifier = Modifier.padding(innerPadding),
+                        viewModel = hiltViewModel()
                     )
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    MvpTheme {
-        Greeting("Android")
     }
 }

@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.mvp.data.groundForecast
+package no.uio.ifi.in2000.team_13.mvp.data.datasource.groundForecast
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
