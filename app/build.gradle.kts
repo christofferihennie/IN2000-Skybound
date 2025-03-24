@@ -75,6 +75,9 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 
+    testImplementation(libs.hilt.android.testing)
+    kaptTest(libs.hilt.compiler)
+
     // Ktor
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.cio)
@@ -85,7 +88,10 @@ dependencies {
     // NetCDF
     implementation("edu.ucar:cdm-core:5.7.0")
     implementation("edu.ucar:grib:5.7.0")
-    implementation("com.google.guava:guava:33.0.0-android")
+    implementation("com.google.guava:guava:31.1-jre")
+
+    // Better datetime library
+    implementation(libs.kotlinx.datetime)
 }
 
 kapt {
