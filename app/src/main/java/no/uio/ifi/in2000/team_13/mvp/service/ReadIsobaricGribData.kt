@@ -9,8 +9,8 @@ import ucar.unidata.geoloc.LatLonPoint
 import java.io.File
 import javax.inject.Inject
 import kotlin.math.atan2
+import kotlin.math.hypot
 import kotlin.math.ln
-import kotlin.math.sqrt
 
 class ReadIsobaricGribData @Inject constructor() {
 
@@ -23,7 +23,7 @@ class ReadIsobaricGribData @Inject constructor() {
         val windDirection: Double? = if (windU != null && windV != null) Math.toDegrees(
             atan2(windU, windV)
         ) else null,
-        val windSpeed: Double? = if (windU != null && windV != null) sqrt(windU * windU + windV * windV) else null
+        val windSpeed: Double? = if (windU != null && windV != null) hypot(windU, windV) else null
     )
 
 
@@ -79,7 +79,7 @@ class ReadIsobaricGribData @Inject constructor() {
                         )
                     } else {
                         Log.w(
-                            "IsobaricGribForecastRepository",
+                            "ReadIsobaricGribData",
                             "Skipping level $level - temperature value is null"
                         )
                     }
@@ -101,7 +101,7 @@ class ReadIsobaricGribData @Inject constructor() {
 
         if (axisName != null && !axisName.contains("pressure") && !axisName.contains("isobaric")) {
             Log.w(
-                "IsobaricGribForecastRepository",
+                "ReadIsobaricGribData",
                 "Warning: Vertical axis may not be pressure. Axis name: $axisName",
             )
         }
@@ -121,29 +121,48 @@ class ReadIsobaricGribData @Inject constructor() {
                 return null
             }
 
-            // Get grid information for debugging
             val geoCS = grid.coordinateSystem
 
+            // Get grid information for debugging
+            val gridBounds =
+                "Lat: [${geoCS.yHorizAxis.minValue}-${geoCS.yHorizAxis.maxValue}], " +
+                        "Lon: [${geoCS.xHorizAxis.minValue}-${geoCS.xHorizAxis.maxValue}]"
+            Log.d(
+                "ReadIsobaricGribData",
+                "Grid bounds: $gridBounds, Point: ${point.latitude}, ${point.longitude}",
+            )
+
             // Try with original coordinates
-            var dataIndex = geoCS.findXYindexFromLatLon(point.longitude, point.latitude, null)
+            var dataIndex = geoCS.findXYindexFromLatLon(point.latitude, point.longitude, null)
+            Log.d("ReadIsobaricGribData", "XYIndex: ${dataIndex[0]}, ${dataIndex[1]}")
+
 
             // If not found, try with normalized longitude
             if (dataIndex[0] < 0 || dataIndex[1] < 0) {
                 // Normalize longitude to 0-360 range
                 val normLon = (point.longitude % 360 + 360) % 360
                 dataIndex = geoCS.findXYindexFromLatLon(normLon, point.latitude, null)
+                Log.d("ReadIsobaricGribData", "Normalized longitude: $normLon")
             }
 
             // If still not found, find nearest point
             if (dataIndex[0] < 0 || dataIndex[1] < 0) {
+                Log.w(
+                    "ReadIsobaricGribData",
+                    "Point (x=${dataIndex[0]}, y=${dataIndex[1]}) not found in grid"
+                )
 
                 // Find nearest valid point (simplified approach)
                 val latIdx = (geoCS.yHorizAxis.size / 2).coerceAtLeast(0).toInt()
                 val lonIdx = (geoCS.xHorizAxis.size / 2).coerceAtLeast(0).toInt()
                 dataIndex = intArrayOf(lonIdx, latIdx)
+                Log.d(
+                    "ReadIsobaricGribData",
+                    "Using nearest point: x=${dataIndex[0]}, y=${dataIndex[1]}"
+                )
             } else {
                 Log.w(
-                    "IsobaricGribForecastRepository",
+                    "ReadIsobaricGribData",
                     "Found grid indices: x=${dataIndex[0]}, y=${dataIndex[1]}"
                 )
             }
@@ -162,7 +181,7 @@ class ReadIsobaricGribData @Inject constructor() {
             return value
         } catch (e: Exception) {
             Log.e(
-                "IsobaricGribForecastRepository",
+                "ReadIsobaricGribData",
                 "Error getting value from grid ${grid.name}: ${e.message}",
             )
             return null
