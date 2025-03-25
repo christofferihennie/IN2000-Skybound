@@ -12,24 +12,28 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import no.uio.ifi.in2000.team_13.mvp.data.repository.isobaricGribForecast.IsobaricGribForecastRepository
+import no.uio.ifi.in2000.team_13.mvp.utils.SimpleCoordinateStorage
 import javax.inject.Inject
 
 @HiltViewModel
 class TestingScreenViewModel @Inject constructor(
-    private val isobaricgribRepository: IsobaricGribForecastRepository
+    private val isobaricgribRepository: IsobaricGribForecastRepository,
+    private val simpleCoordinateStorage: SimpleCoordinateStorage
 ) : ViewModel() {
 
     data class TestUiState(
         val isLoading: Boolean = true,
         val error: String = "",
-        val data: IsobaricGribForecast?
+        val data: IsobaricGribForecast?,
+        val coordinates: Pair<Double, Double>
     )
 
     private val _testingData: MutableStateFlow<TestUiState> = MutableStateFlow<TestUiState>(
         TestUiState(
             isLoading = true,
             error = "",
-            data = null
+            data = null,
+            coordinates = simpleCoordinateStorage.getCoordinates()
         )
     )
 
@@ -39,15 +43,16 @@ class TestingScreenViewModel @Inject constructor(
         fetchIsobaricgribData()
     }
 
-    private fun fetchIsobaricgribData() {
+    fun fetchIsobaricgribData() {
         viewModelScope.launch {
             try {
                 _testingData.update { it.copy(isLoading = true) }
+                val coordinates: Pair<Double, Double> = simpleCoordinateStorage.getCoordinates()
                 val data =
                     isobaricgribRepository.getIsobaricGribForecast(
                         Clock.System.now(),
-                        59.9434,
-                        10.7180
+                        coordinates.first,
+                        coordinates.second
                     )
                 Log.d("Isobaricgrib", "Data: $data")
                 _testingData.update { it.copy(data = data) }
@@ -58,5 +63,9 @@ class TestingScreenViewModel @Inject constructor(
                 _testingData.update { it.copy(isLoading = false) }
             }
         }
+    }
+
+    fun updateCoordinates(lat: Double, lon: Double) {
+        simpleCoordinateStorage.saveCoordinates(lat, lon)
     }
 }
