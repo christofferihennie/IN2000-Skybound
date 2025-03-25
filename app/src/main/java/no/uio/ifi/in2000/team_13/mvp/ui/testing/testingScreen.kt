@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -38,7 +39,7 @@ fun TestingScreen(modifier: Modifier = Modifier, viewModel: TestingScreenViewMod
             .padding(horizontal = 16.dp)
     ) {
         Text(
-            text = "Coordinates ${state.data?.coordinates}",
+            text = "Coordinates ${state.isobaricGribForecast?.coordinates}",
             modifier = Modifier
                 .align(alignment = Alignment.CenterHorizontally)
         )
@@ -81,22 +82,52 @@ fun TestingScreen(modifier: Modifier = Modifier, viewModel: TestingScreenViewMod
                 Button(onClick = { viewModel.updateCoordinates(lat.toDouble(), lon.toDouble()) }) {
                     Text("Save coordinates")
                 }
-                Button(onClick = { viewModel.fetchIsobaricgribData() }) {
+                Button(onClick = { viewModel.fetchAllData() }) {
                     Text("Fetch data")
                 }
             }
         }
         Text(
-            text = "Dataset: ${state.data?.time.toString()}",
+            text = "Dataset: ${state.isobaricGribForecast?.time.toString()}",
             modifier = Modifier
                 .align(alignment = Alignment.CenterHorizontally)
         )
-        LazyColumn {
-            items(state.data?.forecast.orEmpty().reversed()) { data ->
-                Text(
-                    text = "${data.height} ${state.data?.units?.get("height")}: ${data.temperature} °C, ${data.windSpeed} m/s, ${data.windDirection}°",
-                    modifier = Modifier.padding(16.dp)
-                )
+        Column(Modifier.fillMaxSize()) {
+            Text(
+                text = "Isobarc Grib Forecast",
+                modifier = Modifier.padding(16.dp),
+                fontSize = MaterialTheme.typography.headlineSmall.fontSize,
+                fontStyle = MaterialTheme.typography.headlineMedium.fontStyle
+            )
+            LazyColumn(Modifier.weight(1f)) {
+                items(state.isobaricGribForecast?.forecast.orEmpty().reversed()) { data ->
+                    Text(
+                        text = "${data.height} ${state.isobaricGribForecast?.units?.get("height")}: ${data.temperature} °C, ${data.windSpeed} m/s, ${data.windDirection}°",
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            }
+            Text(
+                text = "Now Forecast",
+                modifier = Modifier.padding(16.dp),
+                fontSize = MaterialTheme.typography.headlineSmall.fontSize,
+                fontStyle = MaterialTheme.typography.headlineMedium.fontStyle
+            )
+            LazyColumn(Modifier.weight(1f)) {
+                items(state.nowForecast?.properties?.timeseries.orEmpty()) { data ->
+                    Text("Now forecast: $data")
+                }
+            }
+            Text(
+                text = "Location Forecast",
+                modifier = Modifier.padding(16.dp),
+                fontSize = MaterialTheme.typography.headlineSmall.fontSize,
+                fontStyle = MaterialTheme.typography.headlineMedium.fontStyle
+            )
+            LazyColumn(Modifier.weight(1f)) {
+                items(state.locationForecast?.properties?.timeseries.orEmpty()) { data ->
+                    Text("Now forecast: $data")
+                }
             }
         }
     }
