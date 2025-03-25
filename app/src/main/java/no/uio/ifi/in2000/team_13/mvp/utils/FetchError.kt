@@ -5,4 +5,4 @@ class FetchError(source: String, code: Int, reason: String) :
         "Failed to fetch data from $source. " +
                 "\n\t Response resolved with the http code: $code. " +
                 "\n\t Reason: $reason"
-    );
+    )
