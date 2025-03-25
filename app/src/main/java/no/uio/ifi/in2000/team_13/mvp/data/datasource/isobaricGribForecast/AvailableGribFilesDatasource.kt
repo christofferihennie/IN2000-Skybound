@@ -6,7 +6,7 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import no.uio.ifi.in2000.team_13.mvp.data.datasource.isobaricGribForecast.responseModel.AvailableGribFileResponse
-import no.uio.ifi.in2000.team_13.mvp.helper.FetchError
+import no.uio.ifi.in2000.team_13.mvp.utils.FetchError
 import javax.inject.Inject
 
 class AvailableGribFilesDatasource @Inject constructor(

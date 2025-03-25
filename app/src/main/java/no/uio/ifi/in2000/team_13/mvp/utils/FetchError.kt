@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.mvp.helper
+package no.uio.ifi.in2000.team_13.mvp.utils
 
 class FetchError(source: String, code: Int, reason: String) :
     Exception(
