@@ -6,6 +6,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
+import io.ktor.client.plugins.BrowserUserAgent
+import io.ktor.client.plugins.UserAgent
 import io.ktor.client.plugins.cache.HttpCache
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
@@ -27,6 +29,11 @@ object KtorClient {
                 })
             }
             install(HttpCache)
+            install(UserAgent) {
+                agent = "IN2000 Team 13 - chrisihe@ifi.uio.no"
+            }
+            BrowserUserAgent()
+            expectSuccess = true
         }
     }
 }

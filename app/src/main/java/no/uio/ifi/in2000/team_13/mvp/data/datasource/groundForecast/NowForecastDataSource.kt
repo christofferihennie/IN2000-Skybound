@@ -16,19 +16,20 @@ class NowForecastDataSource @Inject constructor(private val httpClient: HttpClie
         var statusCode: Int = 400
 
         return try {
-            val request: HttpResponse = httpClient.get(_baseURL) {
+            val response: HttpResponse = httpClient.get(_baseURL) {
                 url {
                     parameters.append("lat", lat.toString())
                     parameters.append("lon", lon.toString())
                 }
             }
 
-            statusCode = request.status.value
-            val response: NowForecastResponse = request.body()
+            statusCode = response.status.value
+            val parsedResponse: NowForecastResponse = response.body()
 
-            Log.d("NowForecastDataSource", "Response: $response")
+            Log.d("NowForecastDataSource", "Response: $parsedResponse")
+            Log.d("NowForecastDataSource", "Headers: ${response.headers}")
 
-            response
+            parsedResponse
         } catch (exception: Exception) {
             Log.e(
                 "${NowForecastDataSource::class.simpleName}",

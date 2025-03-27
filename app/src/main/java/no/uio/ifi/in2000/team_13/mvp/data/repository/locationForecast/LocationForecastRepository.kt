@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team_13.mvp.data.repository.locationForecast
 
 import android.util.Log
+import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.mvp.data.datasource.locationForecast.LocationForecastDataSource
 import no.uio.ifi.in2000.team_13.mvp.model.locationForecast.LocationForecastResponse
 import javax.inject.Inject
@@ -12,6 +13,21 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
             locationForecastDataSource.fetchNowForecast(lat, lon)
         } catch (e: Exception) {
             Log.e("LocationForecastRepository", "Error fetching location forecast: ${e.message}")
+            throw e
+        }
+    }
+
+    suspend fun getPressureAtSeaLevel(time: Instant, lat: Double, lon: Double): Double {
+        return try {
+            val locationForecast = getLocationForecast(lat, lon)
+            val dataAtSelectedTime =
+                locationForecast.properties.timeseries.firstOrNull { it.time == time }?.data?.instant?.details
+
+            dataAtSelectedTime?.airPressureAtSeaLevel ?: 1013.25
+        } catch (e: Exception) {
+            Log.e(
+                "LocationForecastRepository", "Error fetching pressure at sea level: ${e.message}"
+            )
             throw e
         }
     }
