@@ -40,13 +40,11 @@ fun TestingScreen(modifier: Modifier = Modifier, viewModel: TestingScreenViewMod
     ) {
         Text(
             text = "Coordinates ${state.isobaricGribForecast?.coordinates}",
-            modifier = Modifier
-                .align(alignment = Alignment.CenterHorizontally)
+            modifier = Modifier.align(alignment = Alignment.CenterHorizontally)
         )
         Column {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 TextField(
@@ -55,8 +53,7 @@ fun TestingScreen(modifier: Modifier = Modifier, viewModel: TestingScreenViewMod
                         lat = it
                     },
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Done
+                        keyboardType = KeyboardType.Number, imeAction = ImeAction.Done
                     ),
                     modifier = Modifier.weight(1f),
                     label = { Text("Latitude") },
@@ -67,17 +64,14 @@ fun TestingScreen(modifier: Modifier = Modifier, viewModel: TestingScreenViewMod
                         lon = it
                     },
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Done
+                        keyboardType = KeyboardType.Number, imeAction = ImeAction.Done
                     ),
                     modifier = Modifier.weight(1f),
                     label = { Text("Longitude") },
                 )
             }
             Row(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 Button(onClick = { viewModel.updateCoordinates(lat.toDouble(), lon.toDouble()) }) {
                     Text("Save coordinates")
@@ -89,8 +83,7 @@ fun TestingScreen(modifier: Modifier = Modifier, viewModel: TestingScreenViewMod
         }
         Text(
             text = "Dataset: ${state.isobaricGribForecast?.time.toString()}",
-            modifier = Modifier
-                .align(alignment = Alignment.CenterHorizontally)
+            modifier = Modifier.align(alignment = Alignment.CenterHorizontally)
         )
         Column(Modifier.fillMaxSize()) {
             Text(
