@@ -33,6 +33,7 @@ object KtorClient {
                 agent = "IN2000 Team 13 - chrisihe@ifi.uio.no"
             }
             BrowserUserAgent()
+            expectSuccess = true
         }
     }
 }

@@ -8,8 +8,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import dagger.hilt.android.AndroidEntryPoint
-import no.uio.ifi.in2000.team_13.mvp.ui.home.HomeScreen
+import no.uio.ifi.in2000.team_13.mvp.ui.testing.TestingScreen
 import no.uio.ifi.in2000.team_13.mvp.ui.theme.MvpTheme
 
 @AndroidEntryPoint
@@ -20,7 +21,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             MvpTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    HomeScreen(modifier = Modifier.padding(innerPadding))
+                    // HomeScreen(modifier = Modifier.padding(innerPadding))
+                    TestingScreen(
+                        modifier = Modifier.padding(innerPadding),
+                        viewModel = hiltViewModel()
+                    )
                 }
             }
         }
