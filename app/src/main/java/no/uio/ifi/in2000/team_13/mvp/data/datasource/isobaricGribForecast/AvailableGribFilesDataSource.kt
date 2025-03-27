@@ -9,7 +9,7 @@ import no.uio.ifi.in2000.team_13.mvp.data.datasource.isobaricGribForecast.respon
 import no.uio.ifi.in2000.team_13.mvp.utils.FetchError
 import javax.inject.Inject
 
-class AvailableGribFilesDatasource @Inject constructor(
+class AvailableGribFilesDataSource @Inject constructor(
     private val httpClient: HttpClient
 ) {
 

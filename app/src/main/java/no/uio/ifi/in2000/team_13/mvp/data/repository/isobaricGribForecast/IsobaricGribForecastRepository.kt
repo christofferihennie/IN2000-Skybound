@@ -4,7 +4,7 @@ import IsobaricGribForecast
 import IsobaricGribForecastData
 import android.util.Log
 import kotlinx.datetime.Instant
-import no.uio.ifi.in2000.team_13.mvp.data.datasource.isobaricGribForecast.AvailableGribFilesDatasource
+import no.uio.ifi.in2000.team_13.mvp.data.datasource.isobaricGribForecast.AvailableGribFilesDataSource
 import no.uio.ifi.in2000.team_13.mvp.data.datasource.isobaricGribForecast.IsobaricGribForecastDataSource
 import no.uio.ifi.in2000.team_13.mvp.data.datasource.isobaricGribForecast.responseModel.AvailableGribFileResponse
 import no.uio.ifi.in2000.team_13.mvp.service.ReadIsobaricGribData
@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
 
 class IsobaricGribForecastRepository @Inject constructor(
     private val isobaricgribDataSource: IsobaricGribForecastDataSource,
-    private val availableGribFilesDatasource: AvailableGribFilesDatasource,
+    private val availableGribFilesDatasource: AvailableGribFilesDataSource,
     private val readIsobaricGribData: ReadIsobaricGribData
 
 ) {
@@ -74,6 +74,4 @@ class IsobaricGribForecastRepository @Inject constructor(
             throw Exception(e)
         }
     }
-
-
 }
