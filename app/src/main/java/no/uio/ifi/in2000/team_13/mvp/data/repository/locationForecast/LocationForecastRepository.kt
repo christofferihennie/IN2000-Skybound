@@ -5,6 +5,7 @@ import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast.LocationForecastDataSource
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LocationForecastResponse
 import javax.inject.Inject
+import kotlin.math.roundToInt
 
 class LocationForecastRepository @Inject constructor(private val locationForecastDataSource: LocationForecastDataSource) {
 
