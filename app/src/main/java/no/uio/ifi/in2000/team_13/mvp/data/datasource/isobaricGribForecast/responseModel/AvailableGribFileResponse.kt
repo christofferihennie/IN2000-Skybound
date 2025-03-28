@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.mvp.data.datasource.isobaricGribForecast.responseModel
+package no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.responseModel
 
 import kotlinx.datetime.Instant
 import kotlinx.serialization.Serializable

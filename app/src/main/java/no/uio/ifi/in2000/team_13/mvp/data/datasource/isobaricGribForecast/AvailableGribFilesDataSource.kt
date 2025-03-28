@@ -1,12 +1,12 @@
-package no.uio.ifi.in2000.team_13.mvp.data.datasource.isobaricGribForecast
+package no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast
 
 import android.util.Log
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
-import no.uio.ifi.in2000.team_13.mvp.data.datasource.isobaricGribForecast.responseModel.AvailableGribFileResponse
-import no.uio.ifi.in2000.team_13.mvp.utils.FetchError
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.responseModel.AvailableGribFileResponse
+import no.uio.ifi.in2000.team_13.ignis.utils.FetchError
 import javax.inject.Inject
 
 class AvailableGribFilesDataSource @Inject constructor(

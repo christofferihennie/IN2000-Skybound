@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.mvp.ui.theme
+package no.uio.ifi.in2000.team_13.ignis.ui.theme
 
 import android.app.Activity
 import android.os.Build
@@ -34,7 +34,7 @@ private val LightColorScheme = lightColorScheme(
 )
 
 @Composable
-fun MvpTheme(
+fun ignisTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,

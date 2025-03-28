@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.mvp
+package no.uio.ifi.in2000.team_13.ignis
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -10,8 +10,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import dagger.hilt.android.AndroidEntryPoint
-import no.uio.ifi.in2000.team_13.mvp.ui.testing.TestingScreen
-import no.uio.ifi.in2000.team_13.mvp.ui.theme.MvpTheme
+import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.theme.ignisTheme
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MvpTheme {
+            ignisTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     // HomeScreen(modifier = Modifier.padding(innerPadding))
                     TestingScreen(

@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.mvp.data.datasource.groundForecast
+package no.uio.ifi.in2000.team_13.ignis.data.datasource.groundForecast
 
 import NowForecastResponse
 import android.util.Log
@@ -6,7 +6,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
-import no.uio.ifi.in2000.team_13.mvp.utils.FetchError
+import no.uio.ifi.in2000.team_13.ignis.utils.FetchError
 import javax.inject.Inject
 
 class NowForecastDataSource @Inject constructor(private val httpClient: HttpClient) {

@@ -10,11 +10,11 @@ plugins {
 }
 
 android {
-    namespace = "no.uio.ifi.in2000.team_13.mvp"
+    namespace = "no.uio.ifi.in2000.team_13.ignis"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "no.uio.ifi.in2000.team_13.mvp"
+        applicationId = "no.uio.ifi.in2000.team_13.ignis"
         minSdk = 27
         targetSdk = 35
         versionCode = 1

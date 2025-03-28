@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.mvp.data.datasource.isobaricGribForecast
+package no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast
 
 import android.content.Context
 import android.util.Log
@@ -8,8 +8,8 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.headers
 import kotlinx.datetime.Clock
-import no.uio.ifi.in2000.team_13.mvp.data.datasource.isobaricGribForecast.responseModel.AvailableGribFileResponse
-import no.uio.ifi.in2000.team_13.mvp.utils.FetchError
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.responseModel.AvailableGribFileResponse
+import no.uio.ifi.in2000.team_13.ignis.utils.FetchError
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
