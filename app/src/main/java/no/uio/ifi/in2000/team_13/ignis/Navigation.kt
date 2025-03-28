@@ -1,0 +1,123 @@
+package no.uio.ifi.in2000.team_13.ignis
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Science
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import kotlinx.datetime.Instant
+import kotlinx.serialization.Serializable
+import no.uio.ifi.in2000.team_13.ignis.ui.detailedForecast.DetailedForecastScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreenViewModel
+import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreenViewModel
+import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreenViewModel
+
+@Serializable
+object Forecast
+
+@Serializable
+object Home
+
+@Serializable
+data class DetailedForecast(val time: String)
+
+@Serializable
+object Testing
+
+@Serializable
+object Settings
+
+@Composable
+fun Navigation() {
+    val navController: NavHostController = rememberNavController()
+
+    val screens: List<Any> = listOf(Home, Testing, Settings)
+    val screenLabels: List<String> = listOf("Home", "Testing", "Settings")
+    val selectedScreenIcons: List<ImageVector> = listOf(
+        Icons.Filled.Home, Icons.Filled.Science, Icons.Filled.Settings
+    )
+    val unselectedScreenIcons: List<ImageVector> = listOf(
+        Icons.Outlined.Home, Icons.Outlined.Science, Icons.Outlined.Settings
+    )
+
+    val testingScreenViewModel: TestingScreenViewModel = hiltViewModel<TestingScreenViewModel>()
+    val settingsScreenViewModel: SettingsScreenViewModel = hiltViewModel<SettingsScreenViewModel>()
+    val homeScreenViewModel: HomeScreenViewModel = hiltViewModel<HomeScreenViewModel>()
+
+    var selectedScreen: Int by remember { mutableIntStateOf(0) }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        bottomBar = {
+            NavigationBar {
+                screens.forEachIndexed { index: Int, screen: Any ->
+                    NavigationBarItem(icon = {
+                        Icon(
+                            if (selectedScreen == index) selectedScreenIcons[index] else unselectedScreenIcons[index],
+                            contentDescription = screen.toString()
+                        )
+                    }, label = {
+                        Text(screenLabels[index])
+                    }, selected = selectedScreen == index, onClick = {
+                        selectedScreen = index
+                        navController.navigate(screen)
+                    })
+                }
+            }
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController, startDestination = Forecast, modifier = Modifier.padding(innerPadding)
+        ) {
+            composable<Testing> {
+                TestingScreen(viewModel = testingScreenViewModel)
+            }
+            composable<Settings> {
+                SettingsScreen(viewModel = settingsScreenViewModel)
+            }
+
+            navigation<Forecast>(startDestination = Home) {
+                composable<Home> {
+                    HomeScreen(
+                        viewModel = homeScreenViewModel,
+                        detailedForecastNavigation = { time: Instant ->
+                            navController.navigate(DetailedForecast(time.toString()))
+                        })
+                }
+                composable<DetailedForecast> { navBackStackEntry ->
+                    val detailedForecast: DetailedForecast = navBackStackEntry.toRoute()
+                    DetailedForecastScreen(Instant.parse(detailedForecast.time))
+                }
+
+
+            }
+
+        }
+    }
+}

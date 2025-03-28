@@ -10,7 +10,7 @@ import no.uio.ifi.in2000.team_13.ignis.utils.FetchError
 import javax.inject.Inject
 
 class LocationForecastDataSource @Inject constructor(private val httpClient: HttpClient) {
-    private val _baseURL = "https://api.met.no/weatherapi/nowcast/2.0/complete"
+    private val _baseURL = "https://api.met.no/weatherapi/locationforecast/2.0/complete"
 
     suspend fun fetchNowForecast(lat: Double, lon: Double): LocationForecastResponse {
         var statusCode: Int = 400

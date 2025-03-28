@@ -74,6 +74,7 @@ dependencies {
     kapt(libs.hilt.android.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.hilt.navigation.fragment)
 
     testImplementation(libs.hilt.android.testing)
     kaptTest(libs.hilt.compiler)
@@ -92,6 +93,12 @@ dependencies {
 
     // Better datetime library
     implementation(libs.kotlinx.datetime)
+
+    // Navigation
+    implementation(libs.androidx.navigation.compose)
+
+    // Material Symbols
+    implementation(libs.androidx.material.icons.extended)
 }
 
 kapt {
