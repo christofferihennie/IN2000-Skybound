@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.mvp.ui.testing
+package no.uio.ifi.in2000.team_13.ignis.ui.testing
 
 import IsobaricGribForecast
 import NowForecastResponse
@@ -12,11 +12,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
-import no.uio.ifi.in2000.team_13.mvp.data.repository.isobaricGribForecast.IsobaricGribForecastRepository
-import no.uio.ifi.in2000.team_13.mvp.data.repository.locationForecast.LocationForecastRepository
-import no.uio.ifi.in2000.team_13.mvp.data.repository.nowForecast.NowForecastRepository
-import no.uio.ifi.in2000.team_13.mvp.model.locationForecast.LocationForecastResponse
-import no.uio.ifi.in2000.team_13.mvp.utils.SimpleCoordinateStorage
+import no.uio.ifi.in2000.team_13.ignis.data.repository.isobaricGribForecast.IsobaricGribForecastRepository
+import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
+import no.uio.ifi.in2000.team_13.ignis.data.repository.nowForecast.NowForecastRepository
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LocationForecastResponse
+import no.uio.ifi.in2000.team_13.ignis.utils.SimpleCoordinateStorage
 import javax.inject.Inject
 
 @HiltViewModel

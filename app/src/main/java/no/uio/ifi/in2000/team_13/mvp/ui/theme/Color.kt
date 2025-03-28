@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.mvp.ui.theme
+package no.uio.ifi.in2000.team_13.ignis.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

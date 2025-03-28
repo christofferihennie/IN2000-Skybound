@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.mvp
+package no.uio.ifi.in2000.team_13.ignis
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

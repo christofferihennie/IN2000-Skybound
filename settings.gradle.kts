@@ -21,5 +21,5 @@ dependencyResolutionManagement {
         }
     }
 }
-rootProject.name = "mvp"
+rootProject.name = "ignis"
 include(":app")

@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.mvp.ui.testing
+package no.uio.ifi.in2000.team_13.ignis.ui.testing
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import no.uio.ifi.in2000.team_13.mvp.ui.testing.TestingScreenViewModel.TestUiState
+import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreenViewModel.TestUiState
 
 @Composable
 fun TestingScreen(modifier: Modifier = Modifier, viewModel: TestingScreenViewModel) {

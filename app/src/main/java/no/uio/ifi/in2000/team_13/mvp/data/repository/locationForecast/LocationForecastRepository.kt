@@ -1,14 +1,10 @@
-package no.uio.ifi.in2000.team_13.mvp.data.repository.locationForecast
+package no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast
 
 import android.util.Log
 import kotlinx.datetime.Instant
-import no.uio.ifi.in2000.team_13.mvp.data.datasource.locationForecast.LocationForecastDataSource
-import no.uio.ifi.in2000.team_13.mvp.model.locationForecast.LocationForecastResponse
-import no.uio.ifi.in2000.team_13.mvp.model.locationForecast.QuickViewForecast
-import no.uio.ifi.in2000.team_13.mvp.model.locationForecast._LocationForecastInstantData
-import no.uio.ifi.in2000.team_13.mvp.model.locationForecast._LocationForecastNextHoursDetails
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast.LocationForecastDataSource
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LocationForecastResponse
 import javax.inject.Inject
-import kotlin.math.roundToInt
 
 class LocationForecastRepository @Inject constructor(private val locationForecastDataSource: LocationForecastDataSource) {
 
