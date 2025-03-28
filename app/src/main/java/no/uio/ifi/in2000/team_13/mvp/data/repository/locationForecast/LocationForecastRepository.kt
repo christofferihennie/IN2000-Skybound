@@ -4,7 +4,11 @@ import android.util.Log
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.mvp.data.datasource.locationForecast.LocationForecastDataSource
 import no.uio.ifi.in2000.team_13.mvp.model.locationForecast.LocationForecastResponse
+import no.uio.ifi.in2000.team_13.mvp.model.locationForecast.QuickViewForecast
+import no.uio.ifi.in2000.team_13.mvp.model.locationForecast._LocationForecastInstantData
+import no.uio.ifi.in2000.team_13.mvp.model.locationForecast._LocationForecastNextHoursDetails
 import javax.inject.Inject
+import kotlin.math.roundToInt
 
 class LocationForecastRepository @Inject constructor(private val locationForecastDataSource: LocationForecastDataSource) {
 
@@ -13,6 +17,33 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
             locationForecastDataSource.fetchNowForecast(lat, lon)
         } catch (e: Exception) {
             Log.e("LocationForecastRepository", "Error fetching location forecast: ${e.message}")
+            throw e
+        }
+    }
+
+    suspend fun getQuickViewForecast(lat: Double, lon: Double): List<QuickViewForecast> {
+        return try {
+            Log.d("LocationForecastRepository", "Lat: $lat, Lon: $lon")
+            val locationForecast: LocationForecastResponse = getLocationForecast(lat, lon)
+
+            locationForecast.properties.timeseries.sortedBy { it.time }.map {
+                Log.d("LocationForecastRepository", "Data: $it")
+                val instantData: _LocationForecastInstantData = it.data.instant.details
+                val nextHourData: _LocationForecastNextHoursDetails? =
+                    it.data.next1Hours?.details ?: it.data.next6Hours?.details
+
+                QuickViewForecast(
+                    dateTime = it.time,
+                    temperature = instantData.airTemperature?.roundToInt() ?: 0,
+                    precipitationAmount = nextHourData?.precipitationAmount ?: 0.0,
+                    windStrength = instantData.windSpeed?.roundToInt() ?: 0,
+                    humidity = instantData.relativeHumidity?.roundToInt() ?: 0
+                )
+            }
+        } catch (e: Exception) {
+            Log.e(
+                "LocationForecastRepository", "Error fetching quick view forecast: ${e.message}"
+            )
             throw e
         }
     }

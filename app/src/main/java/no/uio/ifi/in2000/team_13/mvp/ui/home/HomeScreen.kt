@@ -4,20 +4,35 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(modifier: Modifier) {
+fun HomeScreen(
+    modifier: Modifier = Modifier,
+    viewModel: HomeScreenViewModel,
+    detailedForecastNavigation: (Instant) -> Unit
+) {
+    val state = viewModel.uiState.collectAsState()
+
+    val refreshState = rememberPullToRefreshState()
     Column(
-        modifier.fillMaxSize(),
-        // horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier
+            .fillMaxSize()
+            .padding(16.dp),
     ) {
         Text(
             "Ole-Johan Dahls hus",
@@ -25,25 +40,31 @@ fun HomeScreen(modifier: Modifier) {
             modifier = Modifier.padding(16.dp)
         )
         Text(
-            "27.09.21 - 30.09.21",
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(16.dp)
+            "${
+                state.value.quickViewForecast.firstOrNull()?.dateTime?.toLocalDateTime(
+                    TimeZone.currentSystemDefault()
+                )?.date
+            } - ${
+                state.value.quickViewForecast.lastOrNull()?.dateTime?.toLocalDateTime(
+                    TimeZone.currentSystemDefault()
+                )?.date
+            }", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(16.dp)
         )
 
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        PullToRefreshBox(
+            onRefresh = { viewModel.fetchQuickViewForecast() },
+            isRefreshing = state.value.isLoading,
         ) {
-            DailyWeatherCard()
-            DailyWeatherCard()
-            DailyWeatherCard()
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                items(state.value.quickViewForecast) { forecast ->
+                    DailyWeatherCard(
+                        data = forecast, navigateToDetails = detailedForecastNavigation
+                    )
+                }
+            }
         }
     }
-}
-
-@Composable
-@Preview(showBackground = true)
-fun HomeScreenPreview() {
-    HomeScreen(modifier = Modifier)
 }

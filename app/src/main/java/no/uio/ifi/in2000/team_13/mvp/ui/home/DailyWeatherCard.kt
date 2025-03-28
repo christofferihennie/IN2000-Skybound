@@ -3,39 +3,64 @@ package no.uio.ifi.in2000.team_13.mvp.ui.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
+import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.toLocalDateTime
+import no.uio.ifi.in2000.team_13.mvp.model.locationForecast.QuickViewForecast
 
+@OptIn(FormatStringsInDatetimeFormats::class)
 @Composable
-fun DailyWeatherCard() {
-    Card(
-        modifier = Modifier, shape = RoundedCornerShape(16.dp)
-    ) {
-        Column(
+fun DailyWeatherCard(
+    modifier: Modifier = Modifier,
+    data: QuickViewForecast,
+    navigateToDetails: (Instant) -> Unit
+) {
+
+    val dateTimeFormat = LocalDateTime.Format { byUnicodePattern("yyyy.MM.dd - HH:mm") }
+    val datetime: String =
+        dateTimeFormat.format(data.dateTime.toLocalDateTime(TimeZone.currentSystemDefault()))
+
+    Card(modifier = modifier, onClick = { navigateToDetails(data.dateTime) }) {
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                //.border(BorderStroke(2.dp, Color.Red))
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+                .padding(16.dp)
+                .fillMaxWidth()
         ) {
-            Row {
-                Text("Monday 27.09.2021", style = MaterialTheme.typography.headlineSmall)
-                IconButton(onClick = {}) {
-                    //Icon(MaterialTheme.shapes.)
-                    //add icons to temp, wind,etc..
+            Column {
+                Text(
+                    datetime,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = MaterialTheme.typography.titleMedium.fontWeight
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    Text("${data.temperature}°C")
+                    Text("${data.precipitationAmount}mm")
+                    Text("${data.windStrength}m/s")
+                    Text("${data.humidity}%")
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text("Temperature: 20°C")
-                Text("Wind: 5 m/s")
-                Text("Rain: 0 mm")
-
+            IconButton(onClick = {}) {
+                Icon(Icons.Filled.ChevronRight, contentDescription = "More info")
             }
         }
     }
@@ -45,5 +70,15 @@ fun DailyWeatherCard() {
 @Composable
 @Preview(showBackground = true)
 fun DailyWeatherCardPreview() {
-    DailyWeatherCard()
+    DailyWeatherCard(
+        data = QuickViewForecast(
+            dateTime = Clock.System.now(),
+            temperature = 15,
+            precipitationAmount = 0.0,
+            windStrength = 4,
+            humidity = 50
+        ),
+        navigateToDetails = {}
+    )
+
 }

@@ -115,7 +115,4 @@ class TestingScreenViewModel @Inject constructor(
         }
     }
 
-    fun updateCoordinates(lat: Double, lon: Double) {
-        simpleCoordinateStorage.saveCoordinates(lat, lon)
-    }
 }

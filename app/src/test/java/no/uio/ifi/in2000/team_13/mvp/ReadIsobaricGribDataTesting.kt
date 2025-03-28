@@ -6,7 +6,7 @@ import org.junit.Before
 import org.junit.Test
 import kotlin.math.abs
 
-class ReadIsobaricGribDataTest {
+class ReadIsobaricGribDataTesting {
 
     private lateinit var readIsobaricGribData: ReadIsobaricGribData
 

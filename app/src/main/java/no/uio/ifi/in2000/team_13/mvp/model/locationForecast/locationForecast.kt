@@ -35,7 +35,7 @@ data class _LocationForecastTimeseries(
 
 @Serializable
 data class _LocationForecastUnits(
-    @SerialName("air_pressure_at_sea_level") val airPressureAtSeaLevel: Double? = null,
+    @SerialName("air_pressure_at_sea_level") val airPressureAtSeaLevel: String? = null,
     @SerialName("air_temperature") val airTemperature: String? = null,
     @SerialName("air_temperature_max") val airTemperatureMax: String? = null,
     @SerialName("air_temperature_min") val airTemperatureMin: String? = null,
