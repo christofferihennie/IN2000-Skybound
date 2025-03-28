@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.mvp
+package no.uio.ifi.in2000.team_13.ignis
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -30,13 +30,13 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import kotlinx.datetime.Instant
 import kotlinx.serialization.Serializable
-import no.uio.ifi.in2000.team_13.mvp.ui.detailedForecast.DetailedForecastScreen
-import no.uio.ifi.in2000.team_13.mvp.ui.home.HomeScreen
-import no.uio.ifi.in2000.team_13.mvp.ui.home.HomeScreenViewModel
-import no.uio.ifi.in2000.team_13.mvp.ui.settings.SettingsScreen
-import no.uio.ifi.in2000.team_13.mvp.ui.settings.SettingsScreenViewModel
-import no.uio.ifi.in2000.team_13.mvp.ui.testing.TestingScreen
-import no.uio.ifi.in2000.team_13.mvp.ui.testing.TestingScreenViewModel
+import no.uio.ifi.in2000.team_13.ignis.ui.detailedForecast.DetailedForecastScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreenViewModel
+import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreenViewModel
+import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreenViewModel
 
 @Serializable
 object Forecast

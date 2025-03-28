@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.mvp.ui.home
+package no.uio.ifi.in2000.team_13.ignis.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -8,9 +8,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import no.uio.ifi.in2000.team_13.mvp.data.repository.locationForecast.LocationForecastRepository
-import no.uio.ifi.in2000.team_13.mvp.model.locationForecast.QuickViewForecast
-import no.uio.ifi.in2000.team_13.mvp.utils.SimpleCoordinateStorage
+import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.QuickViewForecast
+import no.uio.ifi.in2000.team_13.ignis.utils.SimpleCoordinateStorage
 import javax.inject.Inject
 
 @HiltViewModel

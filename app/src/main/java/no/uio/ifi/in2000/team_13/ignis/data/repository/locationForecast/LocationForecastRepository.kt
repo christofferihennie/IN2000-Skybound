@@ -4,6 +4,9 @@ import android.util.Log
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast.LocationForecastDataSource
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LocationForecastResponse
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.QuickViewForecast
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast._LocationForecastInstantData
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast._LocationForecastNextHoursDetails
 import javax.inject.Inject
 import kotlin.math.roundToInt
 

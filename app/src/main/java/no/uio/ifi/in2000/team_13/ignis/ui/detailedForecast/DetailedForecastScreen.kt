@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.mvp.ui.detailedForecast
+package no.uio.ifi.in2000.team_13.ignis.ui.detailedForecast
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable

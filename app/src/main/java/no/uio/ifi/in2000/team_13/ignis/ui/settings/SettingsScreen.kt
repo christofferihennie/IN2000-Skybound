@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.mvp.ui.settings
+package no.uio.ifi.in2000.team_13.ignis.ui.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.KeyboardOptions

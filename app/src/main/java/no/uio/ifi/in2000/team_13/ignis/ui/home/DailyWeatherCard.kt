@@ -24,7 +24,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.toLocalDateTime
-import no.uio.ifi.in2000.team_13.mvp.model.locationForecast.QuickViewForecast
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.QuickViewForecast
 
 @OptIn(FormatStringsInDatetimeFormats::class)
 @Composable
