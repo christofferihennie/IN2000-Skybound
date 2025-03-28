@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.mvp.service
+package no.uio.ifi.in2000.team_13.ignis.service
 
 import dagger.Module
 import dagger.Provides

@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.mvp.ui.home
+package no.uio.ifi.in2000.team_13.ignis.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

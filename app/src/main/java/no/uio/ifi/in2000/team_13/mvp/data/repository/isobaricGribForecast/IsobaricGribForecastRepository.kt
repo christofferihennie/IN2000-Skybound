@@ -1,15 +1,15 @@
-package no.uio.ifi.in2000.team_13.mvp.data.repository.isobaricGribForecast
+package no.uio.ifi.in2000.team_13.ignis.data.repository.isobaricGribForecast
 
 import IsobaricGribForecast
 import IsobaricGribForecastData
 import android.util.Log
 import kotlinx.datetime.Instant
-import no.uio.ifi.in2000.team_13.mvp.data.datasource.isobaricGribForecast.AvailableGribFilesDataSource
-import no.uio.ifi.in2000.team_13.mvp.data.datasource.isobaricGribForecast.IsobaricGribForecastDataSource
-import no.uio.ifi.in2000.team_13.mvp.data.datasource.isobaricGribForecast.responseModel.AvailableGribFileResponse
-import no.uio.ifi.in2000.team_13.mvp.data.repository.locationForecast.LocationForecastRepository
-import no.uio.ifi.in2000.team_13.mvp.service.ReadIsobaricGribData
-import no.uio.ifi.in2000.team_13.mvp.service.ReadIsobaricGribData.MeteorologyDataAtLevelByLocation
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.AvailableGribFilesDataSource
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.IsobaricGribForecastDataSource
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.responseModel.AvailableGribFileResponse
+import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
+import no.uio.ifi.in2000.team_13.ignis.service.ReadIsobaricGribData
+import no.uio.ifi.in2000.team_13.ignis.service.ReadIsobaricGribData.MeteorologyDataAtLevelByLocation
 import java.io.File
 import javax.inject.Inject
 import kotlin.math.roundToInt
