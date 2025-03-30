@@ -30,6 +30,7 @@ import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.toLocalDateTime
 import no.uio.ifi.in2000.team_13.ignis.R
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.QuickViewForecast
+import no.uio.ifi.in2000.team_13.ignis.ui.icons.WeatherIconsMap
 
 @OptIn(FormatStringsInDatetimeFormats::class)
 @Composable
@@ -62,7 +63,7 @@ fun DailyWeatherCard(
                     val fontSize = LocalTextStyle.current.fontSize
                     Icon(
                         modifier = Modifier.size(fontSize.value.dp + 12.dp),
-                        painter = painterResource(id = R.drawable.clearsky_day), // Just using a placeholder for now
+                        painter = painterResource(id = WeatherIconsMap.getWeatherIcon(data.symbolCode)), // Just using a placeholder for now
                         contentDescription = "Sunny day",
                         tint = Color.Unspecified
                     )
@@ -88,7 +89,8 @@ fun DailyWeatherCardPreview() {
             temperature = 15,
             precipitationAmount = 0.0,
             windStrength = 4,
-            humidity = 50
+            humidity = 50,
+            symbolCode = "clearsky_day"
         ),
         navigateToDetails = {}
     )
