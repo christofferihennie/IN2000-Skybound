@@ -94,7 +94,7 @@ data class _LocationForecastNextHours(
 
 @Serializable
 data class _LocationForecastNextHoursSummary(
-    @SerialName("symbol_code") val symbolCode: String
+    @SerialName("symbol_code") val symbolCode: String? = null
 )
 
 @Serializable

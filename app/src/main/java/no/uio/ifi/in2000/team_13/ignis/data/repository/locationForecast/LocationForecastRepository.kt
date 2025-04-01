@@ -7,6 +7,7 @@ import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LocationForecastRe
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.QuickViewForecast
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast._LocationForecastInstantData
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast._LocationForecastNextHoursDetails
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast._LocationForecastNextHoursSummary
 import javax.inject.Inject
 import kotlin.math.roundToInt
 
@@ -31,13 +32,17 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
                 val instantData: _LocationForecastInstantData = it.data.instant.details
                 val nextHourData: _LocationForecastNextHoursDetails? =
                     it.data.next1Hours?.details ?: it.data.next6Hours?.details
+                val nextHourSymbolCode: _LocationForecastNextHoursSummary? =
+                    it.data.next1Hours?.summary ?: it.data.next6Hours?.summary
+
 
                 QuickViewForecast(
                     dateTime = it.time,
                     temperature = instantData.airTemperature?.roundToInt() ?: 0,
                     precipitationAmount = nextHourData?.precipitationAmount ?: 0.0,
                     windStrength = instantData.windSpeed?.roundToInt() ?: 0,
-                    humidity = instantData.relativeHumidity?.roundToInt() ?: 0
+                    humidity = instantData.relativeHumidity?.roundToInt() ?: 0,
+                    symbolCode = nextHourSymbolCode?.symbolCode ?: "clearsky_day"
                 )
             }
         } catch (e: Exception) {
