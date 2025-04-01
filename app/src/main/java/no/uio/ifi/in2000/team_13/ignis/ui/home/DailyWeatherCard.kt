@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -28,9 +29,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.toLocalDateTime
-import no.uio.ifi.in2000.team_13.ignis.R
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.QuickViewForecast
-import no.uio.ifi.in2000.team_13.ignis.ui.icons.WeatherIconsMap
 
 @OptIn(FormatStringsInDatetimeFormats::class)
 @Composable
@@ -44,7 +43,17 @@ fun DailyWeatherCard(
     val datetime: String =
         dateTimeFormat.format(data.dateTime.toLocalDateTime(TimeZone.currentSystemDefault()))
 
-    Card(modifier = modifier, onClick = { navigateToDetails(data.dateTime) }) {
+
+    val context = LocalContext.current
+    val resourceId = context.resources.getIdentifier(
+        data.symbolCode,
+        "drawable",
+        context.packageName
+    )
+
+    Card(
+        modifier = modifier,
+        onClick = { navigateToDetails(data.dateTime) }) {
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
@@ -63,8 +72,8 @@ fun DailyWeatherCard(
                     val fontSize = LocalTextStyle.current.fontSize
                     Icon(
                         modifier = Modifier.size(fontSize.value.dp + 12.dp),
-                        painter = painterResource(id = WeatherIconsMap.getWeatherIcon(data.symbolCode)), // Just using a placeholder for now
-                        contentDescription = "Sunny day",
+                        painter = painterResource(id = resourceId),
+                        contentDescription = data.symbolCode,
                         tint = Color.Unspecified
                     )
                     Text("${data.precipitationAmount}mm")
@@ -78,7 +87,6 @@ fun DailyWeatherCard(
         }
     }
 }
-
 
 @Composable
 @Preview(showBackground = true)

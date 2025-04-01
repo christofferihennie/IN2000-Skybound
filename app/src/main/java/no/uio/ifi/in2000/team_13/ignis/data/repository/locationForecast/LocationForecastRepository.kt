@@ -32,9 +32,8 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
                 val instantData: _LocationForecastInstantData = it.data.instant.details
                 val nextHourData: _LocationForecastNextHoursDetails? =
                     it.data.next1Hours?.details ?: it.data.next6Hours?.details
-                // Need to change to "next_6_hours" if the day does not have "next_1_hour" data
                 val nextHourSymbolCode: _LocationForecastNextHoursSummary? =
-                    it.data.next1Hours?.summary
+                    it.data.next1Hours?.summary ?: it.data.next6Hours?.summary
 
 
                 QuickViewForecast(

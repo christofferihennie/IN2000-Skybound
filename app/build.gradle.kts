@@ -87,9 +87,9 @@ dependencies {
     implementation(libs.ktor.client.logging)
 
     // NetCDF
-    implementation("edu.ucar:cdm-core:5.7.0")
-    implementation("edu.ucar:grib:5.7.0")
-    implementation("com.google.guava:guava:31.1-jre")
+    implementation(libs.cdm.core)
+    implementation(libs.grib)
+    implementation(libs.guava)
 
     // Better datetime library
     implementation(libs.kotlinx.datetime)
@@ -99,6 +99,11 @@ dependencies {
 
     // Material Symbols
     implementation(libs.androidx.material.icons.extended)
+
+    // Coil
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.coil.svg)
 }
 
 kapt {
