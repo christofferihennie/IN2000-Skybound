@@ -24,25 +24,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.format.FormatStringsInDatetimeFormats
-import kotlinx.datetime.format.byUnicodePattern
-import kotlinx.datetime.toLocalDateTime
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.QuickViewForecast
+import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateAndTime
 
-@OptIn(FormatStringsInDatetimeFormats::class)
 @Composable
 fun DailyWeatherCard(
     modifier: Modifier = Modifier,
     data: QuickViewForecast,
     navigateToDetails: (Instant) -> Unit
 ) {
-
-    val dateTimeFormat = LocalDateTime.Format { byUnicodePattern("yyyy.MM.dd - HH:mm") }
-    val datetime: String =
-        dateTimeFormat.format(data.dateTime.toLocalDateTime(TimeZone.currentSystemDefault()))
-
 
     val context = LocalContext.current
     val resourceId = context.resources.getIdentifier(
@@ -63,7 +53,7 @@ fun DailyWeatherCard(
         ) {
             Column {
                 Text(
-                    datetime,
+                    fullLocalDateAndTime(data.dateTime),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = MaterialTheme.typography.titleMedium.fontWeight
                 )
