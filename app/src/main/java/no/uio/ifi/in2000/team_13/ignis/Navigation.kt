@@ -31,6 +31,7 @@ import androidx.navigation.toRoute
 import kotlinx.datetime.Instant
 import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team_13.ignis.ui.detailedForecast.DetailedForecastScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.detailedForecast.DetailedForecastViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreenViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreen
@@ -69,6 +70,8 @@ fun Navigation() {
     val testingScreenViewModel: TestingScreenViewModel = hiltViewModel<TestingScreenViewModel>()
     val settingsScreenViewModel: SettingsScreenViewModel = hiltViewModel<SettingsScreenViewModel>()
     val homeScreenViewModel: HomeScreenViewModel = hiltViewModel<HomeScreenViewModel>()
+    val detailedForecastViewModel: DetailedForecastViewModel =
+        hiltViewModel<DetailedForecastViewModel>()
 
     var selectedScreen: Int by remember { mutableIntStateOf(0) }
 
@@ -112,12 +115,12 @@ fun Navigation() {
                 }
                 composable<DetailedForecast> { navBackStackEntry ->
                     val detailedForecast: DetailedForecast = navBackStackEntry.toRoute()
-                    DetailedForecastScreen(Instant.parse(detailedForecast.time))
+                    DetailedForecastScreen(
+                        Instant.parse(detailedForecast.time),
+                        viewModel = detailedForecastViewModel
+                    )
                 }
-
-
             }
-
         }
     }
 }

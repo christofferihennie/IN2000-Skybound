@@ -10,14 +10,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Instant
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -28,7 +26,6 @@ fun HomeScreen(
 ) {
     val state = viewModel.uiState.collectAsState()
 
-    val refreshState = rememberPullToRefreshState()
     Column(
         modifier
             .fillMaxSize()
@@ -41,13 +38,9 @@ fun HomeScreen(
         )
         Text(
             "${
-                state.value.quickViewForecast.firstOrNull()?.dateTime?.toLocalDateTime(
-                    TimeZone.currentSystemDefault()
-                )?.date
+                state.value.quickViewForecast.firstOrNull()?.dateTime?.let { localDateWithMonth(it) }
             } - ${
-                state.value.quickViewForecast.lastOrNull()?.dateTime?.toLocalDateTime(
-                    TimeZone.currentSystemDefault()
-                )?.date
+                state.value.quickViewForecast.lastOrNull()?.dateTime?.let { localDateWithMonth(it) }
             }", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(16.dp)
         )
 
