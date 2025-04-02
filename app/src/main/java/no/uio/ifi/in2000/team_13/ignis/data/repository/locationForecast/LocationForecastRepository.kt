@@ -1,8 +1,11 @@
 package no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast
 
 import android.util.Log
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.Instant
+import kotlinx.datetime.plus
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast.LocationForecastDataSource
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LocationForecastResponse
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.QuickViewForecast
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast._LocationForecastInstantData
@@ -35,7 +38,6 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
                 val nextHourSymbolCode: _LocationForecastNextHoursSummary? =
                     it.data.next1Hours?.summary ?: it.data.next6Hours?.summary
 
-
                 QuickViewForecast(
                     dateTime = it.time,
                     temperature = instantData.airTemperature?.roundToInt() ?: 0,
@@ -63,6 +65,43 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
         } catch (e: Exception) {
             Log.e(
                 "LocationForecastRepository", "Error fetching pressure at sea level: ${e.message}"
+            )
+            throw e
+        }
+    }
+
+    suspend fun getNext4Hours(
+        time: Instant,
+        lat: Double,
+        lon: Double
+    ): List<DetailedFourHourForecast> {
+        return try {
+            val locationForecast = getLocationForecast(lat, lon)
+            val nextHours = locationForecast.properties.timeseries.filter {
+                it.time >= time && it.time < time.plus(
+                    4, DateTimeUnit.HOUR
+                )
+            }.sortedBy { it.time }
+
+            nextHours.map {
+                val instantData: _LocationForecastInstantData = it.data.instant.details
+                val nextHourData: _LocationForecastNextHoursDetails? =
+                    it.data.next1Hours?.details ?: it.data.next6Hours?.details
+
+                DetailedFourHourForecast(
+                    time = it.time,
+                    temperature = instantData.airTemperature ?: 0.0,
+                    humidity = instantData.relativeHumidity ?: 0.0,
+                    windSpeed = instantData.windSpeed ?: 0.0,
+                    windSpeedOfGust = instantData.windSpeedOfGust ?: 0.0,
+                    participationAmount = nextHourData?.precipitationAmount ?: 0.0,
+                    statusSymbol = it.data.next1Hours?.summary?.symbolCode ?: "clearsky_day"
+                )
+            }
+
+        } catch (e: Exception) {
+            Log.e(
+                "LocationForecastRepository", "Error fetching next 4 hours forecast: ${e.message}"
             )
             throw e
         }
