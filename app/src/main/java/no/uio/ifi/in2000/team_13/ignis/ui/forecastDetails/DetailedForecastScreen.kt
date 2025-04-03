@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.ignis.ui.detailedForecast
+package no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,7 +31,7 @@ import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 
 @Composable
-fun DetailedForecastScreen(time: Instant, viewModel: DetailedForecastViewModel) {
+fun TestingDetailedForecastScreen(time: Instant, viewModel: DetailedForecastViewModel) {
     val state: DetailedForecastViewModel.DetailedForecastUiState =
         viewModel.uiState.collectAsState().value
 

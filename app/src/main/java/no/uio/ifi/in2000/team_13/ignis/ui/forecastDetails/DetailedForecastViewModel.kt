@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.ignis.ui.detailedForecast
+package no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
