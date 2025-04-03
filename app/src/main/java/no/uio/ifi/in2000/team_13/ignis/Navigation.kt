@@ -30,8 +30,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import kotlinx.datetime.Instant
 import kotlinx.serialization.Serializable
-import no.uio.ifi.in2000.team_13.ignis.ui.detailedForecast.DetailedForecastScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.detailedForecast.DetailedForecastViewModel
+import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.DetailedForecastViewModel
+import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.TestingDetailedForecastScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreenViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreen
@@ -46,7 +46,7 @@ object Forecast
 object Home
 
 @Serializable
-data class DetailedForecast(val time: String)
+data class ForecastDetails(val time: String)
 
 @Serializable
 object Testing
@@ -76,8 +76,7 @@ fun Navigation() {
     var selectedScreen: Int by remember { mutableIntStateOf(0) }
 
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        bottomBar = {
+        modifier = Modifier.fillMaxSize(), bottomBar = {
             NavigationBar {
                 screens.forEachIndexed { index: Int, screen: Any ->
                     NavigationBarItem(icon = {
@@ -93,8 +92,7 @@ fun Navigation() {
                     })
                 }
             }
-        }
-    ) { innerPadding ->
+        }) { innerPadding ->
         NavHost(
             navController, startDestination = Forecast, modifier = Modifier.padding(innerPadding)
         ) {
@@ -110,17 +108,21 @@ fun Navigation() {
                     HomeScreen(
                         viewModel = homeScreenViewModel,
                         detailedForecastNavigation = { time: Instant ->
-                            navController.navigate(DetailedForecast(time.toString()))
+                            navController.navigate(
+                                ForecastDetails(
+                                    time.toString()
+                                )
+                            )
                         })
                 }
-                composable<DetailedForecast> { navBackStackEntry ->
-                    val detailedForecast: DetailedForecast = navBackStackEntry.toRoute()
-                    DetailedForecastScreen(
-                        Instant.parse(detailedForecast.time),
-                        viewModel = detailedForecastViewModel
+                composable<ForecastDetails> { navBackStackEntry ->
+                    val forecastDetails: ForecastDetails = navBackStackEntry.toRoute()
+                    TestingDetailedForecastScreen(
+                        Instant.parse(forecastDetails.time), viewModel = detailedForecastViewModel
                     )
                 }
             }
         }
     }
 }
+
