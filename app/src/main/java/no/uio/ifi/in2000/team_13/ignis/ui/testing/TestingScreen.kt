@@ -46,7 +46,7 @@ fun TestingScreen(modifier: Modifier = Modifier, viewModel: TestingScreenViewMod
                 fontSize = MaterialTheme.typography.headlineSmall.fontSize,
                 fontStyle = MaterialTheme.typography.headlineMedium.fontStyle
             )
-            LazyColumn(Modifier.weight(1f)) {
+            LazyColumn(Modifier.weight(2f)) {
                 items(state.isobaricGribForecast?.forecast.orEmpty().reversed()) { data ->
                     Text(
                         text = "${data.height} ${state.isobaricGribForecast?.units?.get("height")}: ${data.temperature} °C, ${data.windSpeed} m/s, ${data.windDirection}°",
@@ -62,17 +62,6 @@ fun TestingScreen(modifier: Modifier = Modifier, viewModel: TestingScreenViewMod
             )
             LazyColumn(Modifier.weight(1f)) {
                 items(state.nowForecast?.properties?.timeseries.orEmpty()) { data ->
-                    Text("Now forecast: $data")
-                }
-            }
-            Text(
-                text = "Location Forecast",
-                modifier = Modifier.padding(16.dp),
-                fontSize = MaterialTheme.typography.headlineSmall.fontSize,
-                fontStyle = MaterialTheme.typography.headlineMedium.fontStyle
-            )
-            LazyColumn(Modifier.weight(1f)) {
-                items(state.locationForecast?.properties?.timeseries.orEmpty()) { data ->
                     Text("Now forecast: $data")
                 }
             }
