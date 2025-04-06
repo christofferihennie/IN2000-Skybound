@@ -30,7 +30,7 @@ import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    modifier: Modifier = Modifier.background(Color(0xFFF5F5F5)),
+    modifier: Modifier = Modifier,
     viewModel: HomeScreenViewModel,
     detailedForecastNavigation: (Instant) -> Unit
 ) {
@@ -54,7 +54,7 @@ fun HomeScreen(
                 state.value.quickViewForecast.lastOrNull()?.dateTime?.let { localDateWithMonth(it) }
             }", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(16.dp)
         )
-        MultiChoiceSegmentedButton(modifier = Modifier)
+        MultiChoiceSegmentedButton()
         PullToRefreshBox(
             onRefresh = { viewModel.fetchQuickViewForecast() },
             isRefreshing = state.value.isLoading,
@@ -78,7 +78,7 @@ fun HomeScreen(
 }
 
 @Composable
-fun MultiChoiceSegmentedButton(modifier: Modifier = Modifier) {
+fun MultiChoiceSegmentedButton() {
     var selectedIndex by remember { mutableIntStateOf(0) }
     val options = listOf("Green", "Yellow", "Red")
 
@@ -92,7 +92,7 @@ fun MultiChoiceSegmentedButton(modifier: Modifier = Modifier) {
                 },
                 onClick = { selectedIndex = index },
                 selected = index == selectedIndex,
-                label = { Text(label)}
+                label = { Text(label) }
             )
         }
     }
