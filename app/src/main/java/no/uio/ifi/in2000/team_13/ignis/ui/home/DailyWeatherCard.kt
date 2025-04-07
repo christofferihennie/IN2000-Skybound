@@ -1,5 +1,7 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.home
 
+import android.util.Log
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,6 +36,8 @@ fun DailyWeatherCard(
     navigateToDetails: (Instant) -> Unit
 ) {
 
+    Log.d("DailyWeatherCard", "StatusSymbol: ${data.symbolCode}")
+
     val context = LocalContext.current
     val resourceId = context.resources.getIdentifier(
         data.symbolCode,
@@ -42,14 +46,15 @@ fun DailyWeatherCard(
     )
 
     Card(
-        modifier = modifier,
-        onClick = { navigateToDetails(data.dateTime) }) {
+        modifier = modifier
+    ) {
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .padding(16.dp)
                 .fillMaxWidth()
+                .clickable { navigateToDetails(data.dateTime) }
         ) {
             Column {
                 Text(
