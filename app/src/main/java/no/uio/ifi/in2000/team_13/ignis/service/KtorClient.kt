@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.service
 
+import android.util.Log
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -10,6 +11,9 @@ import io.ktor.client.plugins.BrowserUserAgent
 import io.ktor.client.plugins.UserAgent
 import io.ktor.client.plugins.cache.HttpCache
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logger
+import io.ktor.client.plugins.logging.Logging
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import javax.inject.Singleton
@@ -17,6 +21,7 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object KtorClient {
+
     @Provides
     @Singleton
     fun provideHttpClient(): HttpClient {
@@ -27,6 +32,14 @@ object KtorClient {
                     prettyPrint = true
                     ignoreUnknownKeys = true
                 })
+            }
+            install(Logging) {
+                logger = object : Logger {
+                    override fun log(message: String) {
+                        Log.v("KtorLogger", message)
+                    }
+                }
+                level = LogLevel.ALL
             }
             install(HttpCache)
             install(UserAgent) {
