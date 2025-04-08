@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.home
 
-import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,8 +34,6 @@ fun DailyWeatherCard(
     data: QuickViewForecast,
     navigateToDetails: (Instant) -> Unit
 ) {
-
-    Log.d("DailyWeatherCard", "StatusSymbol: ${data.symbolCode}")
 
     val context = LocalContext.current
     val resourceId = context.resources.getIdentifier(
