@@ -10,20 +10,21 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Instant
+import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
-import no.uio.ifi.in2000.team_13.ignis.utils.SimpleCoordinateStorage
 import javax.inject.Inject
 
 @HiltViewModel
 class DetailedForecastViewModel @Inject constructor(
     private val locationForecastRepository: LocationForecastRepository,
-    private val simpleCoordinateStorage: SimpleCoordinateStorage
+    private val locationsRepository: LocationsRepository
 ) : ViewModel() {
     data class DetailedForecastUiState(
         val isLoading: Boolean = false,
         val fourHours: Boolean = true,
         val errorMessage: String = "",
+        val locationName: String = "",
         val detailedFourHourForecast: List<DetailedFourHourForecast> = emptyList(),
     )
 
@@ -37,18 +38,19 @@ class DetailedForecastViewModel @Inject constructor(
                 _uiState.update { it.copy(isLoading = true) }
 
                 // Get coordinates
-                val coordinates = simpleCoordinateStorage.getCoordinates()
+                val coordinates = locationsRepository.getActiveLocation()
 
                 // Fetch the detailed forecast from the repository
                 val data = locationForecastRepository.getNext4Hours(
                     time,
-                    coordinates.first,
-                    coordinates.second
+                    coordinates?.latitude ?: 0.0,
+                    coordinates?.longitude ?: 0.0
                 )
 
                 _uiState.value = DetailedForecastUiState(
                     isLoading = false,
                     errorMessage = "",
+                    locationName = coordinates?.locationName ?: "Unknown",
                     detailedFourHourForecast = data
                 )
             }
@@ -57,6 +59,7 @@ class DetailedForecastViewModel @Inject constructor(
             _uiState.value = DetailedForecastUiState(
                 isLoading = false,
                 errorMessage = e.message ?: "Unknown error",
+                locationName = "Error",
                 detailedFourHourForecast = emptyList()
             )
         }
@@ -67,5 +70,4 @@ class DetailedForecastViewModel @Inject constructor(
             currentState.copy(fourHours = !currentState.fourHours)
         }
     }
-
 }

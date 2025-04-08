@@ -12,19 +12,20 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
+import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.isobaricGribForecast.IsobaricGribForecastRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.nowForecast.NowForecastRepository
+import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LocationForecastResponse
-import no.uio.ifi.in2000.team_13.ignis.utils.SimpleCoordinateStorage
 import javax.inject.Inject
 
 @HiltViewModel
 class TestingScreenViewModel @Inject constructor(
     private val nowForecastRepository: NowForecastRepository,
     private val isobaricgribRepository: IsobaricGribForecastRepository,
-    private val simpleCoordinateStorage: SimpleCoordinateStorage,
-    private val locationForecastRepository: LocationForecastRepository
+    private val locationForecastRepository: LocationForecastRepository,
+    private val locationsRepository: LocationsRepository
 ) : ViewModel() {
 
     data class TestUiState(
@@ -33,15 +34,11 @@ class TestingScreenViewModel @Inject constructor(
         val isobaricGribForecast: IsobaricGribForecast? = null,
         val nowForecast: NowForecastResponse? = null,
         val locationForecast: LocationForecastResponse? = null,
-        val coordinates: Pair<Double, Double>
+        val coordinates: Location? = null
     )
 
 
-    private val _testingData: MutableStateFlow<TestUiState> = MutableStateFlow(
-        TestUiState(
-            coordinates = simpleCoordinateStorage.getCoordinates()
-        )
-    )
+    private val _testingData: MutableStateFlow<TestUiState> = MutableStateFlow(TestUiState())
 
     val testingData: StateFlow<TestUiState> = _testingData.asStateFlow()
 
@@ -52,20 +49,16 @@ class TestingScreenViewModel @Inject constructor(
     fun fetchAllData() {
         fetchIsobaricgribData()
         fetchNowForecast()
-        fetchLocationForecast()
     }
 
     fun fetchIsobaricgribData() {
         viewModelScope.launch {
             try {
                 _testingData.update { it.copy(isLoading = true) }
-                val coordinates: Pair<Double, Double> = simpleCoordinateStorage.getCoordinates()
-                val data: IsobaricGribForecast =
-                    isobaricgribRepository.getIsobaricGribForecast(
-                        Clock.System.now(),
-                        coordinates.first,
-                        coordinates.second
-                    )
+                val coordinates: Location? = locationsRepository.getActiveLocation()
+                val data: IsobaricGribForecast = isobaricgribRepository.getIsobaricGribForecast(
+                    Clock.System.now(), coordinates?.longitude ?: 0.0, coordinates?.latitude ?: 0.0
+                )
                 Log.d("Isobaricgrib", "Data: $data")
                 _testingData.update { it.copy(isobaricGribForecast = data) }
             } catch (e: Exception) {
@@ -81,10 +74,9 @@ class TestingScreenViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 _testingData.update { it.copy(isLoading = true) }
-                val coordinates: Pair<Double, Double> = simpleCoordinateStorage.getCoordinates()
+                val coordinates: Location? = locationsRepository.getActiveLocation()
                 val data: NowForecastResponse = nowForecastRepository.getNowForecastAtLocation(
-                    coordinates.first,
-                    coordinates.second
+                    coordinates?.latitude ?: 0.0, coordinates?.longitude ?: 0.0
                 )
                 Log.d("NowForecast", "Data: $data")
                 _testingData.update { it.copy(nowForecast = data) }
@@ -95,24 +87,4 @@ class TestingScreenViewModel @Inject constructor(
             }
         }
     }
-
-    private fun fetchLocationForecast() {
-        viewModelScope.launch {
-            try {
-                _testingData.update { it.copy(isLoading = true) }
-                val coordinates: Pair<Double, Double> = simpleCoordinateStorage.getCoordinates()
-                val data: LocationForecastResponse = locationForecastRepository.getLocationForecast(
-                    coordinates.first,
-                    coordinates.second
-                )
-                Log.d("LocationForecast", "Data: $data")
-                _testingData.update { it.copy(locationForecast = data) }
-            } catch (e: Exception) {
-                Log.e("LocationForecastDataSource", e.message.toString())
-            } finally {
-                _testingData.update { it.copy(isLoading = false) }
-            }
-        }
-    }
-
 }

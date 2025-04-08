@@ -40,10 +40,9 @@ fun HomeScreen(
         modifier
             .fillMaxSize()
             .padding(16.dp)
-            .background(Color(0xFFF5F5F5)),
     ) {
         Text(
-            "Ole-Johan Dahls hus",
+            state.value.location?.locationName ?: "Loading",
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.padding(16.dp)
         )
@@ -56,7 +55,10 @@ fun HomeScreen(
         )
         MultiChoiceSegmentedButton()
         PullToRefreshBox(
-            onRefresh = { viewModel.fetchQuickViewForecast() },
+            onRefresh = {
+                viewModel.fetchQuickViewForecast()
+                viewModel.fetchLocation()
+            },
             isRefreshing = state.value.isLoading,
         ) {
             LazyColumn(
