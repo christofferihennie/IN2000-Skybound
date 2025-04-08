@@ -46,7 +46,7 @@ fun TestingDetailedForecastScreen(time: Instant, viewModel: DetailedForecastView
     ) {
         Column {
             Text(
-                "Ole-Johan Dahls hus",
+                state.locationName,
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = MaterialTheme.typography.labelLarge.fontWeight
             )

@@ -32,7 +32,7 @@ fun TestingScreen(modifier: Modifier = Modifier, viewModel: TestingScreenViewMod
             Text("Re-fetch data")
         }
         Text(
-            text = "Coordinates ${state.isobaricGribForecast?.coordinates}",
+            text = "Coordinates \n${state.isobaricGribForecast?.coordinates}",
             modifier = Modifier.align(alignment = Alignment.CenterHorizontally)
         )
         Text(
