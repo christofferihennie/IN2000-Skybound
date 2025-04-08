@@ -7,9 +7,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -23,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -40,6 +43,8 @@ import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreenViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreenViewModel
+import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.WeatherForecastScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.WeatherForecastScreenViewModel
 
 @Serializable
 object Forecast
@@ -56,17 +61,20 @@ object Testing
 @Serializable
 object Settings
 
+@Serializable
+object WeatherForecast
+
 @Composable
 fun Navigation() {
     val navController: NavHostController = rememberNavController()
 
-    val screens: List<Any> = listOf(Home, Testing, Settings)
-    val screenLabels: List<String> = listOf("Home", "Testing", "Settings")
+    val screens: List<Any> = listOf(Home, WeatherForecast, Testing, Settings)
+    val screenLabels: List<String> = listOf("Home", "Weather forecast", "Testing", "Settings")
     val selectedScreenIcons: List<ImageVector> = listOf(
-        Icons.Filled.Home, Icons.Filled.Science, Icons.Filled.Settings
+        Icons.Filled.Home, Icons.Filled.WbSunny, Icons.Filled.Science, Icons.Filled.Settings
     )
     val unselectedScreenIcons: List<ImageVector> = listOf(
-        Icons.Outlined.Home, Icons.Outlined.Science, Icons.Outlined.Settings
+        Icons.Outlined.Home, Icons.Outlined.WbSunny, Icons.Outlined.Science, Icons.Outlined.Settings
     )
 
     val testingScreenViewModel: TestingScreenViewModel = hiltViewModel<TestingScreenViewModel>()
@@ -74,6 +82,8 @@ fun Navigation() {
     val homeScreenViewModel: HomeScreenViewModel = hiltViewModel<HomeScreenViewModel>()
     val detailedForecastViewModel: DetailedForecastViewModel =
         hiltViewModel<DetailedForecastViewModel>()
+    val weatherForecastScreenViewModel: WeatherForecastScreenViewModel =
+        hiltViewModel<WeatherForecastScreenViewModel>()
 
     var selectedScreen: Int by remember { mutableIntStateOf(0) }
 
@@ -89,7 +99,12 @@ fun Navigation() {
                             contentDescription = screen.toString()
                         )
                     }, label = {
-                        Text(screenLabels[index])
+                        Text(
+                            screenLabels[index],
+                            maxLines = 2,
+                            softWrap = true,
+                            textAlign = TextAlign.Center
+                        )
                     }, selected = selectedScreen == index, onClick = {
                         selectedScreen = index
                         navController.navigate(screen)
@@ -105,6 +120,9 @@ fun Navigation() {
             }
             composable<Settings> {
                 SettingsScreen(viewModel = settingsScreenViewModel)
+            }
+            composable<WeatherForecast> {
+                WeatherForecastScreen(viewModel = weatherForecastScreenViewModel)
             }
 
             navigation<Forecast>(startDestination = Home) {
