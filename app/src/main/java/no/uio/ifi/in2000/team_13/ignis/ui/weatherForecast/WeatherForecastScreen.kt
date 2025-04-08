@@ -44,7 +44,7 @@ fun WeatherForecastScreen(
             .padding(16.dp)
     ) {
         Text(
-            "Ole-Johan Dahls hus",
+            state.value.location?.locationName ?: "Location not found",
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.padding(16.dp)
         )
