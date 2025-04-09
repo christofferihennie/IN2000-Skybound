@@ -44,7 +44,8 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
                     precipitationAmount = nextHourData?.precipitationAmount ?: 0.0,
                     windStrength = instantData.windSpeed?.roundToInt() ?: 0,
                     humidity = instantData.relativeHumidity?.roundToInt() ?: 0,
-                    symbolCode = nextHourSymbolCode?.symbolCode ?: "clearsky_day"
+                    symbolCode = nextHourSymbolCode?.symbolCode ?: "clearsky_day",
+                    windDirection = instantData.windFromDirection?.roundToInt() ?: 0
                 )
             }
         } catch (e: Exception) {
