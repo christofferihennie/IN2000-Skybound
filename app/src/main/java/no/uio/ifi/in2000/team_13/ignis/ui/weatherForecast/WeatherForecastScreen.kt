@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -154,12 +157,19 @@ fun WeatherInfo(data: QuickViewForecast) {
                 modifier = Modifier
                     .fillMaxSize(),
             ) {
-                // Need to add wind direction icon
                 Text("${data.temperature}°C")
                 Spacer(modifier = Modifier.width(20.dp))
                 Text("${data.precipitationAmount}mm")
                 Spacer(modifier = Modifier.width(20.dp))
                 Text("${data.windStrength}m/s")
+                Spacer(modifier = Modifier.weight(1f))
+                // Just using a placeholder for now, will add method that dynamically changes icon
+                Icon(
+                    modifier = Modifier.size(fontSize.value.dp + 10.dp),
+                    imageVector = Icons.Outlined.ArrowUpward,
+                    contentDescription = data.symbolCode,
+                    tint = Color.Unspecified
+                )
             }
         }
     }
