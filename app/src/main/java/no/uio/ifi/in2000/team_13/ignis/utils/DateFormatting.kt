@@ -18,6 +18,16 @@ fun fullLocalDateAndTime(instant: Instant): String {
     return dateTimeFormat.format(instant.toLocalDateTime(TimeZone.currentSystemDefault()))
 }
 
+fun fullLocalDateRange(from: Instant, to: Instant): String {
+    val fromDateTimeFormat: DateTimeFormat<LocalDateTime> =
+        LocalDateTime.Format { byUnicodePattern("dd.MM HH:mm") }
+    val toDateTimeFormat: DateTimeFormat<LocalDateTime> =
+        LocalDateTime.Format { byUnicodePattern("HH:mm") }
+    val fromDate = fromDateTimeFormat.format(from.toLocalDateTime(TimeZone.currentSystemDefault()))
+    val toDate = toDateTimeFormat.format(to.toLocalDateTime(TimeZone.currentSystemDefault()))
+    return "$fromDate - $toDate"
+}
+
 fun justLocalTime(instant: Instant): String {
     return instant.toLocalDateTime(TimeZone.currentSystemDefault()).time.toString()
 }
