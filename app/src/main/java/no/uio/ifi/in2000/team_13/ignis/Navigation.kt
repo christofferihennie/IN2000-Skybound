@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.RocketLaunch
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.RocketLaunch
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.WbSunny
@@ -69,12 +71,15 @@ fun Navigation() {
     val navController: NavHostController = rememberNavController()
 
     val screens: List<Any> = listOf(Home, WeatherForecast, Testing, Settings)
-    val screenLabels: List<String> = listOf("Home", "Weather forecast", "Testing", "Settings")
+    val screenLabels: List<String> = listOf("Home", "Forecast", "Launch", "Settings")
     val selectedScreenIcons: List<ImageVector> = listOf(
-        Icons.Filled.Home, Icons.Filled.WbSunny, Icons.Filled.Science, Icons.Filled.Settings
+        Icons.Filled.Home, Icons.Filled.WbSunny, Icons.Filled.RocketLaunch, Icons.Filled.Settings
     )
     val unselectedScreenIcons: List<ImageVector> = listOf(
-        Icons.Outlined.Home, Icons.Outlined.WbSunny, Icons.Outlined.Science, Icons.Outlined.Settings
+        Icons.Outlined.Home,
+        Icons.Outlined.WbSunny,
+        Icons.Outlined.RocketLaunch,
+        Icons.Outlined.Settings
     )
 
     val testingScreenViewModel: TestingScreenViewModel = hiltViewModel<TestingScreenViewModel>()

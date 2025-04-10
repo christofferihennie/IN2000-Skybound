@@ -8,5 +8,7 @@ data class QuickViewForecast(
     val precipitationAmount: Double,
     val windStrength: Int,
     val humidity: Int,
-    val symbolCode: String
+    val symbolCode: String,
+    val windDirection: Double,
+    val windGust: Double,
 )
