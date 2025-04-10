@@ -91,8 +91,8 @@ fun DailyWeatherCardPreview() {
             windStrength = 4,
             humidity = 50,
             symbolCode = "clearsky_day",
-            windDirection = 0
-
+            windDirection = 0.0,
+            windGust = 0.0,
         ),
         navigateToDetails = {}
     )
