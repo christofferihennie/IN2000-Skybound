@@ -52,9 +52,8 @@ fun WeatherForecastScreen(
     viewModel: WeatherForecastScreenViewModel,
 ) {
     val state = viewModel.uiState.collectAsState()
-    val forecasts = state.value.quickViewForecast.take(72)
     // Groups hours based off date
-    val groupForecast = forecasts.groupBy { localDateWithMonth(it.dateTime) }
+    val groupForecast = state.value.quickViewForecast.groupBy { localDateWithMonth(it.dateTime) }
     Column(
         modifier
             .fillMaxSize()

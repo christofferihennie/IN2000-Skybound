@@ -48,7 +48,7 @@ class WeatherForecastScreenViewModel @Inject constructor(
 
                 _uiState.update {
                     it.copy(
-                        quickViewForecast = quickViewForecast,
+                        quickViewForecast = quickViewForecast.take(72),
                         location = location
                     )
                 }
