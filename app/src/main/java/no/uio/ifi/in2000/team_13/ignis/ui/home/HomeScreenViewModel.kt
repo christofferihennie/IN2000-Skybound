@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.home
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -11,7 +12,7 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.QuickViewForecast
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 import javax.inject.Inject
 
 @HiltViewModel
@@ -22,7 +23,7 @@ class HomeScreenViewModel @Inject constructor(
     data class HomeScreenUiState(
         val isLoading: Boolean = false,
         val errorMessage: String = "",
-        val quickViewForecast: List<QuickViewForecast> = emptyList(),
+        val launchWindowForecast: List<LaunchWindowForecast> = emptyList(),
         val location: Location? = null
     )
 
@@ -33,37 +34,26 @@ class HomeScreenViewModel @Inject constructor(
 
     init {
         fetchQuickViewForecast()
-        fetchLocation()
     }
 
     fun fetchQuickViewForecast() {
         viewModelScope.launch {
             try {
                 _uiState.update { it.copy(isLoading = true) }
-                val quickViewForecast: List<QuickViewForecast> =
-                    locationForecastRepository.getQuickViewForecast(
-                        lat = _uiState.value.location?.latitude ?: 0.0,
-                        lon = _uiState.value.location?.longitude ?: 0.0
+                val location: Location? = locationsRepository.getActiveLocation()
+                Log.d("HomeScreenViewModel", "Location: $location")
+
+                val launchWindowForecast: List<LaunchWindowForecast> =
+                    locationForecastRepository.getLaunchWindowsGroupedBy4Hours(
+                        lat = location?.latitude ?: 0.0,
+                        lon = location?.longitude ?: 0.0
                     )
 
-                _uiState.update { it.copy(quickViewForecast = quickViewForecast) }
-            } catch (e: Exception) {
-                _uiState.update { it.copy(errorMessage = e.message ?: "Unknown error") }
-            } finally {
-                _uiState.update { it.copy(isLoading = false) }
-            }
-        }
-    }
-
-    fun fetchLocation() {
-        viewModelScope.launch {
-            try {
-                _uiState.update { it.copy(isLoading = true) }
-                val location: Location? = locationsRepository.getActiveLocation()
-                if (location != null) {
-                    _uiState.update { it.copy(location = location) }
-                } else {
-                    _uiState.update { it.copy(errorMessage = "No active location found") }
+                _uiState.update {
+                    it.copy(
+                        launchWindowForecast = launchWindowForecast,
+                        location = location
+                    )
                 }
             } catch (e: Exception) {
                 _uiState.update { it.copy(errorMessage = e.message ?: "Unknown error") }

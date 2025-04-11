@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.home
 
+import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,22 +26,20 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.QuickViewForecast
-import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateAndTime
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
+import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateRange
 
 @Composable
 fun DailyWeatherCard(
-    modifier: Modifier = Modifier,
-    data: QuickViewForecast,
-    navigateToDetails: (Instant) -> Unit
+    modifier: Modifier = Modifier, data: LaunchWindowForecast, navigateToDetails: (Instant) -> Unit
 ) {
 
     val context = LocalContext.current
     val resourceId = context.resources.getIdentifier(
-        data.symbolCode,
-        "drawable",
-        context.packageName
+        data.symbolCode, "drawable", context.packageName
     )
+
+    Log.d("DailyWeatherCard", "Resource ID: ${data.symbolCode}")
 
     Card(
         modifier = modifier
@@ -51,11 +50,10 @@ fun DailyWeatherCard(
             modifier = Modifier
                 .padding(16.dp)
                 .fillMaxWidth()
-                .clickable { navigateToDetails(data.dateTime) }
-        ) {
+                .clickable { navigateToDetails(data.fromTime) }) {
             Column {
                 Text(
-                    fullLocalDateAndTime(data.dateTime),
+                    fullLocalDateRange(data.fromTime, data.toTime),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = MaterialTheme.typography.titleMedium.fontWeight
                 )
@@ -69,7 +67,7 @@ fun DailyWeatherCard(
                         tint = Color.Unspecified
                     )
                     Text("${data.precipitationAmount}mm")
-                    Text("${data.windStrength}m/s")
+                    Text("${data.windStrength}(${data.windGustStrength})m/s")
                     Text("${data.humidity}%")
                 }
             }
@@ -84,17 +82,16 @@ fun DailyWeatherCard(
 @Preview(showBackground = true)
 fun DailyWeatherCardPreview() {
     DailyWeatherCard(
-        data = QuickViewForecast(
-            dateTime = Clock.System.now(),
-            temperature = 15,
+        data = LaunchWindowForecast(
+            fromTime = Clock.System.now(),
+            toTime = Clock.System.now(),
+            temperature = 20,
             precipitationAmount = 0.0,
-            windStrength = 4,
+            windStrength = 5,
+            windGustStrength = 10,
             humidity = 50,
-            symbolCode = "clearsky_day",
-            windDirection = 0.0,
-            windGust = 0.0,
+            symbolCode = "missing_symbol"
         ),
         navigateToDetails = {}
     )
-
 }

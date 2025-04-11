@@ -13,7 +13,7 @@ class LocationForecastDataSource @Inject constructor(private val httpClient: Htt
     private val _baseURL = "https://api.met.no/weatherapi/locationforecast/2.0/complete"
 
     suspend fun fetchNowForecast(lat: Double, lon: Double): LocationForecastResponse {
-        var statusCode: Int = 400
+        var statusCode = 400
 
         return try {
             val request: HttpResponse = httpClient.get(_baseURL) {
@@ -26,12 +26,12 @@ class LocationForecastDataSource @Inject constructor(private val httpClient: Htt
             statusCode = request.status.value
             val response: LocationForecastResponse = request.body()
 
-            Log.d("NowForecastDataSource", "Response: $response")
+            Log.d("LocationForecastDataSource", "Response: $response")
 
             response
         } catch (exception: Exception) {
             Log.e(
-                "${LocationForecastDataSource::class.simpleName}",
+                "LocationForecastDataSource",
                 "Error fetching now cast: ${exception.message}"
             )
 

@@ -32,7 +32,7 @@ class NowForecastDataSource @Inject constructor(private val httpClient: HttpClie
             parsedResponse
         } catch (exception: Exception) {
             Log.e(
-                "${NowForecastDataSource::class.simpleName}",
+                "NowForecastDataSource",
                 "Error fetching now cast: ${exception.message}"
             )
 

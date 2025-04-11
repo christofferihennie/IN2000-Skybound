@@ -48,16 +48,15 @@ fun HomeScreen(
         )
         Text(
             "${
-                state.value.quickViewForecast.firstOrNull()?.dateTime?.let { localDateWithMonth(it) }
+                state.value.launchWindowForecast.firstOrNull()
+                    ?.let { localDateWithMonth(it.fromTime) }
             } - ${
-                state.value.quickViewForecast.lastOrNull()?.dateTime?.let { localDateWithMonth(it) }
-            }", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(16.dp)
-        )
+                state.value.launchWindowForecast.lastOrNull()?.toTime?.let { localDateWithMonth(it) }
+            }", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(16.dp))
         MultiChoiceSegmentedButton()
         PullToRefreshBox(
             onRefresh = {
                 viewModel.fetchQuickViewForecast()
-                viewModel.fetchLocation()
             },
             isRefreshing = state.value.isLoading,
         ) {
@@ -69,7 +68,7 @@ fun HomeScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                items(state.value.quickViewForecast) { forecast ->
+                items(state.value.launchWindowForecast) { forecast ->
                     DailyWeatherCard(
                         data = forecast, navigateToDetails = detailedForecastNavigation
                     )
@@ -94,8 +93,7 @@ fun MultiChoiceSegmentedButton() {
                 },
                 onClick = { selectedIndex = index },
                 selected = index == selectedIndex,
-                label = { Text(label) }
-            )
+                label = { Text(label) })
         }
     }
 

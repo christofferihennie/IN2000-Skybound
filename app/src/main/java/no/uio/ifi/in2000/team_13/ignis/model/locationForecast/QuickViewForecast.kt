@@ -12,3 +12,4 @@ data class QuickViewForecast(
     val windDirection: Double,
     val windGust: Double,
 )
+
