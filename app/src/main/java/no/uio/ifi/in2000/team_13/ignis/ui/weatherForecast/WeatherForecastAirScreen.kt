@@ -36,12 +36,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Clock
-import no.uio.ifi.in2000.team_13.ignis.Forecast
 import no.uio.ifi.in2000.team_13.ignis.R
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.QuickViewForecast
-import no.uio.ifi.in2000.team_13.ignis.ui.home.DailyWeatherCard
-import no.uio.ifi.in2000.team_13.ignis.utils.justLocalDate
-import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
+
 
 
 @Composable
@@ -82,9 +78,6 @@ fun ForecastAirScreen(
             }
         }
     }
-
-
-
 }
 
 @Preview(showBackground = true)
@@ -151,25 +144,4 @@ fun MultiChoiceSegmentedButtonTest() {
             )
         }
     }
-
-}
-
-
-@Composable
-@Preview(showBackground = true)
-fun DailyWeatherCardPreview() {
-    DailyWeatherCard(
-        data = QuickViewForecast(
-            dateTime = Clock.System.now(),
-            temperature = 15,
-            precipitationAmount = 0.0,
-            windStrength = 4,
-            humidity = 50,
-            symbolCode = "clearsky_day",
-            windDirection = 0.0,
-            windGust = 0.0,
-        ),
-        navigateToDetails = {}
-    )
-
 }
