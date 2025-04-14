@@ -37,7 +37,6 @@ class SettingsScreenViewModel @Inject constructor(
                 _uiState.update { it.copy(isLoading = true) }
                 _uiState.value = SettingsUiState(
                     locations = locationsRepository.getAllLocations(),
-                    isLoading = false
                 )
 
             } catch (e: Exception) {
