@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team_13.ignis
 
 import androidx.compose.foundation.background
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -88,6 +89,9 @@ object WeatherForecast
 @Composable
 fun Navigation() {
     val navController: NavHostController = rememberNavController()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentScreenRoute = navBackStackEntry?.destination?.route
+
 
     val screens: List<Any> = listOf(Home, WeatherForecast, Testing, Settings)
     val screenLabels: List<String> = listOf("Home", "Forecast", "Launch", "Settings")
@@ -111,14 +115,7 @@ fun Navigation() {
 
     var selectedScreen: Int by remember { mutableIntStateOf(0) }
     var showInfoDialog by remember { mutableStateOf(false) }
-    // Husk å endre på teksten per screen
-    val infoTexts = mapOf(
-        Home::class.simpleName to "You are now on the home screen.",
-        WeatherForecast::class.simpleName to "You are now on the forecast screen.",
-        Testing::class.simpleName to "You are now on the launch screen.",
-        Settings::class.simpleName to "You are now on the settings screen."
-    )
-    var customInfoText by remember { mutableStateOf<String?>(null)}
+    // Remember to edit the text
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -150,40 +147,33 @@ fun Navigation() {
                         )
                     }, selected = selectedScreen == index, onClick = {
                         selectedScreen = index
-                        customInfoText = null
                         navController.navigate(screen)
                     })
                 }
             }
         }) { innerPadding ->
         if (showInfoDialog) {
-            AlertDialog(
-                onDismissRequest = { showInfoDialog = false },
-                confirmButton = {
-                    TextButton(onClick = { showInfoDialog = false }) {
-                        Text("OK")
-                    }
-                },
-                title = { Text("Information") },
-                text = {
-                    Text(customInfoText ?: infoTexts[screens[selectedScreen]::class.simpleName] ?: "")
-                }
+            val infoText = getInfoTextForRoute(currentScreenRoute)
+            InfoDialog(
+                infoText = infoText,
+                onDismiss = { showInfoDialog = false }
             )
         }
+
+
+
         NavHost(
             navController, startDestination = Forecast, modifier = Modifier.padding(innerPadding)
         ) {
             composable<Testing> {
                 TestingScreen(viewModel = testingScreenViewModel)
-                customInfoText = "These time slots meet all your launch criteria. Conditions are optimal for a launch."
+
             }
             composable<Settings> {
                 SettingsScreen(viewModel = settingsScreenViewModel)
-                customInfoText = "Configure app behaviour, appearance, and launch conditions to suit your preferences."
             }
             composable<WeatherForecast> {
                 WeatherForecastScreen(viewModel = weatherForecastScreenViewModel)
-                customInfoText = "This is a view of forecasted ground level conditions such as wind, temperature, and humidity throughout the next 72 hours.n"
             }
 
             navigation<Forecast>(startDestination = Home) {
@@ -198,16 +188,25 @@ fun Navigation() {
                             )
                         }
                     )
-                    customInfoText = "Your favourited launch windows are displayed here, sorted based on the weather criteria you’ve defined under Settings → Weather Conditions.\n"
                 }
                 composable<ForecastDetails> { navBackStackEntry ->
                     val forecastDetails: ForecastDetails = navBackStackEntry.toRoute()
                     TestingDetailedForecastScreen(
                         Instant.parse(forecastDetails.time), viewModel = detailedForecastViewModel
                     )
-                    customInfoText = "This is a detailed four-hour ground level weather forecast, to help you assess short-term launch viability."
                 }
             }
         }
     }
 }
+
+fun getInfoTextForRoute(route: String?): String {
+    route ?: return "No information available for this screen."
+    val match = ScreenInformation.entries.find { enumEntry ->
+        route.contains(enumEntry.name, ignoreCase = true)
+    }
+    return match?.label ?: "No information available for this screen."
+}
+
+
+

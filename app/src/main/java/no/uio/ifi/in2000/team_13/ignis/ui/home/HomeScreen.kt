@@ -108,34 +108,3 @@ fun MultiChoiceSegmentedButton() {
     }
 
 }
-
-@Composable
-@OptIn(ExperimentalMaterial3Api::class)
-fun CreateTopAppBar(
-    title: String,
-    onBackClick: (() -> Unit)? = null,
-    content: @Composable (PaddingValues) -> Unit
-) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                ),
-                title = { Text(title) },
-                navigationIcon = {
-                    if (onBackClick != null) {
-                        IconButton(onClick = onBackClick) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back"
-                            )
-                        }
-                    }
-                }
-            )
-        }
-    ) { innerPadding ->
-        content(innerPadding)
-    }
-}
