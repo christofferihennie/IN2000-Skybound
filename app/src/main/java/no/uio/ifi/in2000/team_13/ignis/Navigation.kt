@@ -166,14 +166,3 @@ fun Navigation() {
         }
     }
 }
-
-fun getInfoTextForRoute(route: String?): String {
-    route ?: return "No information available for this screen."
-    val match = ScreenInformation.entries.find { enumEntry ->
-        route.contains(enumEntry.name, ignoreCase = true)
-    }
-    return match?.label ?: "No information available for this screen."
-}
-
-
-
