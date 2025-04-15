@@ -13,13 +13,11 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.RocketLaunch
-import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.RocketLaunch
-import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.AlertDialog
@@ -58,14 +56,10 @@ import kotlinx.serialization.json.JsonNull.content
 import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.DetailedForecastViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.TestingDetailedForecastScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreenViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreenViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreenViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.WeatherForecastScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.WeatherForecastScreenViewModel
-import ucar.nc2.constants.ACDD.title
 
 @Serializable
 object Forecast
@@ -104,14 +98,6 @@ fun Navigation() {
         Icons.Outlined.RocketLaunch,
         Icons.Outlined.Settings
     )
-
-    val testingScreenViewModel: TestingScreenViewModel = hiltViewModel<TestingScreenViewModel>()
-    val settingsScreenViewModel: SettingsScreenViewModel = hiltViewModel<SettingsScreenViewModel>()
-    val homeScreenViewModel: HomeScreenViewModel = hiltViewModel<HomeScreenViewModel>()
-    val detailedForecastViewModel: DetailedForecastViewModel =
-        hiltViewModel<DetailedForecastViewModel>()
-    val weatherForecastScreenViewModel: WeatherForecastScreenViewModel =
-        hiltViewModel<WeatherForecastScreenViewModel>()
 
     var selectedScreen: Int by remember { mutableIntStateOf(0) }
     var showInfoDialog by remember { mutableStateOf(false) }
@@ -166,20 +152,18 @@ fun Navigation() {
             navController, startDestination = Forecast, modifier = Modifier.padding(innerPadding)
         ) {
             composable<Testing> {
-                TestingScreen(viewModel = testingScreenViewModel)
-
+                TestingScreen()
             }
             composable<Settings> {
-                SettingsScreen(viewModel = settingsScreenViewModel)
+                SettingsScreen()
             }
             composable<WeatherForecast> {
-                WeatherForecastScreen(viewModel = weatherForecastScreenViewModel)
+                WeatherForecastScreen()
             }
 
             navigation<Forecast>(startDestination = Home) {
                 composable<Home> {
                     HomeScreen(
-                        viewModel = homeScreenViewModel,
                         detailedForecastNavigation = { time: Instant ->
                             navController.navigate(
                                 ForecastDetails(
@@ -191,9 +175,7 @@ fun Navigation() {
                 }
                 composable<ForecastDetails> { navBackStackEntry ->
                     val forecastDetails: ForecastDetails = navBackStackEntry.toRoute()
-                    TestingDetailedForecastScreen(
-                        Instant.parse(forecastDetails.time), viewModel = detailedForecastViewModel
-                    )
+                    TestingDetailedForecastScreen(Instant.parse(forecastDetails.time))
                 }
             }
         }

@@ -41,7 +41,7 @@ class DetailedForecastViewModel @Inject constructor(
                 val coordinates = locationsRepository.getActiveLocation()
 
                 // Fetch the detailed forecast from the repository
-                val data = locationForecastRepository.getNext4Hours(
+                val data = locationForecastRepository.getDetailedLaunchWindowForecast(
                     time,
                     coordinates?.latitude ?: 0.0,
                     coordinates?.longitude ?: 0.0

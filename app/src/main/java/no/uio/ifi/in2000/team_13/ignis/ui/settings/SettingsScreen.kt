@@ -33,11 +33,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.utils.parseCoordinates
 
 @Composable
-fun SettingsScreen(viewModel: SettingsScreenViewModel) {
+fun SettingsScreen(viewModel: SettingsScreenViewModel = hiltViewModel()) {
     val uiState = viewModel.uiState.collectAsState().value
 
     Column(
