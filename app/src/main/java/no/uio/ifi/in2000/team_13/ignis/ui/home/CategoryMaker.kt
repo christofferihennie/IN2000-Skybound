@@ -12,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import kotlinx.datetime.Clock
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 
 @Composable
 fun CategoryMaker(
@@ -38,7 +40,18 @@ fun CategoryMaker(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 repeat(3) {
-                    DailyWeatherCardNew()
+                    DailyWeatherCardNew(
+                        data = LaunchWindowForecast(
+                            fromTime = Clock.System.now(),
+                            toTime = Clock.System.now(),
+                            temperature = 18,
+                            precipitationAmount = 0.4,
+                            windStrength = 3,
+                            windGustStrength = 6,
+                            humidity = 40,
+                            symbolCode = "clearsky_day"
+                        )
+                    )
                 }
             }
         }
