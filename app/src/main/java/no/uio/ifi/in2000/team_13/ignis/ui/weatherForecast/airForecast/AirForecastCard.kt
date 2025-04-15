@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForwardIos
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,12 +30,14 @@ fun AirForecastCard(modifier: Modifier) {
         RoundedCornerShape(12.dp),
     ) {
         Row(
-            modifier.fillMaxWidth()
+            modifier
+                .fillMaxWidth()
                 .padding(top = 18.dp, bottom = 18.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                modifier = Modifier.size(45.dp, 45.dp)
+                modifier = Modifier
+                    .size(45.dp, 45.dp)
                     .padding(start = 8.dp),
                 painter = painterResource(id = R.drawable.clearsky_day),
                 contentDescription = "",
@@ -54,7 +56,7 @@ fun AirForecastCard(modifier: Modifier) {
             }
             Spacer(modifier.weight(0.1f))
             Icon(
-                imageVector = Icons.Filled.ArrowForwardIos,
+                imageVector = Icons.Filled.ArrowUpward,
                 contentDescription = "Arrow",
                 tint = Color.Unspecified,
                 modifier = Modifier.padding(end = 16.dp)
