@@ -24,12 +24,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ContactInformationScreen(
-    viewModel: ContactInformationViewModel,
+    viewModel: ContactInformationViewModel = hiltViewModel(),
     contactInformationDetailsNavigation: (Long) -> Unit
 ) {
     val contactInformationUiState by viewModel.uiState.collectAsState()

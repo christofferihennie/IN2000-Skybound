@@ -39,13 +39,18 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import no.uio.ifi.in2000.team_13.ignis.ContactInformation
+import no.uio.ifi.in2000.team_13.ignis.WeatherConditions
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.utils.parseCoordinates
 
 @Composable
-fun SettingsScreen(viewModel: SettingsScreenViewModel, navController: NavHostController) {
+fun SettingsScreen(
+    viewModel: SettingsScreenViewModel = hiltViewModel(),
+    navController: NavHostController
+) {
     val uiState = viewModel.uiState.collectAsState().value
 
     Column(
@@ -60,7 +65,7 @@ fun SettingsScreen(viewModel: SettingsScreenViewModel, navController: NavHostCon
         SubScreenLink(
             Icons.Outlined.Cloud,
             "Weather Conditions"
-        ) { navController.navigate(ContactInformation) }
+        ) { navController.navigate(WeatherConditions) }
 
         when {
             uiState.isLoading -> {

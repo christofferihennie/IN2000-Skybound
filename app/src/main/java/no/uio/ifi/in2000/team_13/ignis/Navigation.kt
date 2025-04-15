@@ -6,12 +6,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.RocketLaunch
-import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.RocketLaunch
-import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Icon
@@ -28,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -37,16 +34,14 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import kotlinx.datetime.Instant
 import kotlinx.serialization.Serializable
-import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.DetailedForecastViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.TestingDetailedForecastScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreenViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreenViewModel
+import no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation.ContactInformationScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation.contactDetails.ContactDetailsScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.WeatherConditionsScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreenViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.WeatherForecastScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.WeatherForecastScreenViewModel
 
 @Serializable
 object Forecast
@@ -77,6 +72,9 @@ object ContactInformationScreens
 
 @Serializable
 data class ContactInformationDetails(val id: Long)
+
+@Serializable
+object WeatherConditions
 
 @Composable
 fun Navigation() {
@@ -128,7 +126,7 @@ fun Navigation() {
                 TestingScreen()
             }
             composable<Settings> {
-                SettingsScreen()
+                SettingsScreen(navController = navController)
             }
             composable<WeatherForecast> {
                 WeatherForecastScreen()
@@ -153,14 +151,14 @@ fun Navigation() {
 
             navigation<SettingScreens>(startDestination = Settings) {
                 composable<Settings> {
-                    SettingsScreen(
-                        viewModel = settingsScreenViewModel, navController = navController
-                    )
+                    SettingsScreen(navController = navController)
+                }
+                composable<WeatherConditions> {
+                    WeatherConditionsScreen()
                 }
                 navigation<ContactInformationScreens>(startDestination = ContactInformation) {
                     composable<ContactInformation> {
                         ContactInformationScreen(
-                            viewModel = contactInformationViewModel,
                             contactInformationDetailsNavigation = { id: Long ->
                                 navController.navigate(ContactInformationDetails(id))
                             })
@@ -170,7 +168,6 @@ fun Navigation() {
                             navBackStackEntry.toRoute()
                         ContactDetailsScreen(
                             id = contactInformationDetails.id,
-                            viewModel = contactDetailsViewModel,
                             dismiss = {
                                 navController.popBackStack(ContactInformation, false)
                             }
