@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 
@@ -31,7 +32,7 @@ import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    viewModel: HomeScreenViewModel,
+    viewModel: HomeScreenViewModel = hiltViewModel(),
     detailedForecastNavigation: (Instant) -> Unit
 ) {
     val state = viewModel.uiState.collectAsState()
