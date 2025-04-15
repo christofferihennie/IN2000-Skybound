@@ -32,7 +32,7 @@ class LocationForecastDataSource @Inject constructor(private val httpClient: Htt
         } catch (exception: Exception) {
             Log.e(
                 "LocationForecastDataSource",
-                "Error fetching now cast: ${exception.message}"
+                "Error fetching locationCast: ${exception.message}"
             )
 
             throw FetchError("Now cast", statusCode, "Failed to fetch: ${exception.message}")

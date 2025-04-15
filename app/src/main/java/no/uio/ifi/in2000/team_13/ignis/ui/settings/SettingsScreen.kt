@@ -7,15 +7,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.Cloud
+import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,15 +34,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavHostController
+import no.uio.ifi.in2000.team_13.ignis.ContactInformation
+import no.uio.ifi.in2000.team_13.ignis.WeatherConditions
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.utils.parseCoordinates
 
 @Composable
-fun SettingsScreen(viewModel: SettingsScreenViewModel = hiltViewModel()) {
+fun SettingsScreen(
+    viewModel: SettingsScreenViewModel = hiltViewModel(),
+    navController: NavHostController
+) {
     val uiState = viewModel.uiState.collectAsState().value
 
     Column(
@@ -46,26 +58,75 @@ fun SettingsScreen(viewModel: SettingsScreenViewModel = hiltViewModel()) {
             .padding(horizontal = 16.dp)
             .padding(top = 16.dp)
     ) {
-        if (uiState.isLoading) {
-            Text("Loading...")
-        } else if (uiState.error != null) {
-            Text("Error: ${uiState.error}")
-        } else {
-            AddLocation(viewModel)
+        SubScreenLink(
+            Icons.Outlined.LocationOn,
+            "Contact Information"
+        ) { navController.navigate(ContactInformation) }
+        SubScreenLink(
+            Icons.Outlined.Cloud,
+            "Weather Conditions"
+        ) { navController.navigate(WeatherConditions) }
 
-            Spacer(Modifier.padding(24.dp))
+        when {
+            uiState.isLoading -> {
+                Text("Loading...")
+                CircularProgressIndicator()
+            }
 
-            Text(
-                "Saved locations",
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                items(uiState.locations) {
-                    LocationCard(it, { viewModel.setActive(it) }, { viewModel.removeLocation(it) })
-                }
+            uiState.error != null -> {
+                Text("Error: ${uiState.error}")
+            }
+
+            else -> {
+                Settings(viewModel)
+            }
+        }
+    }
+}
+
+@Composable
+fun SubScreenLink(icon: ImageVector, linkName: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+            .clickable(onClick = onClick),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Icon(icon, contentDescription = linkName)
+            Text(linkName)
+        }
+        Icon(
+            Icons.Filled.ChevronRight, contentDescription = "Navigate to $linkName"
+        )
+    }
+}
+
+@Composable
+fun Settings(
+    viewModel: SettingsScreenViewModel,
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    AddLocation(viewModel)
+
+    Spacer(Modifier.padding(24.dp))
+
+    if (uiState.locations.isNotEmpty()) {
+        Text(
+            "Saved locations",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            items(uiState.locations) {
+                LocationCard(it, { viewModel.setActive(it) }, { viewModel.removeLocation(it) })
             }
         }
     }
@@ -82,7 +143,7 @@ fun LocationCard(
     Card(modifier = Modifier.clickable(onClick = setActive)) {
         Row(
             Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .background(color = isActive)
                 .padding(16.dp),
             horizontalArrangement = Arrangement.Absolute.SpaceBetween,
@@ -90,21 +151,27 @@ fun LocationCard(
         ) {
             Column {
                 Text(
-                    text = data.locationName, style = MaterialTheme.typography.titleMedium
+                    text = data.locationName, style = MaterialTheme.typography.labelLarge
                 )
                 Spacer(Modifier.padding(8.dp))
-                Text(text = "Latitude: ${data.latitude}")
-                Text(text = "Longitude: ${data.longitude}")
+                Text(
+                    text = "Latitude: ${data.latitude}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = "Longitude: ${data.longitude}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
 
             IconButton(delete) {
                 Icon(
-                    Icons.Filled.Close, contentDescription = "Delete location", tint = Color.Red
+                    Icons.Filled.Close,
+                    contentDescription = "Delete location",
+                    tint = MaterialTheme.colorScheme.error
                 )
             }
-
         }
-
     }
 }
 
@@ -113,7 +180,7 @@ fun AddLocation(viewModel: SettingsScreenViewModel) {
     var name: String by remember { mutableStateOf("") }
     var coordinates: String by remember { mutableStateOf("") }
 
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = name,
             onValueChange = {
@@ -121,6 +188,7 @@ fun AddLocation(viewModel: SettingsScreenViewModel) {
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             label = { Text("Name of launch site") },
+            modifier = Modifier.fillMaxWidth()
         )
         OutlinedTextField(
             value = coordinates,
@@ -131,6 +199,7 @@ fun AddLocation(viewModel: SettingsScreenViewModel) {
                 keyboardType = KeyboardType.Number, imeAction = ImeAction.Done
             ),
             label = { Text("Coordinates") },
+            modifier = Modifier.fillMaxWidth()
         )
         Button(onClick = {
             if (coordinates.split(",").size != 2) {
@@ -151,5 +220,38 @@ fun AddLocation(viewModel: SettingsScreenViewModel) {
         }) {
             Text("Add location")
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun SubScreenLinkPreview() {
+    SubScreenLink(Icons.Outlined.LocationOn, "Contact Information", onClick = {})
+}
+
+@Preview(showBackground = true)
+@Composable
+fun LocationCardPreview() {
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        LocationCard(
+            Location(
+                id = 0,
+                locationName = "Test",
+                latitude = 0.0,
+                longitude = 0.0,
+                isActive = false
+            ),
+            setActive = {}
+        ) { }
+        LocationCard(
+            Location(
+                id = 1,
+                locationName = "Ole-Johan Dahls hus",
+                latitude = 10.71733789906871,
+                longitude = 59.94310254416159,
+                isActive = true
+            ),
+            setActive = {}
+        ) { }
     }
 }

@@ -43,6 +43,9 @@ import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.TestingDetailedForecastScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation.ContactInformationScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation.contactDetails.ContactDetailsScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.WeatherConditionsScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.WeatherForecastScreen
 
@@ -63,6 +66,22 @@ object Settings
 
 @Serializable
 object WeatherForecast
+
+// Settings screen, and sub-screens
+@Serializable
+object SettingScreens
+
+@Serializable
+object ContactInformation
+
+@Serializable
+object ContactInformationScreens
+
+@Serializable
+data class ContactInformationDetails(val id: Long)
+
+@Serializable
+object WeatherConditions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,7 +105,7 @@ fun Navigation() {
 
     var selectedScreen: Int by remember { mutableIntStateOf(0) }
     var showInfoDialog by remember { mutableStateOf(false) }
-    // Remember to edit the text
+
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -140,7 +159,7 @@ fun Navigation() {
                 TestingScreen()
             }
             composable<Settings> {
-                SettingsScreen()
+                SettingsScreen(navController = navController)
             }
             composable<WeatherForecast> {
                 WeatherForecastScreen()
@@ -161,6 +180,33 @@ fun Navigation() {
                 composable<ForecastDetails> { navBackStackEntry ->
                     val forecastDetails: ForecastDetails = navBackStackEntry.toRoute()
                     TestingDetailedForecastScreen(Instant.parse(forecastDetails.time))
+                }
+            }
+
+            navigation<SettingScreens>(startDestination = Settings) {
+                composable<Settings> {
+                    SettingsScreen(navController = navController)
+                }
+                composable<WeatherConditions> {
+                    WeatherConditionsScreen()
+                }
+                navigation<ContactInformationScreens>(startDestination = ContactInformation) {
+                    composable<ContactInformation> {
+                        ContactInformationScreen(
+                            contactInformationDetailsNavigation = { id: Long ->
+                                navController.navigate(ContactInformationDetails(id))
+                            })
+                    }
+                    composable<ContactInformationDetails> { navBackStackEntry ->
+                        val contactInformationDetails: ContactInformationDetails =
+                            navBackStackEntry.toRoute()
+                        ContactDetailsScreen(
+                            id = contactInformationDetails.id,
+                            dismiss = {
+                                navController.popBackStack(ContactInformation, false)
+                            }
+                        )
+                    }
                 }
             }
         }

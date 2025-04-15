@@ -23,4 +23,7 @@ object DatabaseModule {
 
     @Provides
     fun provideLocationsDao(database: IgnisDatabase) = database.locationsDao()
+
+    @Provides
+    fun provideContactInformationDao(database: IgnisDatabase) = database.contactInformationDao()
 }
