@@ -6,12 +6,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.RocketLaunch
-import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.RocketLaunch
-import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Icon
@@ -28,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -37,16 +34,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import kotlinx.datetime.Instant
 import kotlinx.serialization.Serializable
-import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.DetailedForecastViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.TestingDetailedForecastScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreenViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreenViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreenViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.WeatherForecastScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.WeatherForecastScreenViewModel
 
 @Serializable
 object Forecast
@@ -82,14 +74,6 @@ fun Navigation() {
         Icons.Outlined.Settings
     )
 
-    val testingScreenViewModel: TestingScreenViewModel = hiltViewModel<TestingScreenViewModel>()
-    val settingsScreenViewModel: SettingsScreenViewModel = hiltViewModel<SettingsScreenViewModel>()
-    val homeScreenViewModel: HomeScreenViewModel = hiltViewModel<HomeScreenViewModel>()
-    val detailedForecastViewModel: DetailedForecastViewModel =
-        hiltViewModel<DetailedForecastViewModel>()
-    val weatherForecastScreenViewModel: WeatherForecastScreenViewModel =
-        hiltViewModel<WeatherForecastScreenViewModel>()
-
     var selectedScreen: Int by remember { mutableIntStateOf(0) }
 
     Scaffold(
@@ -121,19 +105,18 @@ fun Navigation() {
             navController, startDestination = Forecast, modifier = Modifier.padding(innerPadding)
         ) {
             composable<Testing> {
-                TestingScreen(viewModel = testingScreenViewModel)
+                TestingScreen()
             }
             composable<Settings> {
-                SettingsScreen(viewModel = settingsScreenViewModel)
+                SettingsScreen()
             }
             composable<WeatherForecast> {
-                WeatherForecastScreen(viewModel = weatherForecastScreenViewModel)
+                WeatherForecastScreen()
             }
 
             navigation<Forecast>(startDestination = Home) {
                 composable<Home> {
                     HomeScreen(
-                        viewModel = homeScreenViewModel,
                         detailedForecastNavigation = { time: Instant ->
                             navController.navigate(
                                 ForecastDetails(
@@ -144,9 +127,7 @@ fun Navigation() {
                 }
                 composable<ForecastDetails> { navBackStackEntry ->
                     val forecastDetails: ForecastDetails = navBackStackEntry.toRoute()
-                    TestingDetailedForecastScreen(
-                        Instant.parse(forecastDetails.time), viewModel = detailedForecastViewModel
-                    )
+                    TestingDetailedForecastScreen(Instant.parse(forecastDetails.time))
                 }
             }
         }

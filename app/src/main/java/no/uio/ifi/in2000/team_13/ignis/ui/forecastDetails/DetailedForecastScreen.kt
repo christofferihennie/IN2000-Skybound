@@ -25,13 +25,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 
 @Composable
-fun TestingDetailedForecastScreen(time: Instant, viewModel: DetailedForecastViewModel) {
+fun TestingDetailedForecastScreen(
+    time: Instant,
+    viewModel: DetailedForecastViewModel = hiltViewModel()
+) {
     val state: DetailedForecastViewModel.DetailedForecastUiState =
         viewModel.uiState.collectAsState().value
 
