@@ -13,7 +13,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            IgnisTheme {
+            IgnisTheme(dynamicColor = false) {
                 Navigation()
             }
         }
