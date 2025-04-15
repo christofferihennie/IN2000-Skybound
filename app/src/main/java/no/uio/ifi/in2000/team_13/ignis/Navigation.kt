@@ -61,6 +61,7 @@ object Settings
 @Serializable
 object WeatherForecast
 
+// Settings screen, and sub-screens
 @Serializable
 object SettingScreens
 
@@ -178,4 +179,3 @@ fun Navigation() {
         }
     }
 }
-
