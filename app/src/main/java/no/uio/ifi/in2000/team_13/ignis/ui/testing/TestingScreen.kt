@@ -14,10 +14,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreenViewModel.TestUiState
 
 @Composable
-fun TestingScreen(modifier: Modifier = Modifier, viewModel: TestingScreenViewModel) {
+fun TestingScreen(
+    modifier: Modifier = Modifier,
+    viewModel: TestingScreenViewModel = hiltViewModel()
+) {
     val state: TestUiState by viewModel.testingData.collectAsState()
 
 

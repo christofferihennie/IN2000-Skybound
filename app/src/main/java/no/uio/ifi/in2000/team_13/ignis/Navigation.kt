@@ -9,43 +9,46 @@ import androidx.compose.material.icons.filled.RocketLaunch
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.RocketLaunch
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import kotlinx.datetime.Instant
 import kotlinx.serialization.Serializable
-import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.DetailedForecastViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.TestingDetailedForecastScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreenViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreenViewModel
+import no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation.ContactInformationScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation.contactDetails.ContactDetailsScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.WeatherConditionsScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreenViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.WeatherForecastScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.WeatherForecastScreenViewModel
 
 @Serializable
 object Forecast
@@ -65,9 +68,29 @@ object Settings
 @Serializable
 object WeatherForecast
 
+// Settings screen, and sub-screens
+@Serializable
+object SettingScreens
+
+@Serializable
+object ContactInformation
+
+@Serializable
+object ContactInformationScreens
+
+@Serializable
+data class ContactInformationDetails(val id: Long)
+
+@Serializable
+object WeatherConditions
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Navigation() {
     val navController: NavHostController = rememberNavController()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentScreenRoute = navBackStackEntry?.destination?.route
+
 
     val screens: List<Any> = listOf(Home, WeatherForecast, Testing, Settings)
     val screenLabels: List<String> = listOf("Home", "Forecast", "Launch", "Settings")
@@ -81,17 +104,22 @@ fun Navigation() {
         Icons.Outlined.Settings
     )
 
-    val testingScreenViewModel: TestingScreenViewModel = hiltViewModel<TestingScreenViewModel>()
-    val settingsScreenViewModel: SettingsScreenViewModel = hiltViewModel<SettingsScreenViewModel>()
-    val homeScreenViewModel: HomeScreenViewModel = hiltViewModel<HomeScreenViewModel>()
-    val detailedForecastViewModel: DetailedForecastViewModel =
-        hiltViewModel<DetailedForecastViewModel>()
-    val weatherForecastScreenViewModel: WeatherForecastScreenViewModel =
-        hiltViewModel<WeatherForecastScreenViewModel>()
-
     var selectedScreen: Int by remember { mutableIntStateOf(0) }
+    var showInfoDialog by remember { mutableStateOf(false) }
 
     Scaffold(
+        modifier = Modifier
+            .fillMaxSize()
+        topBar = {
+            TopAppBar(
+                title = { Text("") },
+                actions = {
+                    IconButton(onClick = { showInfoDialog = true }) {
+                        Icon(Icons.Outlined.Info, contentDescription = "")
+                    }
+                }
+            )
+        },
         bottomBar = {
             NavigationBar {
                 screens.forEachIndexed { index: Int, screen: Any ->
@@ -118,6 +146,16 @@ fun Navigation() {
                 }
             }
         }) { innerPadding ->
+        if (showInfoDialog) {
+            val infoText = getInfoTextForRoute(currentScreenRoute)
+            InfoDialog(
+                infoText = infoText,
+                onDismiss = { showInfoDialog = false }
+            )
+        }
+
+
+
         NavHost(
             navController,
             startDestination = Forecast,
@@ -127,35 +165,59 @@ fun Navigation() {
                 .padding(innerPadding)
         ) {
             composable<Testing> {
-                TestingScreen(viewModel = testingScreenViewModel)
+                TestingScreen()
             }
             composable<Settings> {
-                SettingsScreen(viewModel = settingsScreenViewModel)
+                SettingsScreen(navController = navController)
             }
             composable<WeatherForecast> {
-                WeatherForecastScreen(viewModel = weatherForecastScreenViewModel)
+                WeatherForecastScreen()
             }
 
             navigation<Forecast>(startDestination = Home) {
                 composable<Home> {
                     HomeScreen(
-                        viewModel = homeScreenViewModel,
                         detailedForecastNavigation = { time: Instant ->
                             navController.navigate(
                                 ForecastDetails(
                                     time.toString()
                                 )
                             )
-                        })
+                        }
+                    )
                 }
                 composable<ForecastDetails> { navBackStackEntry ->
                     val forecastDetails: ForecastDetails = navBackStackEntry.toRoute()
-                    TestingDetailedForecastScreen(
-                        Instant.parse(forecastDetails.time), viewModel = detailedForecastViewModel
-                    )
+                    TestingDetailedForecastScreen(Instant.parse(forecastDetails.time))
+                }
+            }
+
+            navigation<SettingScreens>(startDestination = Settings) {
+                composable<Settings> {
+                    SettingsScreen(navController = navController)
+                }
+                composable<WeatherConditions> {
+                    WeatherConditionsScreen()
+                }
+                navigation<ContactInformationScreens>(startDestination = ContactInformation) {
+                    composable<ContactInformation> {
+                        ContactInformationScreen(
+                            contactInformationDetailsNavigation = { id: Long ->
+                                navController.navigate(ContactInformationDetails(id))
+                            })
+                    }
+                    composable<ContactInformationDetails> { navBackStackEntry ->
+                        val contactInformationDetails: ContactInformationDetails =
+                            navBackStackEntry.toRoute()
+                        ContactDetailsScreen(
+                            id = contactInformationDetails.id,
+                            dismiss = {
+                                navController.popBackStack(ContactInformation, false)
+                            }
+                        )
+                    }
                 }
             }
         }
     }
 }
-
