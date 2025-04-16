@@ -1,0 +1,19 @@
+package no.uio.ifi.in2000.team_13.ignis.model.databaseTables
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity
+data class WeatherConditions(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "max_ground_wind_speed") val maxGroundWindSpeed: Float,
+    @ColumnInfo(name = "max_air_wind_speed") val maxAirWindSpeed: Float,
+    @ColumnInfo(name = "max_shear_wind_speed") val maxShearWindSpeed: Float,
+    @ColumnInfo(name = "max_precipitation") val maxPrecipitation: Float,
+    @ColumnInfo(name = "max_dew_point_temperature") val maxDewPointTemperature: Int,
+    @ColumnInfo(name = "min_dew_point_temperature") val minDewPointTemperature: Int,
+    @ColumnInfo(name = "max_relative_humidity") val maxRelativeHumidity: Int,
+    @ColumnInfo(name = "max_fog_coverage") val maxFogCoverage: Int,
+    @ColumnInfo(name = "max_sight_percentage") val maxSightPercentage: Int
+)
