@@ -15,14 +15,15 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -30,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.navigation.NavHostController
@@ -43,34 +45,40 @@ import kotlinx.datetime.Instant
 import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.TestingDetailedForecastScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.launch.LaunchScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation.ContactInformationScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation.contactDetails.ContactDetailsScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.WeatherConditionsScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.testing.TestingScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.WeatherForecastScreen
 
-@Serializable
-object Forecast
-
+// Home screen, and sub-screens
 @Serializable
 object Home
+
+// 72 hour forecast, and sub-screens
+@Serializable
+object WeatherForecast
+
+// Launch screen, and sub-screens
+@Serializable
+object LaunchWindowScreens
+
+@Serializable
+object LaunchWindow
 
 @Serializable
 data class ForecastDetails(val time: String)
 
-@Serializable
-object Testing
-
+// Settings screen, and sub-screens
 @Serializable
 object Settings
 
 @Serializable
-object WeatherForecast
-
-// Settings screen, and sub-screens
-@Serializable
 object SettingScreens
+
+@Serializable
+object WeatherConditions
 
 @Serializable
 object ContactInformation
@@ -81,8 +89,6 @@ object ContactInformationScreens
 @Serializable
 data class ContactInformationDetails(val id: Long)
 
-@Serializable
-object WeatherConditions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,8 +97,7 @@ fun Navigation() {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentScreenRoute = navBackStackEntry?.destination?.route
 
-
-    val screens: List<Any> = listOf(Home, WeatherForecast, Testing, Settings)
+    val screens: List<Any> = listOf(Home, WeatherForecast, LaunchWindowScreens, Settings)
     val screenLabels: List<String> = listOf("Home", "Forecast", "Launch", "Settings")
     val selectedScreenIcons: List<ImageVector> = listOf(
         Icons.Filled.Home, Icons.Filled.WbSunny, Icons.Filled.RocketLaunch, Icons.Filled.Settings
@@ -104,12 +109,16 @@ fun Navigation() {
         Icons.Outlined.Settings
     )
 
-    var selectedScreen: Int by remember { mutableIntStateOf(0) }
+    // Change to home, when the home screen is ready
+    val startDestination = LaunchWindowScreens
+
+    var selectedScreen: Int by remember { mutableIntStateOf(screens.indexOf(startDestination)) }
     var showInfoDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = Modifier
-            .fillMaxSize(),
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
         topBar = {
             TopAppBar(
                 title = { Text("") },
@@ -117,7 +126,12 @@ fun Navigation() {
                     IconButton(onClick = { showInfoDialog = true }) {
                         Icon(Icons.Outlined.Info, contentDescription = "")
                     }
-                }
+                },
+                colors = TopAppBarDefaults.mediumTopAppBarColors(
+                    containerColor = Color.Transparent,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ),
             )
         },
         bottomBar = {
@@ -154,29 +168,25 @@ fun Navigation() {
             )
         }
 
-
-
         NavHost(
             navController,
-            startDestination = Forecast,
+            startDestination = startDestination,
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .background(Color.Transparent)
                 .padding(innerPadding)
         ) {
-            composable<Testing> {
-                TestingScreen()
+            composable<Home> {
+                HomeScreen()
             }
-            composable<Settings> {
-                SettingsScreen(navController = navController)
-            }
+
             composable<WeatherForecast> {
                 WeatherForecastScreen()
             }
 
-            navigation<Forecast>(startDestination = Home) {
-                composable<Home> {
-                    HomeScreen(
+            navigation<LaunchWindowScreens>(startDestination = LaunchWindow) {
+                composable<LaunchWindow> {
+                    LaunchScreen(
                         detailedForecastNavigation = { time: Instant ->
                             navController.navigate(
                                 ForecastDetails(
@@ -199,6 +209,7 @@ fun Navigation() {
                 composable<WeatherConditions> {
                     WeatherConditionsScreen()
                 }
+
                 navigation<ContactInformationScreens>(startDestination = ContactInformation) {
                     composable<ContactInformation> {
                         ContactInformationScreen(
