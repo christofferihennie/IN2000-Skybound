@@ -16,7 +16,7 @@ import kotlinx.datetime.Clock
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 
 @Composable
-fun CategoryMaker(
+fun LaunchCategory(
     title: String,
     backgroundColor: Color
 ) {

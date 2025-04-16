@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowOutward
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,6 +33,11 @@ import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateRange
 
 @Composable
 fun DailyWeatherCardNew(data: LaunchWindowForecast) {
+
+    val context = LocalContext.current
+    val resourceId = context.resources.getIdentifier(
+        data.symbolCode, "drawable", context.packageName)
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -45,7 +51,7 @@ fun DailyWeatherCardNew(data: LaunchWindowForecast) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                modifier = Modifier.size(35.dp),
+                modifier = Modifier.size(32.dp),
                 imageVector = Icons.Default.FavoriteBorder,
                 contentDescription = "Favorite"
             )
@@ -62,7 +68,7 @@ fun DailyWeatherCardNew(data: LaunchWindowForecast) {
                 ) {
                     Text(
                         text = fullLocalDateRange(data.fromTime, data.toTime),
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = MaterialTheme.typography.titleMedium.fontWeight
                     )}
 
@@ -70,30 +76,40 @@ fun DailyWeatherCardNew(data: LaunchWindowForecast) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Start
                 ) {
-                    val context = LocalContext.current
-                    val resourceId = context.resources.getIdentifier(
-                        data.symbolCode, "drawable", context.packageName
-                    )
                     Icon(
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier
+                            .size(24.dp)
+                            .align(Alignment.CenterVertically),
                         painter = painterResource(id = resourceId),
                         contentDescription = data.symbolCode,
                         tint = Color.Unspecified
                     )
 
+
                     Spacer(modifier = Modifier.weight(1f))
-                    Text("${data.temperature}°C", color = Color.Red.copy(0.8f))
+                    Text(
+                        "${data.temperature}°C",
+                        modifier = Modifier.align(Alignment.CenterVertically)
+                    )
                     Spacer(modifier = Modifier.weight(1f))
-                    Text("${data.precipitationAmount}mm", color = Color.Blue.copy(0.8f))
+                    Text(
+                        "${data.precipitationAmount}mm",
+                        modifier = Modifier.align(Alignment.CenterVertically)
+                    )
                     Spacer(modifier = Modifier.weight(1f))
-                    Text("${data.windStrength}m/s")
+                    Text(
+                        "${data.windStrength}m/s",
+                        modifier = Modifier.align(Alignment.CenterVertically)
+                    )
                     Spacer(modifier = Modifier.weight(1f))
-                    Text("NW")
+                    Text(
+                        "NW",
+                        modifier = Modifier.align(Alignment.CenterVertically))
                 }
             }
 
             Spacer(modifier = Modifier.width(16.dp))
-            Icon(imageVector = Icons.Default.ArrowOutward, contentDescription = "Next")
+            Icon(imageVector = Icons.Default.ChevronRight, contentDescription = "Next")
         }
     }
 }
