@@ -109,7 +109,7 @@ fun Navigation() {
 
     Scaffold(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxSize(),
         topBar = {
             TopAppBar(
                 title = { Text("") },
