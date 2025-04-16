@@ -8,7 +8,7 @@ import androidx.room.Update
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.ContactInformation
 
 @Dao
-interface ContactInformationDaoDataSource {
+interface ContactInformationDao {
     @Insert
     suspend fun insertContactInformation(contactInformation: ContactInformation)
 
