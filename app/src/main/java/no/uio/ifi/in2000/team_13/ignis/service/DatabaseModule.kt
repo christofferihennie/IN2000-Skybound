@@ -2,13 +2,30 @@ package no.uio.ifi.in2000.team_13.ignis.service
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
 import dagger.Module
 import dagger.Provides
+import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.ContactInformationDao
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.IgnisDatabase
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.LocationsDao
+import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import javax.inject.Singleton
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface IgnisDatabaseDaoEntryPoint {
+    fun locationsDao(): LocationsDao
+    fun contactInformationDao(): ContactInformationDao
+}
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -19,7 +36,26 @@ object DatabaseModule {
     fun provideDatabase(@ApplicationContext appContext: Context): IgnisDatabase =
         Room.databaseBuilder(
             appContext, IgnisDatabase::class.java, "ignis_database"
-        ).fallbackToDestructiveMigration().build()
+        ).fallbackToDestructiveMigration().addCallback(object : RoomDatabase.Callback() {
+            override fun onCreate(db: SupportSQLiteDatabase) {
+                super.onCreate(db)
+                val appContextSafe = appContext.applicationContext
+                val entryPoint = EntryPointAccessors.fromApplication(
+                    appContextSafe, IgnisDatabaseDaoEntryPoint::class.java
+                )
+                CoroutineScope(Dispatchers.IO).launch {
+                    entryPoint.locationsDao().insertLocation(
+                        Location(
+                            locationName = "Ole-Johan Dahls hus",
+                            latitude = 59.9430546948819,
+                            longitude = 10.717316665124375,
+                            isActive = true
+                        )
+                    )
+                }
+            }
+        }).build()
+
 
     @Provides
     fun provideLocationsDao(database: IgnisDatabase) = database.locationsDao()

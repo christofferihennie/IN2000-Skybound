@@ -15,5 +15,6 @@ import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 )
 abstract class IgnisDatabase : RoomDatabase() {
     abstract fun locationsDao(): LocationsDao
-    abstract fun contactInformationDao(): ContactInformationDaoDataSource
+    abstract fun contactInformationDao(): ContactInformationDao
+
 }
