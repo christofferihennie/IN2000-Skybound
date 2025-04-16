@@ -1,15 +1,18 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -23,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 
@@ -33,38 +37,63 @@ fun ContactInformationScreen(
     viewModel: ContactInformationViewModel = hiltViewModel(),
     contactInformationDetailsNavigation: (Long) -> Unit
 ) {
-    val contactInformationUiState by viewModel.uiState.collectAsState()
-    val contactInformation = contactInformationUiState.contactInformation
-
-    var addingContact by remember { mutableStateOf(false) }
+    val uiState by viewModel.uiState.collectAsState()
+    val contacts = uiState.contactInformation
+    var isAddingContact by remember { mutableStateOf(false) }
 
     LaunchedEffect(viewModel) {
         viewModel.getContactInformation()
     }
 
-    if (contactInformationUiState.isLoading) {
-        Text("Is loading...")
-    } else {
-        if (addingContact) {
-            AddContactInformation(viewModel) {
-                addingContact = false
-            }
-        } else {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
+
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        when {
+            isAddingContact -> AddContactInformation(viewModel) { isAddingContact = false }
+
+            else -> Column(
+                modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween
+            ) {
                 PullToRefreshBox(
                     onRefresh = { viewModel.getContactInformation() },
-                    isRefreshing = contactInformationUiState.isLoading,
+                    isRefreshing = uiState.isLoading,
                     modifier = Modifier
-                        .fillMaxHeight()
                         .weight(1f)
+                        .fillMaxWidth()
                 ) {
-                    LazyColumn {
-                        items(contactInformation) { contactInformation ->
-                            ContactCard(contactInformation, contactInformationDetailsNavigation)
+                    when {
+                        uiState.isLoading -> Box(
+                            modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+
+                        contacts.isEmpty() -> Box(
+                            modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "No contacts available.\nAdd a contact to get started.",
+                                textAlign = TextAlign.Center
+                            )
+                        }
+
+                        else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
+                            items(contacts) { contact ->
+                                ContactCard(contact, contactInformationDetailsNavigation)
+                            }
                         }
                     }
                 }
-                Button({ addingContact = true }) {
+
+                Button(
+                    onClick = { isAddingContact = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp)
+                ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)

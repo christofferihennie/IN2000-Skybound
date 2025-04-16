@@ -60,7 +60,7 @@ fun ContactDetailsScreen(
         }
 
         uiState.contactInformation != null -> {
-            ContentDetails(id, viewModel, dismiss)
+            ContentDetails(viewModel, dismiss)
         }
 
         else -> {
@@ -71,7 +71,7 @@ fun ContactDetailsScreen(
 
 @Composable
 fun ContentDetails(
-    id: Long, viewModel: ContactDetailsViewModel = hiltViewModel(), dismiss: () -> Unit
+    viewModel: ContactDetailsViewModel = hiltViewModel(), dismiss: () -> Unit
 ) {
     val uiState: ContactDetailsViewModel.ContactDetailsUiState =
         viewModel.uiState.collectAsState().value
