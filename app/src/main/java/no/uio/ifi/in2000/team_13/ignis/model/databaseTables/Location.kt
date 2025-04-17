@@ -12,3 +12,10 @@ data class Location(
     @ColumnInfo(name = "longitude") val longitude: Double,
     @ColumnInfo(name = "is_active") var isActive: Boolean,
 )
+
+val defaultLocation = Location(
+    locationName = "Ole-Johan Dahls hus",
+    latitude = 59.9430546948819,
+    longitude = 10.717316665124375,
+    isActive = true
+)

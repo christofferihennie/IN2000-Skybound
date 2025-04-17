@@ -18,8 +18,8 @@ import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.ContactInformati
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.IgnisDatabase
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.LocationsDao
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.WeatherConditionsDao
-import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
-import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.WeatherConditions
+import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.defaultLocation
+import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.defaultWeatherConditions
 import javax.inject.Singleton
 
 @EntryPoint
@@ -47,27 +47,9 @@ object DatabaseModule {
                     appContextSafe, IgnisDatabaseDaoEntryPoint::class.java
                 )
                 CoroutineScope(Dispatchers.IO).launch {
-                    entryPoint.locationsDao().insertLocation(
-                        Location(
-                            locationName = "Ole-Johan Dahls hus",
-                            latitude = 59.9430546948819,
-                            longitude = 10.717316665124375,
-                            isActive = true
-                        )
-                    )
-                    entryPoint.weatherConditionsDao().insertWeatherCondition(
-                        WeatherConditions(
-                            maxGroundWindSpeed = 8.6f,
-                            maxAirWindSpeed = 17.2f,
-                            maxShearWindSpeed = 24.5f,
-                            maxPrecipitation = 0.0f,
-                            maxDewPointTemperature = 15,
-                            minDewPointTemperature = 0,
-                            maxRelativeHumidity = 75,
-                            maxFogCoverage = 0,
-                            maxSightPercentage = 15
-                        )
-                    )
+                    entryPoint.locationsDao().insertLocation(defaultLocation)
+                    entryPoint.weatherConditionsDao()
+                        .insertWeatherCondition(defaultWeatherConditions)
                 }
             }
         }).build()
