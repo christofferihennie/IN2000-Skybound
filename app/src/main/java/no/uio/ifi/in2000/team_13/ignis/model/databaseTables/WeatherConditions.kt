@@ -17,3 +17,15 @@ data class WeatherConditions(
     @ColumnInfo(name = "max_fog_coverage") val maxFogCoverage: Int,
     @ColumnInfo(name = "max_sight_percentage") val maxSightPercentage: Int
 )
+
+val defaultWeatherConditions = WeatherConditions(
+    maxGroundWindSpeed = 8.6f,
+    maxAirWindSpeed = 17.2f,
+    maxShearWindSpeed = 24.5f,
+    maxPrecipitation = 0.0f,
+    maxDewPointTemperature = 15,
+    minDewPointTemperature = 0,
+    maxRelativeHumidity = 75,
+    maxFogCoverage = 0,
+    maxSightPercentage = 15
+)

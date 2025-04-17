@@ -16,7 +16,7 @@ interface LocationsDao {
     suspend fun deleteLocation(location: Location)
 
     @Query("SELECT * FROM location")
-    suspend fun getAllLocations(): List<Location>
+    suspend fun getAllLocations(): List<Location>?
 
     @Query("SELECT * FROM location WHERE location_name = :locationName")
     suspend fun getLocationByName(locationName: String): Location?

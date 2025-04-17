@@ -146,7 +146,7 @@ fun LocationSettings(
 
         Spacer(Modifier.padding(16.dp))
 
-        if (uiState.locations.isNotEmpty()) {
+        if (!uiState.data.isNullOrEmpty()) {
             Text(
                 "Saved locations",
                 style = MaterialTheme.typography.titleMedium,
@@ -155,7 +155,7 @@ fun LocationSettings(
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                items(uiState.locations) {
+                items(uiState.data!!) {
                     LocationCard(it, { viewModel.setActive(it) }, { viewModel.removeLocation(it) })
                 }
             }

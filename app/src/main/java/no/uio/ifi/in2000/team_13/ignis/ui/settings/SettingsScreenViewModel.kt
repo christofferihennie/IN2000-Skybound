@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
+import no.uio.ifi.in2000.team_13.ignis.utils.UiState
 import javax.inject.Inject
 
 @HiltViewModel
@@ -18,30 +19,29 @@ class SettingsScreenViewModel @Inject constructor(
     private val locationsRepository: LocationsRepository
 ) : ViewModel() {
 
-    data class SettingsUiState(
-        val locations: List<Location> = emptyList(),
-        val error: String? = null,
-        val isLoading: Boolean = false
-    )
 
-    private val _uiState: MutableStateFlow<SettingsUiState> = MutableStateFlow(SettingsUiState())
-    val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
+    private val _uiState: MutableStateFlow<UiState<List<Location>>> =
+        MutableStateFlow(UiState(data = emptyList()))
+    val uiState: StateFlow<UiState<List<Location>>> = _uiState.asStateFlow()
 
     init {
         getLocations()
     }
 
-    fun getLocations() {
+    private fun getLocations() {
         viewModelScope.launch {
             try {
                 _uiState.update { it.copy(isLoading = true) }
-                _uiState.value = SettingsUiState(
-                    locations = locationsRepository.getAllLocations(),
-                )
+
+                // Fetch locations from the repository
+                val locations = locationsRepository.getAllLocations()
+                Log.d("SettingsScreenViewModel", "Fetched locations: $locations")
+
+                _uiState.update { it.copy(data = locations) }
 
             } catch (e: Exception) {
                 Log.e("SettingsScreenViewModel", "Error fetching locations: ${e.message}")
-                _uiState.update { it.copy(error = e.message, isLoading = false) }
+                _uiState.update { it.copy(error = e.message) }
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }
@@ -77,7 +77,7 @@ class SettingsScreenViewModel @Inject constructor(
 
                 getLocations()
             } catch (e: Exception) {
-                _uiState.update { it.copy(error = e.message, isLoading = false) }
+                _uiState.update { it.copy(error = e.message) }
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }
@@ -88,11 +88,16 @@ class SettingsScreenViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 _uiState.update { it.copy(isLoading = true) }
+
+                if ((uiState.value.data?.size ?: 0) <= 1) {
+                    return@launch
+                }
+
                 locationsRepository.removeLocation(location)
 
                 getLocations()
             } catch (e: Exception) {
-                _uiState.update { it.copy(error = e.message, isLoading = false) }
+                _uiState.update { it.copy(error = e.message) }
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }
