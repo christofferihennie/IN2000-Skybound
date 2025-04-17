@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.ignis.ui.home
+package no.uio.ifi.in2000.team_13.ignis.ui.launch
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
@@ -16,7 +16,7 @@ import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForeca
 import javax.inject.Inject
 
 @HiltViewModel
-class HomeScreenViewModel @Inject constructor(
+class LaunchScreenViewModel @Inject constructor(
     private val locationForecastRepository: LocationForecastRepository,
     private val locationsRepository: LocationsRepository
 ) : ViewModel() {

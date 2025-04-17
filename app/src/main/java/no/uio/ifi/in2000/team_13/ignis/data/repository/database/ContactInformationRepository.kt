@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.ignis.data.repository.database;
+package no.uio.ifi.in2000.team_13.ignis.data.repository.database
 
 import android.util.Log
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.ContactInformationDaoDataSource

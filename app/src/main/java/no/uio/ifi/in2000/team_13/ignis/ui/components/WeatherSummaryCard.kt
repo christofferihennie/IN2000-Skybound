@@ -1,6 +1,5 @@
-package no.uio.ifi.in2000.team_13.ignis.ui.home
+package no.uio.ifi.in2000.team_13.ignis.ui.components
 
-import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,7 +29,7 @@ import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForeca
 import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateRange
 
 @Composable
-fun DailyWeatherCard(
+fun WeatherSummaryCard(
     modifier: Modifier = Modifier, data: LaunchWindowForecast, navigateToDetails: (Instant) -> Unit
 ) {
 
@@ -38,8 +37,6 @@ fun DailyWeatherCard(
     val resourceId = context.resources.getIdentifier(
         data.symbolCode, "drawable", context.packageName
     )
-
-    Log.d("DailyWeatherCard", "Resource ID: ${data.symbolCode}")
 
     Card(
         modifier = modifier
@@ -81,7 +78,7 @@ fun DailyWeatherCard(
 @Composable
 @Preview(showBackground = true)
 fun DailyWeatherCardPreview() {
-    DailyWeatherCard(
+    WeatherSummaryCard(
         data = LaunchWindowForecast(
             fromTime = Clock.System.now(),
             toTime = Clock.System.now(),
@@ -91,7 +88,5 @@ fun DailyWeatherCardPreview() {
             windGustStrength = 10,
             humidity = 50,
             symbolCode = "missing_symbol"
-        ),
-        navigateToDetails = {}
-    )
+        ), navigateToDetails = {})
 }
