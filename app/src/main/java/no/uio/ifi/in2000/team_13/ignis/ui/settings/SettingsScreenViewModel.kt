@@ -10,22 +10,29 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
+import no.uio.ifi.in2000.team_13.ignis.data.repository.heightSharedPreference.HeightSharedPreferenceRepository
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.utils.UiState
 import javax.inject.Inject
 
 @HiltViewModel
 class SettingsScreenViewModel @Inject constructor(
-    private val locationsRepository: LocationsRepository
+    private val locationsRepository: LocationsRepository,
+    private val heightSharedPreferenceRepository: HeightSharedPreferenceRepository,
 ) : ViewModel() {
 
+    data class SettingsData(
+        val locations: List<Location> = emptyList(),
+        val height: Int = 0,
+    )
 
-    private val _uiState: MutableStateFlow<UiState<List<Location>>> =
-        MutableStateFlow(UiState(data = emptyList()))
-    val uiState: StateFlow<UiState<List<Location>>> = _uiState.asStateFlow()
+    private val _uiState: MutableStateFlow<UiState<SettingsData>> =
+        MutableStateFlow(UiState(data = SettingsData()))
+    val uiState: StateFlow<UiState<SettingsData>> = _uiState.asStateFlow()
 
     init {
         getLocations()
+        getHeight()
     }
 
     private fun getLocations() {
@@ -37,7 +44,7 @@ class SettingsScreenViewModel @Inject constructor(
                 val locations = locationsRepository.getAllLocations()
                 Log.d("SettingsScreenViewModel", "Fetched locations: $locations")
 
-                _uiState.update { it.copy(data = locations) }
+                _uiState.update { it.copy(data = it.data?.copy(locations = locations)) }
 
             } catch (e: Exception) {
                 Log.e("SettingsScreenViewModel", "Error fetching locations: ${e.message}")
@@ -89,7 +96,7 @@ class SettingsScreenViewModel @Inject constructor(
             try {
                 _uiState.update { it.copy(isLoading = true) }
 
-                if ((uiState.value.data?.size ?: 0) <= 1) {
+                if ((uiState.value.data?.locations?.size ?: 0) <= 1) {
                     return@launch
                 }
 
@@ -97,6 +104,38 @@ class SettingsScreenViewModel @Inject constructor(
 
                 getLocations()
             } catch (e: Exception) {
+                _uiState.update { it.copy(error = e.message) }
+            } finally {
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    private fun getHeight() {
+        viewModelScope.launch {
+            try {
+                _uiState.update { it.copy(isLoading = true) }
+                val height = heightSharedPreferenceRepository.getHeight()
+                Log.d("SettingsScreenViewModel", "Fetched height: $height")
+
+                _uiState.update { it.copy(data = it.data?.copy(height = height)) }
+            } catch (e: Exception) {
+                Log.e("SettingsScreenViewModel", "Error fetching height: ${e.message}")
+                _uiState.update { it.copy(error = e.message) }
+            } finally {
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    fun setHeight(newHeight: Int) {
+        viewModelScope.launch {
+            try {
+                _uiState.update { it.copy(isLoading = true) }
+                heightSharedPreferenceRepository.saveHeight(newHeight)
+                _uiState.update { it.copy(data = it.data?.copy(height = newHeight)) }
+            } catch (e: Exception) {
+                Log.e("SettingsScreenViewModel", "Error saving height: ${e.message}")
                 _uiState.update { it.copy(error = e.message) }
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
