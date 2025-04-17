@@ -37,7 +37,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
@@ -94,8 +93,8 @@ data class ContactInformationDetails(val id: Long)
 @Composable
 fun Navigation() {
     val navController: NavHostController = rememberNavController()
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentScreenRoute = navBackStackEntry?.destination?.route
+    // val navBackStackEntry by navController.currentBackStackEntryAsState()
+    //val currentScreenRoute = navBackStackEntry?.destination?.route
 
     val screens: List<Any> = listOf(Home, WeatherForecast, LaunchWindowScreens, Settings)
     val screenLabels: List<String> = listOf("Home", "Forecast", "Launch", "Settings")
@@ -114,6 +113,7 @@ fun Navigation() {
 
     var selectedScreen: Int by remember { mutableIntStateOf(screens.indexOf(startDestination)) }
     var showInfoDialog by remember { mutableStateOf(false) }
+    var screenInfo by remember { mutableStateOf<ScreenInformation?>(null) }
 
     Scaffold(
         modifier = Modifier
@@ -161,7 +161,7 @@ fun Navigation() {
             }
         }) { innerPadding ->
         if (showInfoDialog) {
-            val infoText = getInfoTextForRoute(currentScreenRoute)
+            val infoText = getInfoTextForScreenInformation(screenInfo)
             InfoDialog(
                 infoText = infoText,
                 onDismiss = { showInfoDialog = false }
@@ -177,15 +177,23 @@ fun Navigation() {
                 .padding(innerPadding)
         ) {
             composable<Home> {
+                screenInfo = ScreenInformation.Home
                 HomeScreen()
             }
 
             composable<WeatherForecast> {
-                WeatherForecastScreen()
+                var isAirMode by remember { mutableStateOf(false) }
+                screenInfo =
+                    if (isAirMode) ScreenInformation.WeatherForecastAir else ScreenInformation.WeatherForecastGround
+                WeatherForecastScreen(
+                    isAirMode = isAirMode,
+                    toggleAirMode = { isAirMode = !isAirMode }
+                )
             }
 
             navigation<LaunchWindowScreens>(startDestination = LaunchWindow) {
                 composable<LaunchWindow> {
+                    screenInfo = ScreenInformation.LaunchWindowGreen
                     LaunchScreen(
                         detailedForecastNavigation = { time: Instant ->
                             navController.navigate(
@@ -198,20 +206,24 @@ fun Navigation() {
                 }
                 composable<ForecastDetails> { navBackStackEntry ->
                     val forecastDetails: ForecastDetails = navBackStackEntry.toRoute()
+                    screenInfo = ScreenInformation.ForecastDetails
                     TestingDetailedForecastScreen(Instant.parse(forecastDetails.time))
                 }
             }
 
             navigation<SettingScreens>(startDestination = Settings) {
                 composable<Settings> {
+                    screenInfo = ScreenInformation.Settings
                     SettingsScreen(navController = navController)
                 }
                 composable<WeatherConditions> {
+                    screenInfo = ScreenInformation.WeatherConditions
                     WeatherConditionsScreen()
                 }
 
                 navigation<ContactInformationScreens>(startDestination = ContactInformation) {
                     composable<ContactInformation> {
+                        screenInfo = ScreenInformation.ContactInformation
                         ContactInformationScreen(
                             contactInformationDetailsNavigation = { id: Long ->
                                 navController.navigate(ContactInformationDetails(id))
@@ -220,6 +232,7 @@ fun Navigation() {
                     composable<ContactInformationDetails> { navBackStackEntry ->
                         val contactInformationDetails: ContactInformationDetails =
                             navBackStackEntry.toRoute()
+                        screenInfo = ScreenInformation.ContactInformation
                         ContactDetailsScreen(
                             id = contactInformationDetails.id,
                             dismiss = {

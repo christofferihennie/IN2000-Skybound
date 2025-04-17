@@ -16,10 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -35,11 +31,13 @@ import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 fun WeatherForecastScreen(
     modifier: Modifier = Modifier,
     viewModel: WeatherForecastScreenViewModel = hiltViewModel(),
+    isAirMode: Boolean,
+    toggleAirMode: () -> Unit
 ) {
     val state = viewModel.uiState.collectAsState()
     // Groups hours based off date
     val groupForecast = state.value.quickViewForecast.groupBy { localDateWithMonth(it.dateTime) }
-    var currentIndex by remember { mutableIntStateOf(0) }
+    //var currentIndex by remember { mutableIntStateOf(0) }
     val options = listOf("Ground", "Air")
 
     Column(
@@ -67,8 +65,8 @@ fun WeatherForecastScreen(
             horizontalArrangement = Arrangement.Center
         ) {
             MultiChoiceSegmentedButton(
-                selectedIndex = currentIndex,
-                onIndexChange = { newIndex -> currentIndex = newIndex },
+                selectedIndex = if (isAirMode) 1 else 0,
+                onIndexChange = { toggleAirMode() },
                 options = options
             )
         }
@@ -77,12 +75,12 @@ fun WeatherForecastScreen(
             isRefreshing = state.value.isLoading,
         ) {
             // 2 distinct methods one for forecast ground screen and one for forecast air screen,
-            // both use lazyColumn to display info
-            if (currentIndex == 0) {
-                GroundForecastList(modifier, groupForecast)
-            } else {
-                // Just displaying mock data for now for Air Forecast screen
+            if (isAirMode) {
+                // Display air forecast when isAirMode is true
                 AirForecastList(modifier)
+            } else {
+                // Display ground forecast when isAirMode is false
+                GroundForecastList(modifier, groupForecast)
             }
         }
     }
