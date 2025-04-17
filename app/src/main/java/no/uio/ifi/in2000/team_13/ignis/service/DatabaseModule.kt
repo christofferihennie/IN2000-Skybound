@@ -17,7 +17,9 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.ContactInformationDao
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.IgnisDatabase
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.LocationsDao
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.WeatherConditionsDao
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
+import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.WeatherConditions
 import javax.inject.Singleton
 
 @EntryPoint
@@ -25,6 +27,7 @@ import javax.inject.Singleton
 interface IgnisDatabaseDaoEntryPoint {
     fun locationsDao(): LocationsDao
     fun contactInformationDao(): ContactInformationDao
+    fun weatherConditionsDao(): WeatherConditionsDao
 }
 
 @Module
@@ -52,6 +55,19 @@ object DatabaseModule {
                             isActive = true
                         )
                     )
+                    entryPoint.weatherConditionsDao().insertWeatherCondition(
+                        WeatherConditions(
+                            maxGroundWindSpeed = 8.6f,
+                            maxAirWindSpeed = 17.2f,
+                            maxShearWindSpeed = 24.5f,
+                            maxPrecipitation = 0.0f,
+                            maxDewPointTemperature = 15,
+                            minDewPointTemperature = 0,
+                            maxRelativeHumidity = 75,
+                            maxFogCoverage = 0,
+                            maxSightPercentage = 15
+                        )
+                    )
                 }
             }
         }).build()
@@ -62,4 +78,7 @@ object DatabaseModule {
 
     @Provides
     fun provideContactInformationDao(database: IgnisDatabase) = database.contactInformationDao()
+
+    @Provides
+    fun provideWeatherConditionsDao(database: IgnisDatabase) = database.weatherConditionsDao()
 }

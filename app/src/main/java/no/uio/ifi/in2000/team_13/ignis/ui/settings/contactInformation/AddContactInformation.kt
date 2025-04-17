@@ -29,22 +29,20 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 
 @Composable
 fun AddContactInformation(
     viewModel: ContactInformationViewModel = hiltViewModel(),
     dismiss: () -> Unit
 ) {
-    val error = viewModel.uiState.collectAsState().value.error
+    val uiState by viewModel.uiState.collectAsState()
 
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
 
-    Card(
-        modifier = Modifier
-            .padding(32.dp)
-    ) {
+    Card {
         Column(
             modifier = Modifier
                 .padding(horizontal = 16.dp, vertical = 32.dp),
@@ -86,14 +84,14 @@ fun AddContactInformation(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            if (error != null) {
-                Text(error.toString(), color = MaterialTheme.colorScheme.error)
+            if (uiState.error != null) {
+                Text(uiState.error.toString(), color = MaterialTheme.colorScheme.error)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Button(onClick = {
                     if (name.isNotEmpty() && email.isNotEmpty() && phone.isNotEmpty()) {
                         viewModel.addContactInformation(name, email, phone)
-                        if (error == null)
+                        if (uiState.error == null)
                             dismiss()
                     }
                 }) {
@@ -123,5 +121,9 @@ fun AddContactInformation(
 @Preview(showBackground = true)
 @Composable
 fun AddContactInformationPreview() {
-    AddContactInformation(dismiss = {})
+    IgnisTheme {
+        AddContactInformation(
+            dismiss = {}
+        )
+    }
 }

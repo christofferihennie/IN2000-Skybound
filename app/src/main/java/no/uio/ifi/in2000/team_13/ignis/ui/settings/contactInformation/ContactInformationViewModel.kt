@@ -51,8 +51,9 @@ class ContactInformationViewModel @Inject constructor(private val contactInforma
     fun addContactInformation(name: String, email: String, phone: String) {
         viewModelScope.launch {
             try {
-                if (!email.matches(Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"))
-                    || !phone.matches(Regex("^(\\+\\d{2,3})?\\d{8}$"))
+                if (!email.matches(Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) || !phone.matches(
+                        Regex("^(\\+\\d{2,3})?\\d{8}$")
+                    )
                 ) {
                     Log.e(
                         "ContactInformationViewModel",
@@ -69,16 +70,15 @@ class ContactInformationViewModel @Inject constructor(private val contactInforma
                 }
 
                 val newContactInformation = ContactInformation(
-                    name = name,
-                    email = email,
-                    phone = phone,
-                    role = "Contact"
+                    name = name, email = email, phone = phone, role = "Contact"
                 )
                 contactInformationRepository.addContactInformation(newContactInformation)
+                val updatedContactInformation =
+                    contactInformationRepository.getAllContactInformation()
 
                 _uiState.update {
                     it.copy(
-                        contactInformation = it.contactInformation + newContactInformation,
+                        contactInformation = updatedContactInformation,
                     )
                 }
             } catch (e: Exception) {

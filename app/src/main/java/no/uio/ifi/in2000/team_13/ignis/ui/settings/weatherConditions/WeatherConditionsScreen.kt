@@ -1,10 +1,142 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.inputs.PercentageSlider
+import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.inputs.TemperatureRange
+import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.inputs.WindSlider
 
 @Composable
-fun WeatherConditionsScreen() {
-    // TODO("Not yet implemented")
-    Text("Hei!")
+fun WeatherConditionsScreen(viewModel: WeatherConditionsViewModel = hiltViewModel()) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(horizontal = 24.dp)
+    ) {
+        Text(
+            "Weather conditions",
+            style = MaterialTheme.typography.headlineLarge,
+        )
+        Spacer(Modifier.padding(4.dp))
+        Text(
+            "Select the weather conditions for the launch window:",
+            style = MaterialTheme.typography.bodyLarge
+        )
+        when {
+            uiState.isLoading -> {
+                CircularProgressIndicator()
+            }
+
+            uiState.error != null -> {
+                Text("Error: ${uiState.error}")
+            }
+
+            uiState.data == null -> {
+                Text("No data available.")
+            }
+
+            else -> {
+                WeatherConditionsInputs(viewModel = viewModel)
+            }
+        }
+    }
+}
+
+@Composable
+fun WeatherConditionsInputs(
+    modifier: Modifier = Modifier,
+    viewModel: WeatherConditionsViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    val maxTemperature = 35f
+    val minTemperature = -20f
+    val maxWind = 30f
+
+    val scrollState = rememberScrollState()
+
+    Column(
+        modifier
+            .verticalScroll(scrollState)
+            .padding(bottom = 64.dp)
+    ) {
+        HorizontalDivider(Modifier.padding(bottom = 24.dp, top = 8.dp))
+        TemperatureRange(
+            minTemperature, maxTemperature, uiState.data!!
+        ) { min, max ->
+            viewModel.updateWeatherConditions(
+                uiState.data!!.copy(
+                    minDewPointTemperature = min, maxDewPointTemperature = max
+                )
+            )
+        }
+        HorizontalDivider(Modifier.padding(vertical = 16.dp))
+        WindSlider(
+            maxWind, uiState.data!!.maxGroundWindSpeed, "ground wind speed"
+        ) {
+            viewModel.updateWeatherConditions(
+                uiState.data!!.copy(
+                    maxGroundWindSpeed = it
+                )
+            )
+        }
+        HorizontalDivider(Modifier.padding(vertical = 16.dp))
+        WindSlider(maxWind, uiState.data!!.maxAirWindSpeed, "air wind speed") {
+            viewModel.updateWeatherConditions(
+                uiState.data!!.copy(
+                    maxAirWindSpeed = it
+                )
+            )
+        }
+        HorizontalDivider(Modifier.padding(vertical = 16.dp))
+        WindSlider(
+            maxWind, uiState.data!!.maxShearWindSpeed, "shear wind speed"
+        ) {
+            viewModel.updateWeatherConditions(
+                uiState.data!!.copy(
+                    maxShearWindSpeed = it
+                )
+            )
+        }
+        HorizontalDivider(Modifier.padding(vertical = 16.dp))
+        PercentageSlider(uiState.data!!.maxFogCoverage.toFloat(), "fog") {
+            viewModel.updateWeatherConditions(
+                uiState.data!!.copy(
+                    maxFogCoverage = it.toInt()
+                )
+            )
+        }
+        HorizontalDivider(Modifier.padding(vertical = 16.dp))
+        PercentageSlider(uiState.data!!.maxRelativeHumidity.toFloat(), "humidity") {
+            viewModel.updateWeatherConditions(
+                uiState.data!!.copy(
+                    maxRelativeHumidity = it.toInt()
+                )
+            )
+        }
+        HorizontalDivider(Modifier.padding(vertical = 16.dp))
+        PercentageSlider(uiState.data!!.maxSightPercentage.toFloat(), "sight") {
+            viewModel.updateWeatherConditions(
+                uiState.data!!.copy(
+                    maxSightPercentage = it.toInt()
+                )
+            )
+        }
+    }
 }

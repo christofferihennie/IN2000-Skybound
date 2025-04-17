@@ -1,13 +1,13 @@
 package no.uio.ifi.in2000.team_13.ignis.data.repository.database
 
 import android.util.Log
-import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.ContactInformationDaoDataSource
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.ContactInformationDao
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.ContactInformation
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class ContactInformationRepository @Inject constructor(private val contactInformationDao: ContactInformationDaoDataSource) {
+class ContactInformationRepository @Inject constructor(private val contactInformationDao: ContactInformationDao) {
 
     suspend fun getAllContactInformation() = contactInformationDao.getAllContactInformation()
 
