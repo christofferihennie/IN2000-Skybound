@@ -107,9 +107,6 @@ class IsobaricGribForecastRepository @Inject constructor(
         try {
             val gribList = getAvailableGribFileList()
                 .sortedBy { it.params.time }
-            if (gribList.isEmpty()) {
-                throw Exception("Grib files were not able to be retrieved")
-            }
 
             val locationForecast = locationForecastRepository.getLocationForecast(lat, lon)
             val sortedData: List<_LocationForecastTimeseries> =
