@@ -10,21 +10,32 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import no.uio.ifi.in2000.team_13.ignis.R
+import no.uio.ifi.in2000.team_13.ignis.model.isobaricGribForecast.AvailableGribFiles
+import no.uio.ifi.in2000.team_13.ignis.utils.justLocalDayMonth
+import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 
 @Composable
-fun AirForecastCard(modifier: Modifier) {
+fun AirForecastCard(modifier: Modifier, data: AvailableGribFiles) {
+    val context = LocalContext.current
+    val resourceId = context.resources.getIdentifier(
+        data.symbolCode,
+        "drawable",
+        context.packageName
+    )
     Card(
         modifier.fillMaxWidth(),
         RoundedCornerShape(12.dp),
@@ -35,12 +46,13 @@ fun AirForecastCard(modifier: Modifier) {
                 .padding(top = 18.dp, bottom = 18.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val fontSize = LocalTextStyle.current.fontSize
             Icon(
                 modifier = Modifier
-                    .size(45.dp, 45.dp)
+                    .size(fontSize.value.dp + 30.dp)
                     .padding(start = 8.dp),
-                painter = painterResource(id = R.drawable.clearsky_day),
-                contentDescription = "",
+                painter = painterResource(id = resourceId),
+                contentDescription = data.symbolCode,
                 tint = Color.Unspecified
             )
             Spacer(modifier.width(7.dp))
@@ -49,18 +61,27 @@ fun AirForecastCard(modifier: Modifier) {
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "29.03", style = MaterialTheme.typography.headlineSmall,
+                    text = justLocalDayMonth(data.timeStart),
+                    style = MaterialTheme.typography.headlineSmall,
                     fontWeight = MaterialTheme.typography.titleMedium.fontWeight
                 )
-                Text("0:00 - 03:00")
+
+                Text(
+                    text = justLocalTime(data.timeStart) + " - " + justLocalTime(data.timeEnd)
+                )
+
             }
             Spacer(modifier.weight(0.1f))
-            Icon(
-                imageVector = Icons.Filled.ArrowUpward,
-                contentDescription = "Arrow",
-                tint = Color.Unspecified,
-                modifier = Modifier.padding(end = 16.dp)
-            )
+            IconButton(onClick = {}) {
+                Icon(
+                    modifier = Modifier
+                        .padding(end = 16.dp)
+                        .size(30.dp, 30.dp),
+                    imageVector = Icons.Filled.ChevronRight,
+                    contentDescription = "Arrow",
+                    tint = Color.Unspecified,
+                )
+            }
         }
     }
 }

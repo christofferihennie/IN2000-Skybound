@@ -36,6 +36,15 @@ fun justLocalDate(instant: Instant): String {
     return instant.toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
 }
 
+fun justLocalDayMonth(instant: Instant): String {
+    val dayMonthFormatter: DateTimeFormat<LocalDate> =
+        LocalDate.Format { byUnicodePattern("dd.MM") }
+    val localDate = instant
+        .toLocalDateTime(TimeZone.currentSystemDefault())
+        .date
+    return dayMonthFormatter.format(localDate)
+}
+
 fun localDateWithMonth(instant: Instant): String {
     val months: List<String> = listOf(
         "January", "February", "March", "April", "May", "June",
