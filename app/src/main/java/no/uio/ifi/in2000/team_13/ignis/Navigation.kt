@@ -93,8 +93,6 @@ data class ContactInformationDetails(val id: Long)
 @Composable
 fun Navigation() {
     val navController: NavHostController = rememberNavController()
-    // val navBackStackEntry by navController.currentBackStackEntryAsState()
-    //val currentScreenRoute = navBackStackEntry?.destination?.route
 
     val screens: List<Any> = listOf(Home, WeatherForecast, LaunchWindowScreens, Settings)
     val screenLabels: List<String> = listOf("Home", "Forecast", "Launch", "Settings")
@@ -193,7 +191,6 @@ fun Navigation() {
 
             navigation<LaunchWindowScreens>(startDestination = LaunchWindow) {
                 composable<LaunchWindow> {
-                    screenInfo = ScreenInformation.LaunchWindowGreen
                     LaunchScreen(
                         detailedForecastNavigation = { time: Instant ->
                             navController.navigate(
@@ -201,7 +198,8 @@ fun Navigation() {
                                     time.toString()
                                 )
                             )
-                        }
+                        },
+                        onScreenInfoChange = { screenInfo = it }
                     )
                 }
                 composable<ForecastDetails> { navBackStackEntry ->

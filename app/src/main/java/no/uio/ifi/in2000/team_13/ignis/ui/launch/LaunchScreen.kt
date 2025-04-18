@@ -15,6 +15,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -26,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
+import no.uio.ifi.in2000.team_13.ignis.ScreenInformation
 import no.uio.ifi.in2000.team_13.ignis.ui.components.WeatherSummaryCard
 import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 
@@ -34,9 +36,20 @@ import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 fun LaunchScreen(
     modifier: Modifier = Modifier,
     viewModel: LaunchScreenViewModel = hiltViewModel(),
-    detailedForecastNavigation: (Instant) -> Unit
+    detailedForecastNavigation: (Instant) -> Unit,
+    onScreenInfoChange: (ScreenInformation) -> Unit
 ) {
     val state = viewModel.uiState.collectAsState()
+    var selectedIndex by remember { mutableIntStateOf(0) }
+    LaunchedEffect(selectedIndex) {
+        val info = when (selectedIndex) {
+            0 -> ScreenInformation.LaunchWindowGreen
+            1 -> ScreenInformation.LaunchWindowYellow
+            2 -> ScreenInformation.LaunchWindowRed
+            else -> null
+        }
+        info?.let { onScreenInfoChange(it) }
+    }
 
     Column(
         modifier
@@ -55,7 +68,10 @@ fun LaunchScreen(
             } - ${
                 state.value.launchWindowForecast.lastOrNull()?.toTime?.let { localDateWithMonth(it) }
             }", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(16.dp))
-        MultiChoiceSegmentedButton()
+        MultiChoiceSegmentedButton(
+            selectedIndex = selectedIndex,
+            onIndexChange = { selectedIndex = it }
+        )
         PullToRefreshBox(
             onRefresh = {
                 viewModel.fetchQuickViewForecast()
@@ -81,8 +97,10 @@ fun LaunchScreen(
 }
 
 @Composable
-fun MultiChoiceSegmentedButton() {
-    var selectedIndex by remember { mutableIntStateOf(0) }
+fun MultiChoiceSegmentedButton(
+    selectedIndex: Int,
+    onIndexChange: (Int) -> Unit
+) {
     val options = listOf("Green", "Yellow", "Red")
 
     SingleChoiceSegmentedButtonRow {
@@ -93,7 +111,7 @@ fun MultiChoiceSegmentedButton() {
                     options.size - 1 -> RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp)
                     else -> RoundedCornerShape(0.dp)
                 },
-                onClick = { selectedIndex = index },
+                onClick = { onIndexChange(index) },
                 selected = index == selectedIndex,
                 label = { Text(label) })
         }
