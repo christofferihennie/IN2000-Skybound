@@ -22,7 +22,7 @@ import kotlin.time.Duration.Companion.hours
 
 class LocationForecastRepository @Inject constructor(private val locationForecastDataSource: LocationForecastDataSource) {
 
-    private suspend fun getLocationForecast(lat: Double, lon: Double): LocationForecastResponse {
+    suspend fun getLocationForecast(lat: Double, lon: Double): LocationForecastResponse {
         return try {
             locationForecastDataSource.fetchNowForecast(lat, lon)
         } catch (e: Exception) {
