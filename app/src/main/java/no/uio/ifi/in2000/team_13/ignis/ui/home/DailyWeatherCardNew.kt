@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowOutward
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -41,7 +42,6 @@ fun DailyWeatherCardNew(data: LaunchWindowForecast) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(Color.White)
     ) {
         Row(
@@ -52,7 +52,8 @@ fun DailyWeatherCardNew(data: LaunchWindowForecast) {
         ) {
             Icon(
                 modifier = Modifier.size(32.dp),
-                imageVector = Icons.Default.FavoriteBorder,
+                imageVector = Icons.Default.Star,
+                tint = Color(0xFFEECE00),
                 contentDescription = "Favorite"
             )
 
@@ -89,21 +90,25 @@ fun DailyWeatherCardNew(data: LaunchWindowForecast) {
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
                         "${data.temperature}°C",
+                        style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.align(Alignment.CenterVertically)
                     )
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
                         "${data.precipitationAmount}mm",
+                        style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.align(Alignment.CenterVertically)
                     )
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
                         "${data.windStrength}m/s",
+                        style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.align(Alignment.CenterVertically)
                     )
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
                         "NW",
+                        style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.align(Alignment.CenterVertically))
                 }
             }
