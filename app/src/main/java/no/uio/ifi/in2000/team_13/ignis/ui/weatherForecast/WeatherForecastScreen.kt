@@ -37,6 +37,7 @@ fun WeatherForecastScreen(
     val state = viewModel.uiState.collectAsState()
     // Groups hours based off date
     val groupForecast = state.value.quickViewForecast.groupBy { localDateWithMonth(it.dateTime) }
+    val gribFilesList = state.value.quickViewGribFiles
     //var currentIndex by remember { mutableIntStateOf(0) }
     val options = listOf("Ground", "Air")
 
@@ -77,7 +78,7 @@ fun WeatherForecastScreen(
             // 2 distinct methods one for forecast ground screen and one for forecast air screen,
             if (isAirMode) {
                 // Display air forecast when isAirMode is true
-                AirForecastList(modifier)
+                AirForecastList(modifier, gribFilesList)
             } else {
                 // Display ground forecast when isAirMode is false
                 GroundForecastList(modifier, groupForecast)
