@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.RocketLaunch
 import androidx.compose.material.icons.filled.Settings
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
@@ -113,6 +115,17 @@ fun Navigation() {
     var showInfoDialog by remember { mutableStateOf(false) }
     var screenInfo by remember { mutableStateOf<ScreenInformation?>(null) }
 
+    val topLevelDestinations = listOf(
+        Home::class.qualifiedName,
+        WeatherForecast::class.qualifiedName,
+        LaunchWindow::class.qualifiedName,
+        Settings::class.qualifiedName
+    )
+    val currentBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestinationRoute = currentBackStackEntry?.destination?.route
+    val canNavigateBack = currentDestinationRoute !in topLevelDestinations
+
+
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -120,6 +133,13 @@ fun Navigation() {
         topBar = {
             TopAppBar(
                 title = { Text("") },
+                navigationIcon = {
+                    if (canNavigateBack) {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        }
+                    }
+                },
                 actions = {
                     IconButton(onClick = { showInfoDialog = true }) {
                         Icon(Icons.Outlined.Info, contentDescription = "")
