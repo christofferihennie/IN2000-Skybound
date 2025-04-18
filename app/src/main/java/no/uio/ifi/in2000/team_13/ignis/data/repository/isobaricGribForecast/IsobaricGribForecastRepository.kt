@@ -8,11 +8,14 @@ import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.Avai
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.IsobaricGribForecastDataSource
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.responseModel.AvailableGribFileResponse
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
+import no.uio.ifi.in2000.team_13.ignis.model.isobaricGribForecast.AvailableGribFiles
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast._LocationForecastTimeseries
 import no.uio.ifi.in2000.team_13.ignis.service.ReadIsobaricGribData
 import no.uio.ifi.in2000.team_13.ignis.service.ReadIsobaricGribData.MeteorologyDataAtLevelByLocation
 import java.io.File
 import javax.inject.Inject
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.hours
 
 class IsobaricGribForecastRepository @Inject constructor(
     private val isobaricgribDataSource: IsobaricGribForecastDataSource,
@@ -79,5 +82,72 @@ class IsobaricGribForecastRepository @Inject constructor(
             Log.d("IsobaricGribForecastRepository", "${e.message}")
             throw Exception(e)
         }
+    }
+
+    suspend fun getAvailableGribFileList(): List<AvailableGribFileResponse> {
+        try {
+            val availableGribFiles: List<AvailableGribFileResponse> =
+                availableGribFilesDatasource.fetchAvailableGribFiles()
+
+            if (availableGribFiles.isEmpty()) {
+                throw Exception("Grib files were not able to be retrieved")
+            }
+            return availableGribFiles
+
+        } catch (e: Exception) {
+            Log.d("IsobaricGribForecastRepository getAvailableGribFileList", "${e.message}")
+            throw Exception(e)
+        }
+    }
+
+    suspend fun getQuickViewGribFileList(
+        lat: Double,
+        lon: Double
+    ): List<AvailableGribFiles> {
+        try {
+            val gribList = getAvailableGribFileList()
+                .sortedBy { it.params.time }
+            if (gribList.isEmpty()) {
+                throw Exception("Grib files were not able to be retrieved")
+            }
+
+            val locationForecast = locationForecastRepository.getLocationForecast(lat, lon)
+            val sortedData: List<_LocationForecastTimeseries> =
+                locationForecast.properties.timeseries.sortedBy { it.time }
+
+            return gribList.mapIndexed() { index, gribResponse ->
+
+                val start = gribResponse.params.time
+                // Gets end time by getting start time of next grib file
+                // If no end time, sets default end time
+                val end = gribList.getOrNull(index + 1)?.params?.time ?: (start + 3.hours)
+
+                val window = sortedData.filter { timeSeries ->
+                    timeSeries.time >= start && (timeSeries.time <= end)
+                }
+                // Necessary because locationForecast does not show past hour data
+                val fallbackEntry = if (window.isEmpty()) {
+                    sortedData.firstOrNull { timeSeries -> timeSeries.time > end }
+                } else {
+                    window[window.size / 2]
+                }
+                val weatherCode = fallbackEntry?.data?.next1Hours?.summary?.symbolCode
+                    ?: fallbackEntry?.data?.next6Hours?.summary?.symbolCode
+                    ?: "missing_symbol"
+
+                AvailableGribFiles(
+                    updated = gribResponse.updated,
+                    timeStart = gribResponse.params.time,
+                    uri = gribResponse.uri,
+                    timeEnd = end,
+                    symbolCode = weatherCode
+                )
+            }
+
+        } catch (e: Exception) {
+            Log.d("IsobaricGribForecastRepository getAvailableGribFileList", "${e.message}")
+            throw Exception(e)
+        }
+
     }
 }
