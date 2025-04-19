@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.airForecast
 
+import IsobaricGribForecast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -15,12 +16,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.isobaricGribForecast.AvailableGribFiles
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 
 // LazyColumn for Air weather information screen
 @Composable
-fun AirForecastList(modifier: Modifier, gribFileList: List<AvailableGribFiles>) {
+fun AirForecastList(
+    modifier: Modifier,
+    gribFileList: List<AvailableGribFiles>,
+    navigateToGribDetails: (Instant) -> Unit,
+) {
     Column(
         modifier
             .fillMaxSize()
@@ -42,7 +48,11 @@ fun AirForecastList(modifier: Modifier, gribFileList: List<AvailableGribFiles>) 
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             items(gribFileList) { gribForecast ->
-                AirForecastCard(modifier, data = gribForecast)
+                AirForecastCard(
+                    modifier,
+                    data = gribForecast,
+                    navigateToGribDetails = { navigateToGribDetails(gribForecast.timeStart) }
+                )
             }
         }
     }

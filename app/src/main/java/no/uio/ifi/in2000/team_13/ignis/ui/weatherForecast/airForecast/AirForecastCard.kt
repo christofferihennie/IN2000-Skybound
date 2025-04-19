@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.airForecast
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,12 +25,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.isobaricGribForecast.AvailableGribFiles
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalDayMonth
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 
 @Composable
-fun AirForecastCard(modifier: Modifier, data: AvailableGribFiles) {
+fun AirForecastCard(
+    modifier: Modifier,
+    data: AvailableGribFiles,
+    navigateToGribDetails: () -> Unit
+) {
     val context = LocalContext.current
     val resourceId = context.resources.getIdentifier(
         data.symbolCode,
@@ -37,8 +43,9 @@ fun AirForecastCard(modifier: Modifier, data: AvailableGribFiles) {
         context.packageName
     )
     Card(
-        modifier.fillMaxWidth(),
-        RoundedCornerShape(12.dp),
+        modifier
+            .fillMaxWidth()
+            .clickable(onClick = navigateToGribDetails)
     ) {
         Row(
             modifier

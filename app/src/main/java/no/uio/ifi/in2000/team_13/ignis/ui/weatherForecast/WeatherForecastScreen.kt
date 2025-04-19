@@ -19,6 +19,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.airForecast.AirForecastList
 import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.groundForecast.GroundForecastList
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalDate
@@ -32,13 +33,13 @@ fun WeatherForecastScreen(
     modifier: Modifier = Modifier,
     viewModel: WeatherForecastScreenViewModel = hiltViewModel(),
     isAirMode: Boolean,
-    toggleAirMode: () -> Unit
+    toggleAirMode: () -> Unit,
+    gribForecastNavigation: (Instant) -> Unit
 ) {
     val state = viewModel.uiState.collectAsState()
     // Groups hours based off date
     val groupForecast = state.value.quickViewForecast.groupBy { localDateWithMonth(it.dateTime) }
     val gribFilesList = state.value.quickViewGribFiles
-    //var currentIndex by remember { mutableIntStateOf(0) }
     val options = listOf("Ground", "Air")
 
     Column(
@@ -78,7 +79,11 @@ fun WeatherForecastScreen(
             // 2 distinct methods one for forecast ground screen and one for forecast air screen,
             if (isAirMode) {
                 // Display air forecast when isAirMode is true
-                AirForecastList(modifier, gribFilesList)
+                AirForecastList(
+                    modifier,
+                    gribFilesList,
+                    navigateToGribDetails = gribForecastNavigation
+                )
             } else {
                 // Display ground forecast when isAirMode is false
                 GroundForecastList(modifier, groupForecast)
