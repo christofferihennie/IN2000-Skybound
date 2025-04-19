@@ -1,0 +1,72 @@
+package no.uio.ifi.in2000.team_13.ignis.ui.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import kotlinx.datetime.Clock
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
+
+@Composable
+fun LaunchCategory(
+    title: String,
+    backgroundColor: Color,
+    forecasts: List<LaunchWindowForecast>
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = backgroundColor
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                forecasts.forEach { forecast ->
+                    DailyWeatherCardNew(data = forecast)
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun LaunchCategoryPreview() {
+    val dummyForecasts = List(3) {
+        LaunchWindowForecast(
+            fromTime = Clock.System.now(),
+            toTime = Clock.System.now(),
+            temperature = 18,
+            precipitationAmount = 0.4,
+            windStrength = 3,
+            windGustStrength = 6,
+            humidity = 40,
+            symbolCode = "clearsky_day"
+        )
+    }
+
+    LaunchCategory(
+        title = "Ready to Launch",
+        backgroundColor = Color(0xFFDCECD4),
+        forecasts = dummyForecasts
+    )
+}
