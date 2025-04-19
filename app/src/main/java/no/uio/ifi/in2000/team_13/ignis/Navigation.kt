@@ -45,6 +45,7 @@ import androidx.navigation.toRoute
 import kotlinx.datetime.Instant
 import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.TestingDetailedForecastScreen
+import no.uio.ifi.in2000.team_13.ignis.ui.gribForecast.GribForecastScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.launch.LaunchScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreen
@@ -67,6 +68,9 @@ object LaunchWindowScreens
 
 @Serializable
 object LaunchWindow
+
+@Serializable
+data class WeatherForecastAirDetails(val time: String)
 
 @Serializable
 data class ForecastDetails(val time: String)
@@ -205,8 +209,22 @@ fun Navigation() {
                     if (isAirMode) ScreenInformation.WeatherForecastAir else ScreenInformation.WeatherForecastGround
                 WeatherForecastScreen(
                     isAirMode = isAirMode,
-                    toggleAirMode = { isAirMode = !isAirMode }
+                    toggleAirMode = { isAirMode = !isAirMode },
+                    gribForecastNavigation = { time: Instant ->
+                        navController.navigate(
+                            WeatherForecastAirDetails(
+                                time.toString()
+                            )
+                        )
+                    },
                 )
+            }
+
+            // Need to route back to Air screen not Ground Screen
+            composable<WeatherForecastAirDetails> { navBackStackEntry ->
+                val gribDataInformation: WeatherForecastAirDetails = navBackStackEntry.toRoute()
+                screenInfo = ScreenInformation.WeatherForecastAirDetails
+                GribForecastScreen(Instant.parse(gribDataInformation.time))
             }
 
             navigation<LaunchWindowScreens>(startDestination = LaunchWindow) {
