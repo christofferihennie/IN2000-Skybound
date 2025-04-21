@@ -26,7 +26,7 @@ class GribForecastScreenViewModel @Inject constructor(
         val errorMessage: String = "",
         val locationName: String = "",
         val gribForecast: List<IsobaricGribForecastData> = emptyList(),
-        val locationCordinates: Location? = null,
+        val locationCoordinates: Location? = null,
         val time: Instant? = null
     )
 
@@ -36,8 +36,8 @@ class GribForecastScreenViewModel @Inject constructor(
 
 
     fun getThreeHourIsobaricForecast(time: Instant) {
-        try {
-            viewModelScope.launch {
+        viewModelScope.launch {
+            try {
                 _uiState.update { it.copy(isLoading = true) }
 
                 val coordinates = locationRepository.getActiveLocation()
@@ -47,20 +47,20 @@ class GribForecastScreenViewModel @Inject constructor(
                     coordinates?.latitude ?: 0.0,
                     coordinates?.longitude ?: 0.0
                 )
-                // Can move logic to isobaricrepository if neccessary
-                val sortedData = data.forecast.sortedBy { it.height }
 
                 _uiState.value = GribForecastUiState(
-                    isLoading = false,
                     errorMessage = "",
                     locationName = coordinates?.locationName ?: "Unknown",
-                    gribForecast = sortedData,
-                    locationCordinates = coordinates,
+                    gribForecast = data.forecast,
+                    locationCoordinates = coordinates,
                     time = data.time
                 )
+            } catch (e: Exception) {
+                Log.e("GribForecastViewModel", "Error fetching IsobaricGribData: ${e.message}")
+                _uiState.update { it.copy(errorMessage = e.message ?: "Unknown error") }
+            } finally {
+                _uiState.update { it.copy(isLoading = false) }
             }
-        } catch (e: Exception) {
-            Log.e("GribForecastViewModel", "Error fetching IsobaricGribData: ${e.message}")
         }
     }
 }

@@ -39,7 +39,8 @@ fun GribForecastScreen(
             .padding(16.dp)
     ) {
         Text(
-            state.locationCordinates?.locationName ?: "Location not found",
+            // The name shouldnt have to wait for grib data to be loaded, have to fix
+            state.locationCoordinates?.locationName ?: "Loading...",
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.padding(16.dp)
         )
