@@ -8,7 +8,7 @@ data class DetailedFourHourForecast(
     val humidity: Double,
     val windSpeed: Double,
     val windSpeedOfGust: Double,
-    val participationAmount: Double,
+    val precipitationAmount: Double,
     val statusSymbol: String,
     val fogFraction: Double,
     val dewPoint: Double,
