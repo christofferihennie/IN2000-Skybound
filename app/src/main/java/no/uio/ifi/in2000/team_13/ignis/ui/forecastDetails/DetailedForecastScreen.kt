@@ -120,7 +120,10 @@ fun PreviewForecastCard() {
             windSpeed = 5.0,
             windSpeedOfGust = 10.0,
             participationAmount = 0.0,
-            statusSymbol = "lightrainshowersandthunder_polartwilight"
+            statusSymbol = "lightrainshowersandthunder_polartwilight",
+            fogFraction = 0.0,
+            dewPoint = 0.0,
+            cloudFraction = 0.0
         )
     )
 }

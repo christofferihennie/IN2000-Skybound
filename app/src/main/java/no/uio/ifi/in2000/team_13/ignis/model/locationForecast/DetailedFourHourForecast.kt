@@ -10,4 +10,7 @@ data class DetailedFourHourForecast(
     val windSpeedOfGust: Double,
     val participationAmount: Double,
     val statusSymbol: String,
+    val fogFraction: Double,
+    val dewPoint: Double,
+    val cloudFraction: Double
 )

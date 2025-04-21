@@ -172,7 +172,10 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
                     windSpeed = instantData.windSpeed ?: 0.0,
                     windSpeedOfGust = instantData.windSpeedOfGust ?: 0.0,
                     participationAmount = nextHourData?.precipitationAmount ?: 0.0,
-                    statusSymbol = it.data.next1Hours?.summary?.symbolCode ?: "missing_symbol"
+                    statusSymbol = it.data.next1Hours?.summary?.symbolCode ?: "missing_symbol",
+                    fogFraction = instantData.fogAreaFraction ?: 0.0,
+                    dewPoint = instantData.dewPointTemperature ?: 0.0,
+                    cloudFraction = instantData.cloudAreaFraction ?: 0.0
                 )
             }
 
