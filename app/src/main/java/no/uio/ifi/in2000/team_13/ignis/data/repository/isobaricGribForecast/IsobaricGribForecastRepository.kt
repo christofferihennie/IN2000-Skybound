@@ -75,7 +75,8 @@ class IsobaricGribForecastRepository @Inject constructor(
                         windSpeed = it.windSpeed,
                         windDirection = it.windDirection
                     )
-                },
+                }
+                    .sortedBy { it.height }
             )
 
         } catch (e: Exception) {
