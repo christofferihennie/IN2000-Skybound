@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
+import no.uio.ifi.in2000.team_13.ignis.ui.components.DetailedWeatherCard
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 
@@ -65,10 +65,7 @@ fun TestingDetailedForecastScreen(
                 .weight(1f), verticalArrangement = Arrangement.Center
         ) {
             items(state.detailedFourHourForecast) { data ->
-                ForecastRow(data)
-                if (data != state.detailedFourHourForecast.lastOrNull()) {
-                    HorizontalDivider()
-                }
+                DetailedWeatherCard(data)
             }
         }
     }
@@ -119,7 +116,7 @@ fun PreviewForecastCard() {
             humidity = 50.0,
             windSpeed = 5.0,
             windSpeedOfGust = 10.0,
-            participationAmount = 0.0,
+            precipitationAmount = 0.0,
             statusSymbol = "lightrainshowersandthunder_polartwilight",
             fogFraction = 0.0,
             dewPoint = 0.0,
