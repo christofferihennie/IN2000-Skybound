@@ -110,7 +110,7 @@ class ReadIsobaricGribData @Inject constructor() {
         return levels
     }
 
-    private fun getValueAtLocation(
+    fun getValueAtLocation(
         grid: GeoGrid, point: LatLonPoint, levelIndex: Int
     ): Double? {
         try {
