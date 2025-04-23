@@ -1,17 +1,28 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.theme
 
 import androidx.compose.material3.ColorScheme
+
 import androidx.compose.ui.graphics.Color
 
-val blue_100 = Color(0xFF8593FF)
-val blue_300 = Color(0xFFDBDFFF)
 
-val green_300 = Color(0xFFDCECD4)
-val yellow_300 = Color(0xFFFFFADC)
-val red_300 = Color(0xFFFFDCDC)
-
-val background = Color(0xFFF5F5F5)
+//primary colors
+val blue_dark = Color(0xFF1C4587)
 val white = Color(0xFFFFFFFF)
+val black = Color(0xFF000000)
+
+//secondary colors
+val blue_light = Color(0xFFC7DCFF)
+
+//sorting colors
+val green_sorting = Color(0xFFDCECD4)
+val yellow_sorting = Color(0xFFFFFADC)
+val red_sorting = Color(0xFFFFDCDC)
+
+//background colors
+val background = Color(0xFFFFFFFF)
+
+
+
 
 data class IgnisColorScheme(
     val material3ColorScheme: ColorScheme,
@@ -20,3 +31,4 @@ data class IgnisColorScheme(
     val danger: Color,
     val white: Color
 )
+
