@@ -13,6 +13,8 @@ val red_300 = Color(0xFFFFDCDC)
 val background = Color(0xFFF5F5F5)
 val white = Color(0xFFFFFFFF)
 
+val light_gray = Color(0xFFEFEFF1)
+
 data class IgnisColorScheme(
     val material3ColorScheme: ColorScheme,
     val safe: Color,

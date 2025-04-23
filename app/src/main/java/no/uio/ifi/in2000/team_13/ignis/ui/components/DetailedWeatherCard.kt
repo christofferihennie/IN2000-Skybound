@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.datetime.Instant
+import no.uio.ifi.in2000.team_13.ignis.ui.theme.light_gray
 
 
 @Composable
@@ -33,7 +34,7 @@ fun DetailedWeatherCard(forecast: DetailedFourHourForecast) {
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column(Modifier.background(Color(0xFFF2F2F7)).padding(16.dp)) {
+        Column(Modifier.background(light_gray).padding(16.dp)) {
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
