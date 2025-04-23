@@ -13,7 +13,7 @@ import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.Location
 import no.uio.ifi.in2000.team_13.ignis.model.isobaricGribForecast.AvailableGribFiles
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast._LocationForecastTimeseries
 import no.uio.ifi.in2000.team_13.ignis.service.ReadIsobaricGribData
-import no.uio.ifi.in2000.team_13.ignis.service.ReadIsobaricGribData.MeteorologyDataAtLevelByLocation
+import no.uio.ifi.in2000.team_13.ignis.service.ReadIsobaricGribData.MeteorologyData
 import java.io.File
 import javax.inject.Inject
 import kotlin.math.roundToInt
@@ -43,7 +43,7 @@ class IsobaricGribForecastRepository @Inject constructor(
 
             val gribFile: File = isobaricgribDataSource.fetchGribFileData(chosenGribFile)
 
-            val meteorologyDataAtLevelByLocation: List<MeteorologyDataAtLevelByLocation> =
+            val meteorologyDataAtLevelByLocation: List<MeteorologyData> =
                 readIsobaricGribData.readIsobaricGribFileForecastAtLocation(
                     gribFile,
                     lat,
