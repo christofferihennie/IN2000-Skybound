@@ -53,6 +53,7 @@ import no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation.ContactInf
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation.contactDetails.ContactDetailsScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.WeatherConditionsScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.WeatherForecastScreen
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 
 // Home screen, and sub-screens
 @Serializable
@@ -113,7 +114,7 @@ fun Navigation() {
     )
 
     // Change to home, when the home screen is ready
-    val startDestination = LaunchWindowScreens
+    val startDestination = Home
 
     var selectedScreen: Int by remember { mutableIntStateOf(screens.indexOf(startDestination)) }
     var showInfoDialog by remember { mutableStateOf(false) }
@@ -200,7 +201,12 @@ fun Navigation() {
         ) {
             composable<Home> {
                 screenInfo = ScreenInformation.Home
-                HomeScreen()
+                HomeScreen(
+                    forecastsReady = emptyList(),
+                    forecastsMaybe = emptyList(),
+                    forecastsDanger = emptyList()
+                )
+
             }
 
             composable<WeatherForecast> {
