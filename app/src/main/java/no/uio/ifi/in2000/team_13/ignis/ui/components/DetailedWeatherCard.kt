@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.components
 
+import androidx.compose.foundation.background
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -32,7 +33,7 @@ fun DetailedWeatherCard(forecast: DetailedFourHourForecast) {
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.background(Color(0xFFF2F2F7)).padding(16.dp)) {
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
