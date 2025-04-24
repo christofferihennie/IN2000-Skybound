@@ -11,24 +11,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
+
+
 private val DarkColorScheme = darkColorScheme(
-    primary = blue_100,
+    primary = blue_dark,
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = blue_100,
-    primaryContainer = blue_300,
+    primary = blue_dark,
+    primaryContainer = blue_light,
     background = background,
-    /* Other default colors to override
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
+    //Other default colors to override
+    surface = white,
+    onPrimary = white,
+    onSecondary = white,
+    secondary = blue_dark,
+    //onTertiary = Color.White
     onBackground = Color(0xFF1C1B1F),
     onSurface = Color(0xFF1C1B1F),
-    */
+
 )
 
 val LocalIgnisColorScheme = staticCompositionLocalOf<IgnisColorScheme> {
@@ -61,9 +65,9 @@ fun IgnisTheme(
 
     val ignisColorScheme = IgnisColorScheme(
         material3ColorScheme = projectColorScheme,
-        safe = green_300,
-        warning = yellow_300,
-        danger = red_300,
+        safe = green_sorting,
+        warning = yellow_sorting,
+        danger = red_sorting,
         white = white
     )
 
@@ -75,5 +79,10 @@ fun IgnisTheme(
             typography = Typography,
             content = content
         )
+
+
     }
+
 }
+
+
