@@ -35,6 +35,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -54,6 +56,7 @@ import no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation.contactDet
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.WeatherConditionsScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.WeatherForecastScreen
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
+import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreenViewModel
 
 // Home screen, and sub-screens
 @Serializable
@@ -201,11 +204,14 @@ fun Navigation() {
         ) {
             composable<Home> {
                 screenInfo = ScreenInformation.Home
+                val viewModel: HomeScreenViewModel = hiltViewModel()
+
                 HomeScreen(
-                    forecastsReady = emptyList(),
-                    forecastsMaybe = emptyList(),
-                    forecastsDanger = emptyList()
+                    forecastsReady = viewModel.forecastsReady,
+                    forecastsMaybe = viewModel.forecastsMaybe,
+                    forecastsDanger = viewModel.forecastsDanger
                 )
+
 
             }
 

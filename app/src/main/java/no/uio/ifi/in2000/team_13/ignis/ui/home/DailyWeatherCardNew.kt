@@ -34,6 +34,7 @@ import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.R
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateRange
+import no.uio.ifi.in2000.team_13.ignis.ui.theme.white
 
 @Composable
 fun DailyWeatherCardNew(
@@ -47,7 +48,7 @@ fun DailyWeatherCardNew(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(Color.White)
+        colors = CardDefaults.cardColors(white)
     ) {
         Row(
             modifier = Modifier
