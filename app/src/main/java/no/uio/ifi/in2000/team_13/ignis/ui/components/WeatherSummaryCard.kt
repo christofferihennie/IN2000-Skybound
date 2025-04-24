@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
+import no.uio.ifi.in2000.team_13.ignis.ui.theme.white
 import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateRange
 
 @Composable
@@ -45,6 +47,7 @@ fun WeatherSummaryCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
+                .background(white)
                 .padding(16.dp)
                 .fillMaxWidth()
                 .clickable { navigateToDetails(data.fromTime) }) {

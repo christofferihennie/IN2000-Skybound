@@ -24,6 +24,8 @@ val background = Color(0xFFFFFFFF)
 
 
 
+val light_gray = Color(0xFFEFEFF1)
+
 data class IgnisColorScheme(
     val material3ColorScheme: ColorScheme,
     val safe: Color,
