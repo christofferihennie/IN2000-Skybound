@@ -3,6 +3,8 @@ package no.uio.ifi.in2000.team_13.ignis.data.repository.isobaricGribForecast
 import IsobaricGribForecast
 import IsobaricGribForecastData
 import android.util.Log
+import io.ktor.util.date.getTimeMillis
+import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.AvailableGribFilesDataSource
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.IsobaricGribForecastDataSource
@@ -106,12 +108,14 @@ class IsobaricGribForecastRepository @Inject constructor(
         lon: Double
     ): List<AvailableGribFiles> {
         try {
-            val gribList = getAvailableGribFileList()
-                .sortedBy { it.params.time }
-
             val locationForecast = locationForecastRepository.getLocationForecast(lat, lon)
             val sortedData: List<_LocationForecastTimeseries> =
                 locationForecast.properties.timeseries.sortedBy { it.time }
+
+            // Only get the grib files that have current time not past time.
+            val gribList = getAvailableGribFileList()
+                .filter { it.params.time > (Clock.System.now() - 3.hours) }
+                .sortedBy { it.params.time }
 
             return gribList.mapIndexed() { index, gribResponse ->
 
