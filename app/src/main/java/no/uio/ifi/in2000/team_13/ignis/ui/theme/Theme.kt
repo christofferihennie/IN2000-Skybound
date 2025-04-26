@@ -14,8 +14,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
-
-
 private val DarkColorScheme = darkColorScheme(
     primary = blue_dark,
 )
@@ -24,15 +22,12 @@ private val LightColorScheme = lightColorScheme(
     primary = blue_dark,
     primaryContainer = blue_light,
     background = background,
-    //Other default colors to override
     surface = white,
     onPrimary = white,
     onSecondary = white,
     secondary = blue_dark,
-    //onTertiary = Color.White
     onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-
+    onSurface = Color(0xFF1C1B1F)
 )
 
 val LocalIgnisColorScheme = staticCompositionLocalOf<IgnisColorScheme> {
@@ -84,5 +79,3 @@ fun IgnisTheme(
     }
 
 }
-
-
