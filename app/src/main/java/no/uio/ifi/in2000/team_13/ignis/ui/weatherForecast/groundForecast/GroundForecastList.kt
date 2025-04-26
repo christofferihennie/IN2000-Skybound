@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.QuickViewForecast
-import no.uio.ifi.in2000.team_13.ignis.utils.justLocalDate
+import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateEuFormat
 
 // LazyColumn for Ground weather information screen
 @Composable
@@ -43,7 +43,7 @@ fun GroundForecastList(modifier: Modifier, map: Map<String, List<QuickViewForeca
                 ) {
                     val fullDate = forcastsForDate.firstOrNull()
                     if (fullDate != null) {
-                        Text(text = justLocalDate(fullDate.dateTime))
+                        Text(text = fullLocalDateEuFormat(fullDate.dateTime))
                         Spacer(modifier.height(30.dp))
                     }
                 }

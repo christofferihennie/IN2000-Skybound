@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -24,6 +26,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.QuickViewForecast
+import no.uio.ifi.in2000.team_13.ignis.ui.components.WindIcon
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 
 // Cards for ground weather forecast screen
@@ -49,46 +52,41 @@ fun GroundForecastCard(modifier: Modifier, data: QuickViewForecast) {
             tint = Color.Unspecified
         )
         Spacer(modifier.width(7.dp))
+
         Column(
-            modifier.fillMaxWidth(),
+            modifier.weight(1f),
             horizontalAlignment = Alignment.Start,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(
-                modifier.fillMaxWidth()
-            ) {
-                Text(
-                    justLocalTime(data.dateTime),
-                    fontWeight = MaterialTheme.typography.titleMedium.fontWeight
-                )
-            }
+            Text(
+                justLocalTime(data.dateTime),
+                fontWeight = MaterialTheme.typography.titleMedium.fontWeight
+            )
+            Spacer(Modifier.height(4.dp))
             Row(
                 modifier
-                    .fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(15.dp)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
                     text = "${data.temperature}°C",
-                    modifier = Modifier.width(50.dp),
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
                 )
                 Text(
                     text = "${data.precipitationAmount}mm",
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
                 )
                 Text(
                     text = "${data.windStrength}(${data.windGust})m/s",
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier.weight(0.3f))
-                // Just using a placeholder for now, will add method that dynamically changes icon
-                Icon(
-                    modifier = Modifier.size(fontSize.value.dp + 10.dp),
-                    imageVector = Icons.Outlined.ArrowUpward,
-                    contentDescription = data.symbolCode,
-                    tint = Color.Unspecified
+                    textAlign = TextAlign.Center,
                 )
             }
         }
+        Spacer(Modifier.width(7.dp))
+        WindIcon(
+            modifier = Modifier.size(fontSize.value.dp + 10.dp),
+            data.windDirection.toFloat(),
+            fontSize
+        )
     }
 }

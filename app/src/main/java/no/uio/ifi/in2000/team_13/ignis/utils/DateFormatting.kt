@@ -5,7 +5,9 @@ package no.uio.ifi.in2000.team_13.ignis.utils
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format
 import kotlinx.datetime.format.DateTimeFormat
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
@@ -43,6 +45,15 @@ fun justLocalDayMonth(instant: Instant): String {
         .toLocalDateTime(TimeZone.currentSystemDefault())
         .date
     return dayMonthFormatter.format(localDate)
+}
+
+fun fullLocalDateEuFormat(instant: Instant): String {
+    val dayMonthYearFormatter: DateTimeFormat<LocalDate> =
+        LocalDate.Format { byUnicodePattern("dd.MM.yy") }
+    val localDate = instant
+        .toLocalDateTime(TimeZone.currentSystemDefault())
+        .date
+    return dayMonthYearFormatter.format(localDate)
 }
 
 fun localDateWithMonth(instant: Instant): String {

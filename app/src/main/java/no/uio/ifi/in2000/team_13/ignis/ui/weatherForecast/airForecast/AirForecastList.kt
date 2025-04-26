@@ -39,7 +39,7 @@ fun AirForecastList(
         if (dateGribFile != null) {
             Text(
                 modifier = Modifier.padding(bottom = 16.dp, top = 8.dp),
-                text = "Updated at " + justLocalTime(dateGribFile.updated)
+                text = "Updated at " + justLocalTime(dateGribFile.updated).substringBeforeLast(":")
             )
         }
         LazyColumn(

@@ -17,11 +17,13 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.airForecast.AirForecastList
 import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.groundForecast.GroundForecastList
+import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateEuFormat
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalDate
 import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 
@@ -50,16 +52,17 @@ fun WeatherForecastScreen(
         Text(
             state.value.location?.locationName ?: "Location not found",
             style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
+            fontWeight = FontWeight.Bold
         )
         Text(
             "${
-                state.value.quickViewForecast.firstOrNull()?.dateTime?.let { justLocalDate(it) }
+                state.value.quickViewForecast.firstOrNull()?.dateTime?.let { fullLocalDateEuFormat(it) }
             } - ${
-                state.value.quickViewForecast.lastOrNull()?.dateTime?.let { justLocalDate(it) }
+                state.value.quickViewForecast.lastOrNull()?.dateTime?.let { fullLocalDateEuFormat(it) }
             }",
             style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
         )
 
         Row(
