@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -27,27 +27,29 @@ import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
-import no.uio.ifi.in2000.team_13.ignis.ui.theme.white
+import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateRange
 
 @Composable
 fun WeatherSummaryCard(
-    modifier: Modifier = Modifier, data: LaunchWindowForecast, navigateToDetails: (Instant) -> Unit
+    modifier: Modifier = Modifier,
+    data: LaunchWindowForecast,
+    navigateToDetails: (Instant) -> Unit
 ) {
-
     val context = LocalContext.current
     val resourceId = context.resources.getIdentifier(
         data.symbolCode, "drawable", context.packageName
     )
+    val cardColor = IgnisTheme.colors.material3ColorScheme.surface
 
     Card(
-        modifier = modifier
+        modifier = modifier,
+        colors = CardDefaults.cardColors(containerColor = cardColor)
     ) {
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .background(white)
                 .padding(16.dp)
                 .fillMaxWidth()
                 .clickable { navigateToDetails(data.fromTime) }) {
@@ -72,7 +74,10 @@ fun WeatherSummaryCard(
                 }
             }
             IconButton(onClick = {}) {
-                Icon(Icons.Filled.ChevronRight, contentDescription = "More info")
+                Icon(
+                    Icons.Filled.ChevronRight,
+                    contentDescription = "More info"
+                )
             }
         }
     }

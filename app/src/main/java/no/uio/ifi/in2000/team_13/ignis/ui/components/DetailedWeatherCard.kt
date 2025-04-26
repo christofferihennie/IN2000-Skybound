@@ -1,40 +1,55 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.components
 
-import androidx.compose.foundation.background
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Instant
-import no.uio.ifi.in2000.team_13.ignis.ui.theme.light_gray
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
+import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
+import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 
 
 @Composable
 fun DetailedWeatherCard(forecast: DetailedFourHourForecast) {
+    val cardColor = IgnisTheme.colors.material3ColorScheme.surfaceVariant
+    val dividerColor = IgnisTheme.colors.material3ColorScheme.outline
+
     val context = LocalContext.current
     val resourceId = context.resources.getIdentifier(
         forecast.statusSymbol, "drawable", context.packageName
     )
     val iconSize = MaterialTheme.typography.headlineMedium.fontSize.value.dp + 12.dp
 
-
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),
         shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(containerColor = cardColor)
     ) {
-        Column(Modifier.background(light_gray).padding(16.dp)) {
+        Column(Modifier.padding(16.dp)) {
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -54,19 +69,22 @@ fun DetailedWeatherCard(forecast: DetailedFourHourForecast) {
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            InfoRow("Temperature (Celsius)", "${forecast.temperature}°C")
-            InfoRow("Wind (m/s)", "${forecast.windSpeed}(${forecast.windSpeedOfGust}) m/s NW")
-            InfoRow("Dewpoint (Celsius)", "${forecast.dewPoint}°C")
-            InfoRow("Precipitation (mm)", "${forecast.precipitationAmount} mm")
-            InfoRow("Cloud coverage (%)", "${forecast.cloudFraction}%")
-            InfoRow("Humidity (%)", "${forecast.humidity.toInt()}%")
-            InfoRow("Fog (%)", "${forecast.fogFraction}%")
+            InfoRow("Temperature (Celsius)", "${forecast.temperature}°C", dividerColor)
+            InfoRow(
+                "Wind (m/s)",
+                "${forecast.windSpeed}(${forecast.windSpeedOfGust}) m/s NW", dividerColor
+            )
+            InfoRow("Dewpoint (Celsius)", "${forecast.dewPoint}°C", dividerColor)
+            InfoRow("Precipitation (mm)", "${forecast.precipitationAmount} mm", dividerColor)
+            InfoRow("Cloud coverage (%)", "${forecast.cloudFraction}%", dividerColor)
+            InfoRow("Humidity (%)", "${forecast.humidity.toInt()}%", dividerColor)
+            InfoRow("Fog (%)", "${forecast.fogFraction}%", dividerColor)
         }
     }
 }
 
 @Composable
-fun InfoRow(label: String, value: String) {
+fun InfoRow(label: String, value: String, dividerColor: Color) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -76,9 +94,8 @@ fun InfoRow(label: String, value: String) {
         Text(text = label, style = MaterialTheme.typography.bodyMedium)
         Text(text = value, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.End)
     }
-    HorizontalDivider(color = Color.Black)
+    HorizontalDivider(color = dividerColor)
 }
-
 
 @Preview(showBackground = true)
 @Composable
