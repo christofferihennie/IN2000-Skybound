@@ -20,17 +20,17 @@ class LaunchScreenViewModel @Inject constructor(
     private val locationForecastRepository: LocationForecastRepository,
     private val locationsRepository: LocationsRepository
 ) : ViewModel() {
-    data class HomeScreenUiState(
+    data class LaunchScreenUiState(
         val isLoading: Boolean = false,
         val errorMessage: String = "",
         val launchWindowForecast: List<LaunchWindowForecast> = emptyList(),
         val location: Location? = null
     )
 
-    private val _uiState: MutableStateFlow<HomeScreenUiState> =
-        MutableStateFlow(HomeScreenUiState())
+    private val _uiState: MutableStateFlow<LaunchScreenUiState> =
+        MutableStateFlow(LaunchScreenUiState())
 
-    val uiState: StateFlow<HomeScreenUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<LaunchScreenUiState> = _uiState.asStateFlow()
 
     init {
         fetchQuickViewForecast()
