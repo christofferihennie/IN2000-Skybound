@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.home
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,12 +30,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.R
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateRange
+import no.uio.ifi.in2000.team_13.ignis.ui.theme.white
 
 @Composable
-fun DailyWeatherCardNew(data: LaunchWindowForecast) {
+fun DailyWeatherCardNew(
+    modifier: Modifier = Modifier, data: LaunchWindowForecast, navigateToDetails: (Instant) -> Unit
+) {
 
     val context = LocalContext.current
     val resourceId = context.resources.getIdentifier(
@@ -42,13 +48,14 @@ fun DailyWeatherCardNew(data: LaunchWindowForecast) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(Color.White)
+        colors = CardDefaults.cardColors(white)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(18.dp)
+                .clickable { navigateToDetails(data.fromTime) },
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 modifier = Modifier.size(32.dp),
@@ -114,7 +121,9 @@ fun DailyWeatherCardNew(data: LaunchWindowForecast) {
             }
 
             Spacer(modifier = Modifier.width(16.dp))
-            Icon(imageVector = Icons.Default.ChevronRight, contentDescription = "Next")
+            IconButton(onClick = {}) {
+                Icon(Icons.Filled.ChevronRight, contentDescription = "More info")
+            }
         }
     }
 }
@@ -133,6 +142,6 @@ fun DailyWeatherCardNewPreview() {
             windGustStrength = 6,
             humidity = 40,
             symbolCode = "clearsky_day"
-        )
+        ), navigateToDetails = {}
     )
 }

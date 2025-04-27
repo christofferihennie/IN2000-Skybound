@@ -41,7 +41,7 @@ fun LaunchCategory(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 forecasts.forEach { forecast ->
-                    DailyWeatherCardNew(data = forecast)
+                    DailyWeatherCardNew(data = forecast, navigateToDetails = {})
                 }
             }
         }
