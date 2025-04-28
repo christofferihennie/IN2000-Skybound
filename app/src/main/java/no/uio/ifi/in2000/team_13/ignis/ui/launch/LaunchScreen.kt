@@ -1,9 +1,13 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.launch
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -24,11 +28,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.motionEventSpy
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.ScreenInformation
+import no.uio.ifi.in2000.team_13.ignis.ui.components.SortMenu
 import no.uio.ifi.in2000.team_13.ignis.ui.components.WeatherSummaryCard
+import no.uio.ifi.in2000.team_13.ignis.ui.theme.green_sorting
+import no.uio.ifi.in2000.team_13.ignis.ui.theme.red_sorting
+import no.uio.ifi.in2000.team_13.ignis.ui.theme.yellow_sorting
+import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateEuFormat
 import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -41,6 +52,14 @@ fun LaunchScreen(
 ) {
     val state = viewModel.uiState.collectAsState()
     var selectedIndex by remember { mutableIntStateOf(0) }
+
+    val boxColor = when (selectedIndex) {
+        0 -> green_sorting
+        1 -> yellow_sorting
+        2 -> red_sorting
+        else -> Color.White
+    }
+
     LaunchedEffect(selectedIndex) {
         val info = when (selectedIndex) {
             0 -> ScreenInformation.LaunchWindowGreen
@@ -59,30 +78,47 @@ fun LaunchScreen(
         Text(
             state.value.location?.locationName ?: "Loading",
             style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
+            fontWeight = FontWeight.Bold
         )
         Text(
             "${
                 state.value.launchWindowForecast.firstOrNull()
-                    ?.let { localDateWithMonth(it.fromTime) }
+                    ?.let { fullLocalDateEuFormat(it.fromTime) }
             } - ${
-                state.value.launchWindowForecast.lastOrNull()?.toTime?.let { localDateWithMonth(it) }
+                state.value.launchWindowForecast.lastOrNull()?.toTime?.let {
+                    fullLocalDateEuFormat(
+                        it
+                    )
+                }
             }", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(16.dp))
-        MultiChoiceSegmentedButton(
-            selectedIndex = selectedIndex,
-            onIndexChange = { selectedIndex = it }
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+        ) {
+            MultiChoiceSegmentedButton(
+                selectedIndex = selectedIndex,
+                onIndexChange = { selectedIndex = it }
+            )
+            Spacer(modifier = Modifier.weight(1f))
+
+            SortMenu { selectedSort ->
+                println("User selected $selectedSort")
+            }
+        }
         PullToRefreshBox(
             onRefresh = {
                 viewModel.fetchQuickViewForecast()
             },
             isRefreshing = state.value.isLoading,
         ) {
+            // Switching between colors will change what list gets
+            // sent in lazyColumn
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFFDCECD4))
+                    .background(boxColor)
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
@@ -113,6 +149,7 @@ fun MultiChoiceSegmentedButton(
                 },
                 onClick = { onIndexChange(index) },
                 selected = index == selectedIndex,
+                icon = {},
                 label = { Text(label) })
         }
     }

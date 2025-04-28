@@ -3,7 +3,9 @@ package no.uio.ifi.in2000.team_13.ignis.ui.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Air
@@ -32,10 +34,10 @@ fun SortMenu(
 
     Box {
         OutlinedButton(
-            onClick = { expanded = true},
-            modifier = Modifier
-                .height(36.dp)
-        ){
+            onClick = { expanded = true },
+            modifier = Modifier,
+            shape = RoundedCornerShape(12.dp),
+        ) {
             Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Sort", tint = Color.Black)
             Spacer(Modifier.width(8.dp))
             Text("Sort", color = Color.Black)
