@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -18,13 +19,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.airForecast.AirForecastList
 import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.groundForecast.GroundForecastList
 import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateEuFormat
-import no.uio.ifi.in2000.team_13.ignis.utils.justLocalDate
 import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 
 
@@ -57,7 +58,11 @@ fun WeatherForecastScreen(
         )
         Text(
             "${
-                state.value.quickViewForecast.firstOrNull()?.dateTime?.let { fullLocalDateEuFormat(it) }
+                state.value.quickViewForecast.firstOrNull()?.dateTime?.let {
+                    fullLocalDateEuFormat(
+                        it
+                    )
+                }
             } - ${
                 state.value.quickViewForecast.lastOrNull()?.dateTime?.let { fullLocalDateEuFormat(it) }
             }",
@@ -114,9 +119,28 @@ fun MultiChoiceSegmentedButton(
                 },
                 onClick = { onIndexChange(index) },
                 selected = index == selectedIndex,
-                label = { Text(label) }
+                label = {
+                    Text(
+                        label,
+                        fontWeight = MaterialTheme.typography.labelLarge.fontWeight
+                    )
+                },
+                icon = {},
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    activeContentColor = MaterialTheme.colorScheme.primary,
+                )
             )
         }
     }
+}
 
+@Preview
+@Composable
+fun MultiChoiceSegmentedButtonPreview() {
+    MultiChoiceSegmentedButton(
+        selectedIndex = 0,
+        onIndexChange = {},
+        options = listOf("Ground", "Air")
+    )
 }

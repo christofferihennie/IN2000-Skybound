@@ -11,11 +11,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
     primary = blue_dark,
+    primaryContainer = blue_light,
+    onPrimaryContainer = almost_black,
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -26,9 +27,24 @@ private val LightColorScheme = lightColorScheme(
     onPrimary = white,
     onSecondary = white,
     secondary = blue_dark,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F)
+    onBackground = almost_black,
+    onSurface = almost_black
 )
+
+private val LightIgnisColorScheme = IgnisColorScheme(
+    safe = green_sorting,
+    warning = yellow_sorting,
+    danger = red_sorting,
+    white = white
+)
+
+private val DarkIgnisColorScheme = IgnisColorScheme(
+    safe = green_sorting,
+    warning = yellow_sorting,
+    danger = red_sorting,
+    white = white
+)
+
 
 val LocalIgnisColorScheme = staticCompositionLocalOf<IgnisColorScheme> {
     error("No ExtendedColorScheme provided")
@@ -58,13 +74,10 @@ fun IgnisTheme(
         else -> LightColorScheme
     }
 
-    val ignisColorScheme = IgnisColorScheme(
-        material3ColorScheme = projectColorScheme,
-        safe = green_sorting,
-        warning = yellow_sorting,
-        danger = red_sorting,
-        white = white
-    )
+    val ignisColorScheme = when {
+        darkTheme -> DarkIgnisColorScheme
+        else -> LightIgnisColorScheme
+    }
 
     CompositionLocalProvider(
         LocalIgnisColorScheme provides ignisColorScheme,
@@ -74,8 +87,5 @@ fun IgnisTheme(
             typography = Typography,
             content = content
         )
-
-
     }
-
 }
