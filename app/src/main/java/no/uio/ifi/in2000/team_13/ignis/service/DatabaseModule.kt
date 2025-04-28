@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.ContactInformationDao
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.FavoritesDao
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.IgnisDatabase
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.LocationsDao
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.WeatherConditionsDao
@@ -28,6 +29,7 @@ interface IgnisDatabaseDaoEntryPoint {
     fun locationsDao(): LocationsDao
     fun contactInformationDao(): ContactInformationDao
     fun weatherConditionsDao(): WeatherConditionsDao
+    fun favoritesDao(): FavoritesDao
 }
 
 @Module
@@ -63,4 +65,7 @@ object DatabaseModule {
 
     @Provides
     fun provideWeatherConditionsDao(database: IgnisDatabase) = database.weatherConditionsDao()
+
+    @Provides
+    fun provideFavoritesDao(database: IgnisDatabase) = database.favoritesDao()
 }

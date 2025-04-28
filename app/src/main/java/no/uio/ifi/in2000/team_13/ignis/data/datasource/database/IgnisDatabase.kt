@@ -2,21 +2,27 @@ package no.uio.ifi.in2000.team_13.ignis.data.datasource.database
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.ContactInformation
+import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.WeatherConditions
+import no.uio.ifi.in2000.team_13.ignis.service.DatabaseTypeConverters
 
 @Database(
     entities = [
         Location::class,
         ContactInformation::class,
-        WeatherConditions::class
+        WeatherConditions::class,
+        Favorites::class
     ],
-    version = 3,
+    version = 5,
     exportSchema = false
 )
+@TypeConverters(DatabaseTypeConverters::class)
 abstract class IgnisDatabase : RoomDatabase() {
     abstract fun locationsDao(): LocationsDao
     abstract fun contactInformationDao(): ContactInformationDao
     abstract fun weatherConditionsDao(): WeatherConditionsDao
+    abstract fun favoritesDao(): FavoritesDao
 }
