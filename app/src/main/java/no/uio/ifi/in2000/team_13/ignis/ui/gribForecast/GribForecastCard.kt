@@ -2,77 +2,71 @@ package no.uio.ifi.in2000.team_13.ignis.ui.gribForecast
 
 import IsobaricGribForecastData
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowUpward
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import no.uio.ifi.in2000.team_13.ignis.ui.components.WindIcon
+import no.uio.ifi.in2000.team_13.ignis.utils.justTwoDecimals
 
 @Composable
-fun GribForecastCard(data: IsobaricGribForecastData){
+fun GribForecastCard(data: IsobaricGribForecastData, modifier: Modifier) {
     Row(
-        Modifier
+        modifier
             .fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+        horizontalArrangement = Arrangement.spacedBy(15.dp)
     )
     {
-        val fontSize = LocalTextStyle.current.fontSize
-        Spacer(Modifier.width(7.dp))
-        Column(
-            Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.Start,
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                Modifier
-                    .fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(15.dp)
-            ) {
+        WeatherRow(
+            labels = listOf(
+                "${data.height}m",
+                "${data.temperature?.let { justTwoDecimals(it) }}°C",
+                "${data.windSpeed?.let { justTwoDecimals(it) }}m/s",
+                "${data.windDirection?.let { justTwoDecimals(it) }}"
+            )
+        )
+    }
+}
+
+@Composable
+fun WeatherRow(
+    labels: List<String>,
+    modifier: Modifier = Modifier,
+    fontSize: TextUnit = 16.sp,
+    alignment: TextAlign = TextAlign.Center
+) {
+    Row(
+        modifier
+            .fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(15.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        labels.forEachIndexed { index, label ->
+            if (index == 3) {
+                Box(
+                    modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    WindIcon(modifier, label.toFloat(), fontSize)
+                }
+            } else {
                 Text(
-                    text = "${data.height}m",
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontSize = 12.sp
-                )
-                Text(
-                    text = "${data.temperature}°C",
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontSize = 12.sp
-                )
-                Text(
-                    text = "${data.windSpeed}m/s",
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontSize = 12.sp
-                )
-                Spacer(Modifier.weight(0.3f))
-                // Just using a placeholder for now, will add method that dynamically changes icon
-                Icon(
-                    modifier = Modifier.size(fontSize.value.dp + 10.dp),
-                    imageVector = Icons.Outlined.ArrowUpward,
-                    contentDescription = "",
-                    tint = Color.Unspecified
+                    text = label,
+                    modifier = Modifier.weight(1f),
+                    fontSize = fontSize,
+                    textAlign = alignment,
                 )
             }
         }
     }
-
-
-
 }
