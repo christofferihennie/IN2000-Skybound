@@ -25,9 +25,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Clock
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortMenu
-import no.uio.ifi.in2000.team_13.ignis.ui.theme.green_sorting
-import no.uio.ifi.in2000.team_13.ignis.ui.theme.yellow_sorting
-import no.uio.ifi.in2000.team_13.ignis.ui.theme.red_sorting
+import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 
 @Composable
 fun HomeScreen(
@@ -71,9 +69,9 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            LaunchCategory("Ready to Launch", green_sorting, forecastsReady)
-            LaunchCategory("Re-evaluate Launch", yellow_sorting, forecastsMaybe)
-            LaunchCategory("DO NOT LAUNCH", red_sorting, forecastsDanger)
+            LaunchCategory("Ready to Launch", IgnisTheme.colors.safe, forecastsReady)
+            LaunchCategory("Re-evaluate Launch", IgnisTheme.colors.warning, forecastsMaybe)
+            LaunchCategory("DO NOT LAUNCH", IgnisTheme.colors.danger, forecastsDanger)
         }
     }
 }
