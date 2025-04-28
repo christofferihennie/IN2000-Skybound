@@ -9,12 +9,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -36,6 +38,7 @@ import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.ScreenInformation
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortMenu
 import no.uio.ifi.in2000.team_13.ignis.ui.components.WeatherSummaryCard
+import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.green_sorting
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.red_sorting
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.yellow_sorting
@@ -54,9 +57,9 @@ fun LaunchScreen(
     var selectedIndex by remember { mutableIntStateOf(0) }
 
     val boxColor = when (selectedIndex) {
-        0 -> green_sorting
-        1 -> yellow_sorting
-        2 -> red_sorting
+        0 -> IgnisTheme.colors.safe
+        1 -> IgnisTheme.colors.warning
+        2 -> IgnisTheme.colors.danger
         else -> Color.White
     }
 
@@ -138,7 +141,12 @@ fun MultiChoiceSegmentedButton(
     onIndexChange: (Int) -> Unit
 ) {
     val options = listOf("Green", "Yellow", "Red")
-
+    val boxColor = when (selectedIndex) {
+        0 -> IgnisTheme.colors.safe
+        1 -> IgnisTheme.colors.warning
+        2 -> IgnisTheme.colors.danger
+        else -> Color.White
+    }
     SingleChoiceSegmentedButtonRow {
         options.forEachIndexed { index, label ->
             SegmentedButton(
@@ -149,9 +157,18 @@ fun MultiChoiceSegmentedButton(
                 },
                 onClick = { onIndexChange(index) },
                 selected = index == selectedIndex,
+                label = {
+                    Text(
+                        label,
+                        fontWeight = MaterialTheme.typography.labelLarge.fontWeight
+                    )
+                },
                 icon = {},
-                label = { Text(label) })
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = boxColor,
+                    activeContentColor = MaterialTheme.colorScheme.onSurface
+                )
+            )
         }
     }
-
 }

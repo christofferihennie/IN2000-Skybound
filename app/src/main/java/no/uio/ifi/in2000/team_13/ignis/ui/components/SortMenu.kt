@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,9 +39,13 @@ fun SortMenu(
             modifier = Modifier,
             shape = RoundedCornerShape(12.dp),
         ) {
-            Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Sort", tint = Color.Black)
+            Icon(
+                Icons.AutoMirrored.Filled.Sort,
+                contentDescription = "Sort",
+                tint = MaterialTheme.colorScheme.onSurface
+            )
             Spacer(Modifier.width(8.dp))
-            Text("Sort", color = Color.Black)
+            Text("Sort", color = MaterialTheme.colorScheme.onSurface)
         }
         DropdownMenu(
             expanded = expanded,
