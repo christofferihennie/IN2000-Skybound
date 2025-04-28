@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.home
 
+import no.uio.ifi.in2000.team_13.ignis.ui.components.WeatherSummaryCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,7 +42,7 @@ fun LaunchCategory(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 forecasts.forEach { forecast ->
-                    DailyWeatherCardNew(data = forecast, navigateToDetails = {})
+                    WeatherSummaryCard(data = forecast, navigateToDetails = {})
                 }
             }
         }
