@@ -32,8 +32,8 @@ import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 
 @Composable
 fun DetailedWeatherCard(forecast: DetailedFourHourForecast) {
-    val cardColor = IgnisTheme.colors.material3ColorScheme.surfaceVariant
-    val dividerColor = IgnisTheme.colors.material3ColorScheme.outline
+    val cardColor = MaterialTheme.colorScheme.surfaceVariant
+    val dividerColor = MaterialTheme.colorScheme.outline
 
     val context = LocalContext.current
     val resourceId = context.resources.getIdentifier(

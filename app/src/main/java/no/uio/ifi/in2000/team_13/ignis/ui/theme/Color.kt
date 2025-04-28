@@ -1,7 +1,5 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.theme
 
-import androidx.compose.material3.ColorScheme
-
 import androidx.compose.ui.graphics.Color
 
 
@@ -21,8 +19,10 @@ val red_sorting = Color(0xFFFFDCDC)
 //background colors
 val background = Color(0xFFFFFFFF)
 
+//base colors
+val almost_black = Color(0xFF1C1B1F)
+
 data class IgnisColorScheme(
-    val material3ColorScheme: ColorScheme,
     val safe: Color,
     val warning: Color,
     val danger: Color,

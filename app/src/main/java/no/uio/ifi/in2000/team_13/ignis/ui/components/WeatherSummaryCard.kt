@@ -46,11 +46,10 @@ fun WeatherSummaryCard(
     val resourceId = context.resources.getIdentifier(
         data.symbolCode, "drawable", context.packageName)
 
-    val cardColor = IgnisTheme.colors.material3ColorScheme.surface
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(cardColor)
+        colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surface)
     ) {
         Row(
             modifier = Modifier
