@@ -15,9 +15,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.fastRoundToInt
 import androidx.hilt.navigation.compose.hiltViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.inputs.PercentageSlider
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.inputs.TemperatureRange
+import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.inputs.TemperatureSlider
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.inputs.WindSlider
 
 @Composable
@@ -65,8 +67,8 @@ fun WeatherConditionsInputs(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    val maxTemperature = 35f
-    val minTemperature = -20f
+    val maxTemperature = 40f
+    val minTemperature = -25f
     val maxWind = 30f
 
     val scrollState = rememberScrollState()
@@ -77,8 +79,37 @@ fun WeatherConditionsInputs(
             .padding(bottom = 64.dp)
     ) {
         HorizontalDivider(Modifier.padding(bottom = 24.dp, top = 8.dp))
+        TemperatureSlider(
+            uiState.data!!.idealGroundTemperature,
+            "Select ideal ground level temperature"
+        ) {
+            viewModel.updateWeatherConditions(
+                uiState.data!!.copy(
+                    idealGroundTemperature = it.fastRoundToInt()
+                )
+            )
+        }
+        Spacer(Modifier.padding(8.dp))
         TemperatureRange(
-            minTemperature, maxTemperature, uiState.data!!
+            minTemperature,
+            maxTemperature,
+            "Select minimum and maximum ground level temperature:",
+            Pair(
+                uiState.data!!.minGroundTemperature, uiState.data!!.maxGroundTemperature
+            )
+        ) { min, max ->
+            viewModel.updateWeatherConditions(
+                uiState.data!!.copy(
+                    minGroundTemperature = min, maxGroundTemperature = max
+                )
+            )
+        }
+        HorizontalDivider(Modifier.padding(vertical = 16.dp))
+        TemperatureRange(
+            minTemperature, maxTemperature, "Select minimum and maximum dew point temperature:",
+            Pair(
+                uiState.data!!.minDewPointTemperature, uiState.data!!.maxDewPointTemperature
+            )
         ) { min, max ->
             viewModel.updateWeatherConditions(
                 uiState.data!!.copy(
