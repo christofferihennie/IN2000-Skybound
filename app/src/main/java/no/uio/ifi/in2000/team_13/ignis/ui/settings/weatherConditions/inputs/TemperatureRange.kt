@@ -16,13 +16,13 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.internal.StabilityInferred
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.WeatherConditions
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 import kotlin.math.roundToInt
 
@@ -31,10 +31,11 @@ import kotlin.math.roundToInt
 fun TemperatureRange(
     minTemp: Float,
     maxTemp: Float,
-    initialValues: WeatherConditions,
+    label: String,
+    initialValues: Pair<Int, Int>,
     onRangeChanged: (min: Int, max: Int) -> Unit,
 ) {
-    var temperatureRangeSliderPosition by remember { mutableStateOf(initialValues.minDewPointTemperature.toFloat()..initialValues.maxDewPointTemperature.toFloat()) }
+    var temperatureRangeSliderPosition by remember { mutableStateOf(initialValues.first.toFloat()..initialValues.second.toFloat()) }
     val startInteractionSource = remember { MutableInteractionSource() }
     val endInteractionSource = remember { MutableInteractionSource() }
     val startThumbAndTrackColors = SliderDefaults.colors(
@@ -46,7 +47,7 @@ fun TemperatureRange(
 
     Column(Modifier.fillMaxWidth()) {
         Text(
-            "Select minimum and maximum dew point temperature:",
+            label,
             style = MaterialTheme.typography.labelLarge
         )
         RangeSlider(
@@ -119,21 +120,10 @@ fun TemperatureRange(
 
 @Preview(showBackground = true)
 @Composable
-fun PreviewTemperatureSlider() {
+fun PreviewTemperatureRange() {
     IgnisTheme {
         TemperatureRange(
-            minTemp = -10f, maxTemp = 35f, initialValues = WeatherConditions(
-                id = 0,
-                maxGroundWindSpeed = 10f,
-                maxAirWindSpeed = 15f,
-                maxShearWindSpeed = 20f,
-                maxPrecipitation = 5f,
-                maxDewPointTemperature = 25,
-                minDewPointTemperature = 5,
-                maxRelativeHumidity = 80,
-                maxFogCoverage = 50,
-                maxSightPercentage = 90
-            )
+            minTemp = -10f, maxTemp = 35f, "Select minimum and maximum temperature", initialValues = Pair(5, 25)
         ) { min, max ->
             Log.d("TemperatureRange", "Min: $min, Max: $max")
         }

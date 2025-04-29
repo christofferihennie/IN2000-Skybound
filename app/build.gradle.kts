@@ -112,5 +112,7 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     implementation(libs.androidx.room.guava)
     testImplementation(libs.androidx.room.testing)
-    testImplementation(libs.junit)
+
+    // Testing
+    testImplementation("org.mockito:mockito-core:5.17.0")
 }
