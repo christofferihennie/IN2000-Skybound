@@ -24,7 +24,6 @@ class IsobaricGribForecastRepository @Inject constructor(
     private val availableGribFilesDatasource: AvailableGribFilesDataSource,
     private val readIsobaricGribData: ReadIsobaricGribData,
     private val locationForecastRepository: LocationForecastRepository
-
 ) {
     suspend fun getIsobaricGribForecast(
         time: Instant,

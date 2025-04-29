@@ -15,6 +15,6 @@ class KtorResponseTest {
 
         val nowForecastDataSource = NowForecastDataSource(mockClient)
 
-        assertEquals(200, nowForecastDataSource.fetchNowForecast(0f, 0f))
+        assertEquals(200, nowForecastDataSource.fetchNowForecast(0.0, 0.0))
     }
 }
