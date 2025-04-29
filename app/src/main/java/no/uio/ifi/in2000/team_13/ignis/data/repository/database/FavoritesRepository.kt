@@ -10,6 +10,18 @@ class FavoritesRepository @Inject constructor(private val favoritesDao: Favorite
 
     suspend fun getAllFavorites() = favoritesDao.getAllFavorites()
 
+    suspend fun removeFavoriteByFields(locationId: Long, launchWindow: Long) {
+        favoritesDao.deleteByLocationAndTime(locationId, launchWindow)
+    }
+    suspend fun addFavoriteIfNotExists(favorite: Favorites) {
+        val exists = favoritesDao.favoriteExists(favorite.locationId, favorite.launchWindow) > 0
+        if (!exists) {
+            favoritesDao.insertFavorite(favorite)
+        }
+    }
+
+
+
     suspend fun getAllFavoritesByLocationId(locationId: Long) =
         favoritesDao.getFavoritesByLocationId(locationId)
 

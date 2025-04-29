@@ -207,13 +207,12 @@ fun Navigation() {
                 val viewModel: HomeScreenViewModel = hiltViewModel()
 
                 HomeScreen(
-                    forecastsReady = viewModel.forecastsReady,
-                    forecastsMaybe = viewModel.forecastsMaybe,
-                    forecastsDanger = viewModel.forecastsDanger
+                    detailedForecastNavigation = { time: Instant ->
+                        navController.navigate(ForecastDetails(time.toString()))
+                    }
                 )
-
-
             }
+
 
             composable<WeatherForecast> {
                 var isAirMode by remember { mutableStateOf(false) }

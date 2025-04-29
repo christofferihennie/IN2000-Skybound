@@ -14,6 +14,12 @@ class SafetyCalculation @Inject constructor(private val weatherConditionsReposit
         SAFE, WARNING, DANGER
     }
 
+    enum class LaunchMode {
+        TEST,    // Stationary rocket (ignore wind)
+        LAUNCH   // Real launch (care about wind)
+    }
+
+
     data class SafetyResult(
         val value: Double, val safetyLevel: SafetyLevel, val causeOfDanger: CauseOfDanger?
     )
@@ -56,7 +62,8 @@ class SafetyCalculation @Inject constructor(private val weatherConditionsReposit
         precipitationAmount: Double,
         fogFraction: Double,
         dewPoint: Double,
-        cloudFraction: Double
+        cloudFraction: Double,
+        mode: LaunchMode = LaunchMode.TEST // DEFAULT value is test for now
     ): SafetyResult {
         // Get user specified weather conditions
         val userSpecifiedWeatherConditions = weatherConditionsRepository.getWeatherConditions()
@@ -74,10 +81,12 @@ class SafetyCalculation @Inject constructor(private val weatherConditionsReposit
             windSpeed, 0.0, 0.0, userSpecifiedWeatherConditions.maxGroundWindSpeed.toDouble()
         )
 
+
         // Calculate ground level wind gust safety level
         val groundLevelWindGustSafetyRating = safetyScoreCalculation(
             windSpeedOfGust, 0.0, 0.0, userSpecifiedWeatherConditions.maxAirWindSpeed.toDouble()
         )
+
 
         // Calculate humidity safety level
         val humiditySafetyRating = safetyScoreCalculation(
@@ -113,12 +122,12 @@ class SafetyCalculation @Inject constructor(private val weatherConditionsReposit
 
         // Apply a weighting factor to the ratings
         // Weights
-        val windWeight = 0.8
-        val windGustWeight = 0.7
+        val windWeight = if (mode == LaunchMode.LAUNCH) 0.8 else 0.0 // We will ignore wind if it's a test
+        val windGustWeight = if (mode == LaunchMode.LAUNCH) 0.7 else 0.0 // We will ignore gust if it's a test
         val humidityWeight = 0.6
         val dewPointWeight = 0.6
         val temperatureWeight = 0.6
-        val cloudCoverageWeight = 0.2
+        val cloudCoverageWeight = if (mode == LaunchMode.LAUNCH) 0.2 else 0.0 // Ignoring fog if test
 
         val weightedTemperatureSafetyRating = groundLevelTemperatureSafetyRating * temperatureWeight
         val weightedDewPointSafetyRating = dewPointSafetyRating * dewPointWeight
@@ -127,21 +136,15 @@ class SafetyCalculation @Inject constructor(private val weatherConditionsReposit
         val weightedWindGustSafetyRating = groundLevelWindGustSafetyRating * windGustWeight
         val weightedCloudCoverageSafetyRating = cloudCoverageSafetyRating * cloudCoverageWeight
 
-        val overallSafetyRating =
+        val totalWeight = temperatureWeight + windWeight + humidityWeight + dewPointWeight + windGustWeight + cloudCoverageWeight
+        val overallSafetyRating = if (totalWeight > 0) {
             (weightedTemperatureSafetyRating +
                     weightedHumiditySafetyRating +
                     weightedWindSafetyRating +
                     weightedWindGustSafetyRating +
                     weightedDewPointSafetyRating +
-                    weightedCloudCoverageSafetyRating
-                    ) / (
-                    temperatureWeight +
-                            windWeight +
-                            humidityWeight +
-                            dewPointWeight +
-                            windGustWeight +
-                            cloudCoverageWeight
-                    )
+                    weightedCloudCoverageSafetyRating) / totalWeight
+        } else 100.0 // default to fully safe if no weight (should not happen)
 
         // Check if there are any rain or fog
         if (precipitationSafetyRating < 95.0)
@@ -173,26 +176,26 @@ class SafetyCalculation @Inject constructor(private val weatherConditionsReposit
             else -> SafetyLevel.DANGER // Danger
         }
 
-        // Determine the cause of danger based on the ratings
-        val allRatings = mapOf<Parameter, Double>(
-            Parameter.TEMPERATURE to groundLevelTemperatureSafetyRating,
-            Parameter.WIND to groundLevelWindSafetyRating,
-            Parameter.WIND_GUST to groundLevelWindGustSafetyRating,
-            Parameter.HUMIDITY to humiditySafetyRating,
-            Parameter.DEW_POINT to dewPointSafetyRating,
-            Parameter.CLOUD_COVER to cloudCoverageSafetyRating
-        )
+        // Dynamically build relevant parameters based on mode
+        val allRatings = buildMap<Parameter, Double> {
+            put(Parameter.TEMPERATURE, groundLevelTemperatureSafetyRating)
+            put(Parameter.HUMIDITY, humiditySafetyRating)
+            put(Parameter.DEW_POINT, dewPointSafetyRating)
 
+            if (mode == LaunchMode.LAUNCH) {
+                put(Parameter.WIND, groundLevelWindSafetyRating)
+                put(Parameter.WIND_GUST, groundLevelWindGustSafetyRating)
+                put(Parameter.CLOUD_COVER, cloudCoverageSafetyRating)
+            }
+        }
+
+        // Critical danger threshold
         allRatings.forEach {
             if (it.value <= 5.0) {
                 return SafetyResult(
                     value = overallSafetyRating,
                     safetyLevel = SafetyLevel.DANGER,
-                    causeOfDanger = CauseOfDanger(
-                        value = it.key,
-                        safetyScore = it.value,
-                        degreeOfDanger = 3
-                    )
+                    causeOfDanger = CauseOfDanger(it.key, it.value, 3)
                 )
             }
         }
