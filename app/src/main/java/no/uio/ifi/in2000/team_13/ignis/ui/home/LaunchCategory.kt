@@ -15,22 +15,23 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 
 @Composable
 fun LaunchCategory(
     title: String,
     backgroundColor: Color,
-    forecasts: List<LaunchWindowForecast>
+    forecasts: List<LaunchWindowForecast>,
+    onFavoriteClick: (LaunchWindowForecast) -> Unit,
+    detailedForecastNavigation: (Instant) -> Unit,
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         color = backgroundColor
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
+        Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
@@ -42,12 +43,18 @@ fun LaunchCategory(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 forecasts.forEach { forecast ->
-                    WeatherSummaryCard(data = forecast, navigateToDetails = {})
+                    WeatherSummaryCard(
+                        data = forecast,
+                        onFavoriteClick = { onFavoriteClick(forecast) },
+                        isFavorite = true,
+                        navigateToDetails = detailedForecastNavigation
+                    )
                 }
             }
         }
     }
 }
+
 
 @Preview(showBackground = true)
 @Composable
@@ -61,13 +68,18 @@ fun LaunchCategoryPreview() {
             windStrength = 3,
             windGustStrength = 6,
             humidity = 40,
-            symbolCode = "clearsky_day"
+            symbolCode = "clearsky_day",
+            fogFraction = TODO(),
+            dewPoint = TODO(),
+            cloudFraction = TODO()
         )
     }
 
     LaunchCategory(
         title = "Ready to Launch",
         backgroundColor = Color(0xFFDCECD4),
-        forecasts = dummyForecasts
+        forecasts = dummyForecasts,
+        onFavoriteClick = {},
+        detailedForecastNavigation = TODO()
     )
 }

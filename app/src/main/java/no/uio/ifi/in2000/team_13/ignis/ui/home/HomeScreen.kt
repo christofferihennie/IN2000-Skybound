@@ -18,30 +18,54 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortMenu
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
+import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateEuFormat
 
 @Composable
 fun HomeScreen(
-    forecastsReady: List<LaunchWindowForecast>,
-    forecastsMaybe: List<LaunchWindowForecast>,
-    forecastsDanger: List<LaunchWindowForecast>
+    viewModel: HomeScreenViewModel = hiltViewModel(),
+    detailedForecastNavigation: (Instant) -> Unit
 ) {
+    LaunchedEffect(Unit) {
+        viewModel.loadFavoritesAndForecasts()
+    }
+    val state = viewModel.uiState.collectAsState()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
             .verticalScroll(rememberScrollState()),
     ) {
-        Text(text = "Ole Johan Dahls Hus", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            state.value.location?.locationName ?: "Loading",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
+        )
         Spacer(Modifier.height(16.dp))
-        Text(text = "15.06.2025 - 19.06.2025", style = MaterialTheme.typography.headlineSmall)
+        Text(
+            "${
+                state.value.allForecasts.firstOrNull()
+                    ?.let { fullLocalDateEuFormat(it.fromTime) }
+            } - ${
+                state.value.allForecasts.lastOrNull()?.toTime?.let {
+                    fullLocalDateEuFormat(
+                        it
+                    )
+                }
+            }", style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(16.dp))
 
         Row(
@@ -58,8 +82,10 @@ fun HomeScreen(
             Spacer(modifier = Modifier.weight(1f))
 
             SortMenu { selectedSort ->
-                println("User selected $selectedSort")
+                viewModel.currentSortOption = selectedSort
+                viewModel.applySorting()
             }
+
         }
 
         Spacer(Modifier.height(8.dp))
@@ -69,9 +95,33 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            LaunchCategory("Ready to Launch", IgnisTheme.colors.safe, forecastsReady)
-            LaunchCategory("Re-evaluate Launch", IgnisTheme.colors.warning, forecastsMaybe)
-            LaunchCategory("DO NOT LAUNCH", IgnisTheme.colors.danger, forecastsDanger)
+            LaunchCategory(
+                title = "Ready to Launch",
+                backgroundColor = IgnisTheme.colors.safe,
+                forecasts = viewModel.sortedReady,
+                onFavoriteClick = {
+                    viewModel.removeFavorite(it)
+                },
+                detailedForecastNavigation = detailedForecastNavigation
+            )
+            LaunchCategory(
+                title = "Re-evaluate Launch",
+                backgroundColor = IgnisTheme.colors.warning,
+                forecasts = viewModel.sortedMaybe,
+                onFavoriteClick = { viewModel.removeFavorite(it)},
+                detailedForecastNavigation = detailedForecastNavigation
+
+
+            )
+            LaunchCategory(
+                title = "DO NOT LAUNCH",
+                backgroundColor = IgnisTheme.colors.danger,
+                forecasts = viewModel.sortedDanger,
+                onFavoriteClick = { viewModel.removeFavorite(it) },
+                detailedForecastNavigation = detailedForecastNavigation
+
+            )
+
         }
     }
 }
@@ -88,15 +138,13 @@ fun HomeScreenPreview() {
             windStrength = 3,
             windGustStrength = 6,
             humidity = 40,
-            symbolCode = "clearsky_day"
+            symbolCode = "clearsky_day",
+            fogFraction = TODO(),
+            dewPoint = TODO(),
+            cloudFraction = TODO()
         )
     }
 
-    HomeScreen(
-        forecastsReady = dummyForecasts,
-        forecastsMaybe = dummyForecasts,
-        forecastsDanger = dummyForecasts
-    )
 }
 
 

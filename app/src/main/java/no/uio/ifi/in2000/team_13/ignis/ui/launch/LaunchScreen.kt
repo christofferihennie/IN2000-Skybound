@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.ScreenInformation
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortMenu
 import no.uio.ifi.in2000.team_13.ignis.ui.components.WeatherSummaryCard
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
@@ -62,6 +63,12 @@ fun LaunchScreen(
         2 -> IgnisTheme.colors.danger
         else -> Color.White
     }
+    var forecastType = when (selectedIndex) {
+        0 -> viewModel.sortedReady
+        1 -> viewModel.sortedMaybe
+        2 -> viewModel.sortedDanger
+        else -> emptyList()
+    }
 
     LaunchedEffect(selectedIndex) {
         val info = when (selectedIndex) {
@@ -72,6 +79,10 @@ fun LaunchScreen(
         }
         info?.let { onScreenInfoChange(it) }
     }
+    LaunchedEffect(Unit) {
+        viewModel.loadFavorites()
+    }
+
 
     Column(
         modifier
@@ -101,12 +112,14 @@ fun LaunchScreen(
         ) {
             MultiChoiceSegmentedButton(
                 selectedIndex = selectedIndex,
-                onIndexChange = { selectedIndex = it }
+                onIndexChange = { selectedIndex = it}
             )
             Spacer(modifier = Modifier.weight(1f))
 
             SortMenu { selectedSort ->
-                println("User selected $selectedSort")
+                viewModel.currentSortOption = selectedSort
+                viewModel.applySorting()
+
             }
         }
         PullToRefreshBox(
@@ -117,6 +130,9 @@ fun LaunchScreen(
         ) {
             // Switching between colors will change what list gets
             // sent in lazyColumn
+
+            val sortedForecasts = viewModel.sortCardsByValue()
+
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -125,10 +141,14 @@ fun LaunchScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                items(state.value.launchWindowForecast) { forecast ->
+                items(forecastType) { forecast ->
                     WeatherSummaryCard(
-                        data = forecast, navigateToDetails = detailedForecastNavigation
+                        data = forecast,
+                        isFavorite = viewModel.isFavorited(forecast),
+                        onFavoriteClick = { viewModel.toggleFavorite(forecast) },
+                        navigateToDetails = detailedForecastNavigation
                     )
+
                 }
             }
         }

@@ -15,6 +15,13 @@ interface FavoritesDao {
     @Query("SELECT * FROM location")
     suspend fun getAllFavorites(): List<FavoritesWithLocation>
 
+    @Query("DELETE FROM favorites WHERE locationId = :locationId AND launchWindow = :launchWindow")
+    suspend fun deleteByLocationAndTime(locationId: Long, launchWindow: Long)
+
+    @Query("SELECT COUNT(*) FROM favorites WHERE locationId = :locationId AND launchWindow = :launchWindow")
+    suspend fun favoriteExists(locationId: Long, launchWindow: Long): Int
+
+
     @Transaction
     @Query("SELECT * FROM location WHERE id = :locationId")
     suspend fun getFavoritesByLocationId(locationId: Long): List<FavoritesWithLocation>

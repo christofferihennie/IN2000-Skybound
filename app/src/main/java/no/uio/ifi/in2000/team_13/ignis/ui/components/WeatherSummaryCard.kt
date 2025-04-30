@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.ArrowOutward
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -39,9 +40,10 @@ import no.uio.ifi.in2000.team_13.ignis.ui.theme.white
 
 @Composable
 fun WeatherSummaryCard(
-    modifier: Modifier = Modifier, data: LaunchWindowForecast, navigateToDetails: (Instant) -> Unit
+    modifier: Modifier = Modifier, data: LaunchWindowForecast, navigateToDetails: (Instant) -> Unit,
+    onFavoriteClick: ((LaunchWindowForecast) -> Unit)? = null,
+    isFavorite: Boolean
 ) {
-
     val context = LocalContext.current
     val resourceId = context.resources.getIdentifier(
         data.symbolCode, "drawable", context.packageName)
@@ -59,11 +61,17 @@ fun WeatherSummaryCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                modifier = Modifier.size(32.dp),
-                imageVector = Icons.Default.Star,
-                tint = Color(0xFFEECE00),
-                contentDescription = "Favorite"
+                modifier = Modifier
+                    .size(32.dp)
+                    .clickable(
+                        enabled = onFavoriteClick != null,
+                        onClick = { onFavoriteClick?.invoke(data) }
+                    ),
+                imageVector = if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
+                tint = if (isFavorite) Color(0xFFEECE00) else Color.Gray,
+                contentDescription = if (isFavorite) "Favorited" else "Mark as Favorite"
             )
+
 
             Spacer(modifier = Modifier.width(16.dp))
 
@@ -142,7 +150,12 @@ fun DailyWeatherCardPreview() {
             windStrength = 3,
             windGustStrength = 6,
             humidity = 40,
-            symbolCode = "clearsky_day"
-        ), navigateToDetails = {}
+            symbolCode = "clearsky_day",
+            fogFraction = TODO(),
+            dewPoint = TODO(),
+            cloudFraction = TODO()
+        ), navigateToDetails = {},
+        onFavoriteClick = {},
+        isFavorite = true
     )
 }

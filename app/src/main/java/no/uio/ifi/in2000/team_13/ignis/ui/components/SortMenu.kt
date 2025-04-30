@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun SortMenu(
-    onSortSelected: (String) -> Unit
+    onSortSelected: (SortOption) -> Unit
 ){
     var expanded by remember { mutableStateOf(false) }
 
@@ -58,7 +58,7 @@ fun SortMenu(
                 },
                 onClick = {
                     expanded = false
-                    onSortSelected("date")
+                    onSortSelected(SortOption.DATE)
                 }
             )
             DropdownMenuItem(
@@ -68,7 +68,7 @@ fun SortMenu(
                 },
                 onClick = {
                     expanded = false
-                    onSortSelected("temp")
+                    onSortSelected(SortOption.TEMPERATURE)
                 }
             )
             DropdownMenuItem(
@@ -78,7 +78,7 @@ fun SortMenu(
                 },
                 onClick = {
                     expanded = false
-                    onSortSelected("wind")
+                    onSortSelected(SortOption.WIND_STRENGTH)
                 }
             )
             DropdownMenuItem(
@@ -88,7 +88,7 @@ fun SortMenu(
                 },
                 onClick = {
                     expanded = false
-                    onSortSelected("humidity")
+                    onSortSelected(SortOption.HUMIDITY)
                 }
             )
 

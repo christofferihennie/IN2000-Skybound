@@ -73,9 +73,23 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
                     sortedData.mapNotNull { it.data.instant.details.windSpeedOfGust }
                 val averageGustStrength: Int = if (gustData.isNotEmpty()) {
                     gustData.average().roundToInt()
-                } else {
+
+                }
+                else {
                     averageWindStrength
                 }
+                val averageFogFraction: Double = sortedGroupData.mapNotNull {
+                    it.data.instant.details.fogAreaFraction
+                }.average()
+
+                val averageDewPoint: Double = sortedGroupData.mapNotNull {
+                    it.data.instant.details.dewPointTemperature
+                }.average()
+
+                val averageCloudFraction: Double = sortedGroupData.mapNotNull {
+                    it.data.instant.details.cloudAreaFraction
+                }.average()
+
 
                 val groupSymbolCode =
                     sortedGroupData.firstOrNull()?.data?.next6Hours?.summary?.symbolCode
@@ -91,6 +105,10 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
                     windGustStrength = averageGustStrength,
                     precipitationAmount = avgPrecipitationAmount,
                     symbolCode = groupSymbolCode,
+                    fogFraction = averageFogFraction,
+                    dewPoint = averageDewPoint,
+                    cloudFraction = averageCloudFraction
+
                 )
             }
         } catch (e: Exception) {
