@@ -16,7 +16,7 @@ import no.uio.ifi.in2000.team_13.ignis.service.DatabaseTypeConverters
         WeatherConditions::class,
         Favorites::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 @TypeConverters(DatabaseTypeConverters::class)
