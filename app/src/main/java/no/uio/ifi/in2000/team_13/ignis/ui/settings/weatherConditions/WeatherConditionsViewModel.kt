@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions
 
 import android.util.Log
+import androidx.compose.foundation.ScrollState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -20,6 +21,9 @@ class WeatherConditionsViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow<UiState<WeatherConditions>>(UiState())
     val uiState = _uiState.asStateFlow()
+
+    private val _scrollState = MutableStateFlow<ScrollState>(ScrollState(0))
+    val scrollState = _scrollState.asStateFlow()
 
     init {
         getWeatherConditions()
@@ -48,6 +52,25 @@ class WeatherConditionsViewModel @Inject constructor(
                 _uiState.update { it.copy(isLoading = true) }
 
                 weatherConditionsRepository.updateWeatherCondition(weatherConditions)
+                _uiState.update { it.copy(data = weatherConditions) }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(error = e.message) }
+            } finally {
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    fun resetWeatherConditions() {
+        viewModelScope.launch {
+            try {
+                _uiState.update { it.copy(isLoading = true) }
+
+                val weatherConditions = weatherConditionsRepository.resetWeatherConditions(
+                    _uiState.value.data?.id
+                        ?: 0
+                )
+
                 _uiState.update { it.copy(data = weatherConditions) }
             } catch (e: Exception) {
                 _uiState.update { it.copy(error = e.message) }

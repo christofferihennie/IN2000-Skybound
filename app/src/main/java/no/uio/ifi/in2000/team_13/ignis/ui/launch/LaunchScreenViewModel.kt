@@ -15,15 +15,12 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.FavoritesRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
+import no.uio.ifi.in2000.team_13.ignis.data.repository.sortRepository.SortRepository
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
-import no.uio.ifi.in2000.team_13.ignis.data.repository.sortRepository.SortRepository
-import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.FavoritesWithLocation
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.QuickViewForecast
 import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortOption
-
 import javax.inject.Inject
 
 @HiltViewModel
@@ -120,12 +117,16 @@ class LaunchScreenViewModel @Inject constructor(
                     windSpeed = forecast.windStrength.toDouble(),
                     windSpeedOfGust = forecast.windGustStrength.toDouble(),
                     precipitationAmount = forecast.precipitationAmount,
-                    fogFraction = forecast.fogFraction ?: 0.0,
-                    dewPoint = forecast.dewPoint ?: 0.0,
-                    cloudFraction = forecast.cloudFraction ?: 0.0,
-                    mode = SafetyCalculation.LaunchMode.TEST
+                    fogFraction = forecast.fogFraction,
+                    dewPoint = forecast.dewPoint,
+                    cloudCoverageLow = forecast.cloudFraction,
+                    cloudCoverageMedium = forecast.cloudFraction,
+                    cloudCoverageHigh = forecast.cloudFraction,
                 )
-                Log.d("SafetyCheck", "Forecast ${forecast.fromTime}: ${safetyResult.safetyLevel}, score: ${safetyResult.value}, cause: ${safetyResult.causeOfDanger}")
+                Log.d(
+                    "SafetyCheck",
+                    "Forecast ${forecast.fromTime}: ${safetyResult.safetyLevel}, score: ${safetyResult.value}, cause: ${safetyResult.causeOfDanger}"
+                )
 
                 when (safetyResult.safetyLevel) {
                     SafetyCalculation.SafetyLevel.SAFE -> ready.add(forecast)

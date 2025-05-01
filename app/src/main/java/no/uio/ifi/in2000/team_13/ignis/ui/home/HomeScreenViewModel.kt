@@ -27,7 +27,7 @@ import no.uio.ifi.in2000.team_13.ignis.ui.components.SortOption
 import javax.inject.Inject
 
 @HiltViewModel
-class HomeScreenViewModel @Inject constructor (
+class HomeScreenViewModel @Inject constructor(
     private val locationsRepository: LocationsRepository,
     private val favoritesRepository: FavoritesRepository,
     private val locationForecastRepository: LocationForecastRepository,
@@ -159,12 +159,17 @@ class HomeScreenViewModel @Inject constructor (
                     windSpeed = forecast.windStrength.toDouble(),
                     windSpeedOfGust = forecast.windGustStrength.toDouble(),
                     precipitationAmount = forecast.precipitationAmount,
-                    fogFraction = forecast.fogFraction ?: 0.0,
-                    dewPoint = forecast.dewPoint ?: 0.0,
-                    cloudFraction = forecast.cloudFraction ?: 0.0,
-                    mode = SafetyCalculation.LaunchMode.TEST
+                    fogFraction = forecast.fogFraction,
+                    dewPoint = forecast.dewPoint,
+                    cloudCoverageLow = forecast.cloudFraction,
+                    cloudCoverageMedium = forecast.cloudFraction,
+                    cloudCoverageHigh = forecast.cloudFraction,
                 )
-                Log.d("SafetyCheck", "Forecast ${forecast.fromTime}: ${safetyResult.safetyLevel}, score: ${safetyResult.value}, cause: ${safetyResult.causeOfDanger}")
+
+                Log.d(
+                    "SafetyCheck",
+                    "Forecast ${forecast.fromTime}: ${safetyResult.safetyLevel}, score: ${safetyResult.value}, cause: ${safetyResult.causeOfDanger}"
+                )
 
 
                 when (safetyResult.safetyLevel) {

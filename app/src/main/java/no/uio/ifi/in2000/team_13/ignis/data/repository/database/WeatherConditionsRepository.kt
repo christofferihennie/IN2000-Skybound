@@ -23,6 +23,13 @@ class WeatherConditionsRepository @Inject constructor(
     suspend fun updateWeatherCondition(weatherConditions: WeatherConditions) =
         weatherConditionsDao.updateWeatherCondition(weatherConditions)
 
+    suspend fun resetWeatherConditions(id: Long): WeatherConditions {
+        weatherConditionsDao.updateWeatherCondition(defaultWeatherConditions.copy(id = id))
+
+        return weatherConditionsDao.getWeatherConditions()
+            ?: throw Exception("There occurred an error while fetching the weather conditions.\n Try again later or contact support.")
+    }
+
     private suspend fun insertDefaultValues() =
         weatherConditionsDao.insertWeatherCondition(defaultWeatherConditions)
 }
