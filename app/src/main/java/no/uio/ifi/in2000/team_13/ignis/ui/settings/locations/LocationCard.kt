@@ -60,12 +60,24 @@ fun LocationCard(
                 )
                 Spacer(Modifier.padding(8.dp))
                 Text(
-                    text = "Latitude:    ${data.latitude}",
+                    text = "Latitude:    ${
+                        String.format(
+                            java.util.Locale.US,
+                            "%.3f",
+                            data.latitude
+                        )
+                    }",
                     style = MaterialTheme.typography.bodyMedium,
                     color = isActive.text
                 )
                 Text(
-                    text = "Longitude: ${data.longitude}",
+                    text = "Longitude: ${
+                        String.format(
+                            java.util.Locale.US,
+                            "%.3f",
+                            data.longitude
+                        )
+                    }",
                     style = MaterialTheme.typography.bodyMedium,
                     color = isActive.text
                 )
