@@ -18,7 +18,9 @@ data class WeatherConditions(
     @ColumnInfo(name = "ideal_temperature") val idealGroundTemperature: Int,
     @ColumnInfo(name = "max_relative_humidity") val maxRelativeHumidity: Int,
     @ColumnInfo(name = "max_fog_coverage") val maxFogCoverage: Int,
-    @ColumnInfo(name = "max_sight_percentage") val maxSightPercentage: Int
+    @ColumnInfo(name = "max_cloud_coverage_low_percentage") val maxCloudCoverageLowPercentage: Int,
+    @ColumnInfo(name = "max_cloud_coverage_medium_percentage") val maxCloudCoverageMediumPercentage: Int,
+    @ColumnInfo(name = "max_cloud_coverage_high_percentage") val maxCloudCoverageHighPercentage: Int,
 )
 
 val defaultWeatherConditions = WeatherConditions(
@@ -33,5 +35,7 @@ val defaultWeatherConditions = WeatherConditions(
     idealGroundTemperature = 15,
     maxRelativeHumidity = 75,
     maxFogCoverage = 0,
-    maxSightPercentage = 15
+    maxCloudCoverageLowPercentage = 5,
+    maxCloudCoverageMediumPercentage = 15,
+    maxCloudCoverageHighPercentage = 15,
 )
