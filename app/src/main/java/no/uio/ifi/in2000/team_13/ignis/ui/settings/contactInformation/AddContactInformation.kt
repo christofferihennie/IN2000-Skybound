@@ -88,6 +88,15 @@ fun AddContactInformation(
                 Text(uiState.error.toString(), color = MaterialTheme.colorScheme.error)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                OutlinedButton(dismiss) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(Icons.Filled.Close, contentDescription = "Dismiss")
+                        Text("Dismiss")
+                    }
+                }
                 Button(onClick = {
                     if (name.isNotEmpty() && email.isNotEmpty() && phone.isNotEmpty()) {
                         viewModel.addContactInformation(name, email, phone)
@@ -102,16 +111,6 @@ fun AddContactInformation(
                         Icon(Icons.Filled.Add, contentDescription = "Add")
                         Text("Add Contact")
                     }
-                }
-                OutlinedButton(dismiss) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(Icons.Filled.Close, contentDescription = "Dismiss")
-                        Text("Dismiss")
-                    }
-
                 }
             }
         }
