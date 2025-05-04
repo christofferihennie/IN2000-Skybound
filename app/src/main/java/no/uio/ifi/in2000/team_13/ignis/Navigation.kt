@@ -253,8 +253,14 @@ fun Navigation() {
                 }
                 composable<ForecastDetails> { navBackStackEntry ->
                     val forecastDetails: ForecastDetails = navBackStackEntry.toRoute()
-                    screenInfo = ScreenInformation.ForecastDetails
-                    TestingDetailedForecastScreen(Instant.parse(forecastDetails.time))
+                    var isAirMode by remember { mutableStateOf(false) }
+                    screenInfo =
+                        if (!isAirMode) ScreenInformation.ForecastDetails else ScreenInformation.WeatherForecastAir
+                    TestingDetailedForecastScreen(
+                        Instant.parse(forecastDetails.time),
+                        isAirMode = isAirMode,
+                        toggleAirMode = { isAirMode = !isAirMode },
+                    )
                 }
             }
 
