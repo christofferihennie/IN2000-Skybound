@@ -17,7 +17,9 @@ import no.uio.ifi.in2000.team_13.ignis.service.ReadIsobaricGribData.MeteorologyD
 import java.io.File
 import javax.inject.Inject
 import kotlin.math.roundToInt
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
+
 
 class IsobaricGribForecastRepository @Inject constructor(
     private val isobaricgribDataSource: IsobaricGribForecastDataSource,
@@ -150,5 +152,42 @@ class IsobaricGribForecastRepository @Inject constructor(
             throw Exception(e)
         }
 
+    }
+
+    suspend fun findRelevantGrib(
+        lat: Double,
+        lon: Double,
+        timeStart: Instant,
+        timeEnd: Instant
+    ): IsobaricGribForecast? {
+        try {
+            val allGrib = getAvailableGribFileList()
+                .sortedBy { it.params.time }
+
+            val overlaps: List<Pair<AvailableGribFileResponse, Duration>> =
+                allGrib.mapIndexedNotNull { index, grib ->
+
+                    val start = grib.params.time
+                    val windowLength = if (index == 0) 11.99.hours else 2.99.hours
+                    val end = start.plus(windowLength)
+
+
+                    val overlapStart = maxOf(timeStart, start)
+                    val overlapEnd = minOf(timeEnd, end)
+                    val overlap = overlapEnd - overlapStart
+
+
+                    if (overlap.isPositive()) grib to overlap else null
+                }
+
+            val bestGrib = overlaps.maxByOrNull { it.second }?.first
+                ?: return null
+
+            return getIsobaricGribForecast(bestGrib.params.time, lat, lon)
+
+        } catch (e: Exception) {
+            Log.d("IsobaricGribForecastRepository findRelevantGrib", "${e.message}")
+            throw Exception(e)
+        }
     }
 }

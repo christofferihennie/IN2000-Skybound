@@ -18,8 +18,10 @@ private val compassSectors = listOf(
 )
 
 fun getCompassBearing(degree: Float): String {
+    val normalizeValue = ((degree % 360f) + 360f) % 360f
+
     val findCorrectDegree =
-        compassSectors.first { degree in it.range }
+        compassSectors.first { normalizeValue in it.range }
 
     return findCorrectDegree.name
 }
