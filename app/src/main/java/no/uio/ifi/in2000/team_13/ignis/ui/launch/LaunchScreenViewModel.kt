@@ -42,6 +42,12 @@ class LaunchScreenViewModel @Inject constructor(
 
     var currentSortOption by mutableStateOf(SortOption.DATE)
 
+    var defaultCategory by mutableStateOf(0)
+
+    var favoriteForecastMetadata by mutableStateOf<Map<Long, String>>(emptyMap())
+        private set
+
+
     var sortedReady by mutableStateOf(emptyList<LaunchWindowForecast>())
     var sortedMaybe by mutableStateOf(emptyList<LaunchWindowForecast>())
     var sortedDanger by mutableStateOf(emptyList<LaunchWindowForecast>())
@@ -57,12 +63,6 @@ class LaunchScreenViewModel @Inject constructor(
 
     init {
         fetchQuickViewForecast()
-    }
-
-
-    fun sortCardsByValue(): List<LaunchWindowForecast> {
-        return SortRepository.sort(uiState.value.launchWindowForecast, currentSortOption)
-
     }
 
     fun fetchQuickViewForecast() {
@@ -139,6 +139,13 @@ class LaunchScreenViewModel @Inject constructor(
             forecastsMaybe = maybe
             forecastsDanger = danger
 
+            defaultCategory = when {
+                ready.isNotEmpty() -> 0
+                maybe.isNotEmpty() -> 1
+                danger.isNotEmpty() -> 2
+                else -> 0
+            }
+
             _uiState.update {
                 it.copy(
                     forecastsReady = forecastsReady,
@@ -148,20 +155,6 @@ class LaunchScreenViewModel @Inject constructor(
             }
             applySorting()
         }
-    }
-
-    fun addToFavorites(forecast: LaunchWindowForecast) {
-        viewModelScope.launch {
-            val location = uiState.value.location ?: return@launch
-
-            val favorite = Favorites(
-                locationId = location.id,
-                launchWindow = forecast.fromTime.toEpochMilliseconds(),
-                launchWindowColor = "green"
-            )
-            favoritesRepository.addFavorite(favorite)
-        }
-
     }
 
     var favoriteTimestamps by mutableStateOf(setOf<Long>())
@@ -175,30 +168,51 @@ class LaunchScreenViewModel @Inject constructor(
             val location = uiState.value.location ?: return@launch
             val timestamp = forecast.fromTime.toEpochMilliseconds()
 
-            val favorite = Favorites(
-                locationId = location.id,
-                launchWindow = timestamp,
-                launchWindowColor = "pending"
-            )
-
             if (favoriteTimestamps.contains(timestamp)) {
                 favoritesRepository.removeFavoriteByFields(location.id, timestamp)
-                favoriteTimestamps = favoriteTimestamps - timestamp
             } else {
+                val safetyResult = safetyCalculation.calculateSafetyLevel(
+                    temperature = forecast.temperature.toDouble(),
+                    humidity = forecast.humidity.toDouble(),
+                    windSpeed = forecast.windStrength.toDouble(),
+                    windSpeedOfGust = forecast.windGustStrength.toDouble(),
+                    precipitationAmount = forecast.precipitationAmount,
+                    fogFraction = forecast.fogFraction,
+                    dewPoint = forecast.dewPoint,
+                    cloudCoverageLow = forecast.cloudFraction,
+                    cloudCoverageMedium = forecast.cloudFraction,
+                    cloudCoverageHigh = forecast.cloudFraction,
+                )
+
+                val category = safetyResult.safetyLevel.name // SAFE, WARNING, DANGER
+
+                val favorite = Favorites(
+                    locationId = location.id,
+                    launchWindow = timestamp,
+                    launchWindowColor = category
+                )
+
                 favoritesRepository.addFavoriteIfNotExists(favorite)
-                favoriteTimestamps = favoriteTimestamps + timestamp
             }
+
             loadFavorites()
         }
     }
 
+
     fun loadFavorites() {
         viewModelScope.launch {
             val allFavorites = favoritesRepository.getAllFavorites()
+
             favoriteTimestamps = allFavorites
                 .flatMap { it.favorites }
                 .map { it.launchWindow }
                 .toSet()
+
+            favoriteForecastMetadata = allFavorites
+                .flatMap { it.favorites }
+                .associate { it.launchWindow to it.launchWindowColor }
+
         }
     }
 

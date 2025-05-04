@@ -49,6 +49,11 @@ class HomeScreenViewModel @Inject constructor(
 
     var currentSortOption by mutableStateOf(SortOption.DATE)
 
+    var favoriteForecastMetadata by mutableStateOf<Map<Long, String>>(emptyMap())
+        private set
+
+
+
     var sortedReady by mutableStateOf(emptyList<LaunchWindowForecast>())
     var sortedMaybe by mutableStateOf(emptyList<LaunchWindowForecast>())
     var sortedDanger by mutableStateOf(emptyList<LaunchWindowForecast>())
@@ -85,7 +90,7 @@ class HomeScreenViewModel @Inject constructor(
                 location.id,
                 forecast.fromTime.toEpochMilliseconds()
             )
-            loadFavoritesAndForecasts() // Reload UI
+            loadFavoritesAndForecasts()
         }
     }
 
@@ -116,6 +121,11 @@ class HomeScreenViewModel @Inject constructor(
                 }
 
                 val favorites = favoritesRepository.getAllFavorites()
+
+                favoriteForecastMetadata = favorites
+                    .flatMap { it.favorites }
+                    .associate { it.launchWindow to it.launchWindowColor }
+
 
                 sortFavoritesIntoCategories(forecasts, favorites)
 

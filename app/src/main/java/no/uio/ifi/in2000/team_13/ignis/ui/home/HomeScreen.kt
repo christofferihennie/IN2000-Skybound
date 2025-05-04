@@ -95,32 +95,54 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            LaunchCategory(
-                title = "Ready to Launch",
-                backgroundColor = IgnisTheme.colors.safe,
-                forecasts = viewModel.sortedReady,
-                onFavoriteClick = {
-                    viewModel.removeFavorite(it)
-                },
-                detailedForecastNavigation = detailedForecastNavigation
-            )
-            LaunchCategory(
-                title = "Re-evaluate Launch",
-                backgroundColor = IgnisTheme.colors.warning,
-                forecasts = viewModel.sortedMaybe,
-                onFavoriteClick = { viewModel.removeFavorite(it)},
-                detailedForecastNavigation = detailedForecastNavigation
+            if (viewModel.sortedReady.isEmpty() &&
+                viewModel.sortedMaybe.isEmpty() &&
+                viewModel.sortedDanger.isEmpty()
+            ) {
+                Text(
+                    text = "Whoops, looks like you don't have any favorites yet. Go to the Launch screen to select some, by clicking on the star icon.",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+
+            if (viewModel.sortedReady.isNotEmpty()) {
+                LaunchCategory(
+                    title = "Ready to Launch",
+                    backgroundColor = IgnisTheme.colors.safe,
+                    forecasts = viewModel.sortedReady,
+                    onFavoriteClick = {
+                        viewModel.removeFavorite(it)
+                    },
+                    detailedForecastNavigation = detailedForecastNavigation,
+                    favorites = state.value.favorites.flatMap { it.favorites },
+                    favoriteMetadata = viewModel.favoriteForecastMetadata
+                )
+            }
+            if (viewModel.sortedMaybe.isNotEmpty()) {
+                LaunchCategory(
+                    title = "Re-evaluate Launch",
+                    backgroundColor = IgnisTheme.colors.warning,
+                    forecasts = viewModel.sortedMaybe,
+                    onFavoriteClick = { viewModel.removeFavorite(it)},
+                    detailedForecastNavigation = detailedForecastNavigation,
+                    favorites = state.value.favorites.flatMap { it.favorites },
+                    favoriteMetadata = viewModel.favoriteForecastMetadata
 
 
-            )
-            LaunchCategory(
-                title = "DO NOT LAUNCH",
-                backgroundColor = IgnisTheme.colors.danger,
-                forecasts = viewModel.sortedDanger,
-                onFavoriteClick = { viewModel.removeFavorite(it) },
-                detailedForecastNavigation = detailedForecastNavigation
+                )
+            }
+            if (viewModel.sortedDanger.isNotEmpty()) {
+                LaunchCategory(
+                    title = "DO NOT LAUNCH",
+                    backgroundColor = IgnisTheme.colors.danger,
+                    forecasts = viewModel.sortedDanger,
+                    onFavoriteClick = { viewModel.removeFavorite(it) },
+                    detailedForecastNavigation = detailedForecastNavigation,
+                    favorites = state.value.favorites.flatMap { it.favorites },
+                    favoriteMetadata = viewModel.favoriteForecastMetadata
 
-            )
+                )
+            }
 
         }
     }

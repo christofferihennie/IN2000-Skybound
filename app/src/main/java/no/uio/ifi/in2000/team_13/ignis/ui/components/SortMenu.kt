@@ -62,13 +62,24 @@ fun SortMenu(
                 }
             )
             DropdownMenuItem(
-                text = { Text("Temperature") },
+                text = { Text("Temperature ↑") },
                 leadingIcon = {
                     Icon(Icons.Default.Thermostat, contentDescription = null)
                 },
                 onClick = {
                     expanded = false
-                    onSortSelected(SortOption.TEMPERATURE)
+                    onSortSelected(SortOption.TEMPERATURE_ASC)
+                }
+            )
+
+            DropdownMenuItem(
+                text = { Text("Temperature ↓") },
+                leadingIcon = {
+                    Icon(Icons.Default.Thermostat, contentDescription = null)
+                },
+                onClick = {
+                    expanded = false
+                    onSortSelected(SortOption.TEMPERATURE_DESC)
                 }
             )
             DropdownMenuItem(

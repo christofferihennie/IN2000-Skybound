@@ -16,6 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
+import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 
 @Composable
@@ -23,6 +24,8 @@ fun LaunchCategory(
     title: String,
     backgroundColor: Color,
     forecasts: List<LaunchWindowForecast>,
+    favorites: List<Favorites>,
+    favoriteMetadata: Map<Long, String>,
     onFavoriteClick: (LaunchWindowForecast) -> Unit,
     detailedForecastNavigation: (Instant) -> Unit,
 ) {
@@ -43,16 +46,29 @@ fun LaunchCategory(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 forecasts.forEach { forecast ->
+                    val forecastTime = forecast.fromTime.toEpochMilliseconds()
+                    val previousCategory = favoriteMetadata[forecastTime]
+                    val currentCategory = titleToCategory(title)
                     WeatherSummaryCard(
                         data = forecast,
                         onFavoriteClick = { onFavoriteClick(forecast) },
                         isFavorite = true,
-                        navigateToDetails = detailedForecastNavigation
+                        previousCategory = previousCategory,
+                        currentCategory = currentCategory,
+                        navigateToDetails = detailedForecastNavigation,
+                        showWarning = true
                     )
                 }
             }
         }
     }
+}
+
+fun titleToCategory(title: String): String = when (title) {
+    "Ready to Launch" -> "SAFE"
+    "Re-evaluate Launch" -> "WARNING"
+    "DO NOT LAUNCH" -> "DANGER"
+    else -> "UNKNOWN"
 }
 
 
@@ -80,6 +96,8 @@ fun LaunchCategoryPreview() {
         backgroundColor = Color(0xFFDCECD4),
         forecasts = dummyForecasts,
         onFavoriteClick = {},
-        detailedForecastNavigation = TODO()
+        detailedForecastNavigation = TODO(),
+        favorites = TODO(),
+        favoriteMetadata = TODO()
     )
 }
