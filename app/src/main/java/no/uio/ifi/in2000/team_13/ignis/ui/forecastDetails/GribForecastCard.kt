@@ -15,31 +15,30 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.team_13.ignis.ui.components.WindIcon
-import no.uio.ifi.in2000.team_13.ignis.utils.justTwoDecimals
-import no.uio.ifi.in2000.team_13.ignis.utils.justTwoDecimalsRoundTo100
 
 @Composable
 fun GribForecastDataCard(data: IsobaricGribForecastData, modifier: Modifier) {
+
+    val weatherMap = mapOf(
+        "Height" to "${data.height}m",
+        "Temperature" to "${data.temperature}°C",
+        "Wind Speed" to "${data.windSpeed}m/s",
+        "Wind Direction" to data.windDirection.toString()
+    )
+
     Row(
         modifier
             .fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(15.dp)
     )
     {
-        GribWeatherRow(
-            labels = listOf(
-                "${data.height.let { justTwoDecimalsRoundTo100(it)}}m",
-                "${data.temperature?.let { justTwoDecimals(it) }}°C",
-                "${data.windSpeed?.let { justTwoDecimals(it) }}m/s",
-                "${data.windDirection?.let { justTwoDecimals(it) }}"
-            )
-        )
+        GribWeatherRow(dataMap = weatherMap)
     }
 }
 
 @Composable
 fun GribWeatherRow(
-    labels: List<String>,
+    dataMap: Map<String, String>,
     modifier: Modifier = Modifier,
     fontSize: TextUnit = 16.sp,
     alignment: TextAlign = TextAlign.Center
@@ -50,19 +49,23 @@ fun GribWeatherRow(
         horizontalArrangement = Arrangement.spacedBy(15.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        labels.forEachIndexed { index, label ->
-            if (index == 3) {
+        dataMap.forEach { (label, value) ->
+            if (label == "Wind Direction") {
                 Box(
-                    modifier
+                    modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
                     contentAlignment = Alignment.Center
                 ) {
-                    WindIcon(modifier, label.toFloat(), fontSize)
+                    WindIcon(
+                        modifier = Modifier,
+                        value.toFloatOrNull() ?: 0f,
+                        fontSize
+                    )
                 }
             } else {
                 Text(
-                    text = label,
+                    text = value,
                     modifier = Modifier.weight(1f),
                     fontSize = fontSize,
                     textAlign = alignment,

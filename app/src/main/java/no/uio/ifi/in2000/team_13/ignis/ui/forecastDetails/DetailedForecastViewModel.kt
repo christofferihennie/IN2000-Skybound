@@ -1,6 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails
 
-import IsobaricGribForecastData
+import IsobaricGribForecasTwoPairs
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -26,11 +26,12 @@ class DetailedForecastViewModel @Inject constructor(
     private val isobaricGribForecastRepository: IsobaricGribForecastRepository
 ) : ViewModel() {
     data class DetailedForecastUiState(
-        val isLoading: Boolean = false,
+        val isLoadingGround: Boolean = false,
+        val isLoadingAir: Boolean = false,
         val fourHours: Boolean = true,
         val errorMessage: String = "",
         val locationName: String = "",
-        val gribForecast: List<IsobaricGribForecastData>? = null,
+        val gribForecast: IsobaricGribForecasTwoPairs? = null,
         val detailedFourHourForecast: List<DetailedFourHourForecast> = emptyList(),
         val locationCoordinates: Location? = null,
     )
@@ -39,10 +40,11 @@ class DetailedForecastViewModel @Inject constructor(
         MutableStateFlow(DetailedForecastUiState())
     val uiState: StateFlow<DetailedForecastUiState> = _uiState.asStateFlow()
 
+
     fun getDetailedFourHourForecast(time: Instant) {
         try {
             viewModelScope.launch {
-                _uiState.update { it.copy(isLoading = true) }
+                _uiState.update { it.copy(isLoadingGround = true) }
 
                 // Get coordinates
                 val coordinates = locationsRepository.getActiveLocation()
@@ -56,7 +58,7 @@ class DetailedForecastViewModel @Inject constructor(
 
                 _uiState.update { current ->
                     current.copy(
-                        isLoading = false,
+                        isLoadingGround = false,
                         errorMessage = "",
                         locationName = coordinates?.locationName ?: "Unknown",
                         detailedFourHourForecast = data
@@ -66,7 +68,7 @@ class DetailedForecastViewModel @Inject constructor(
         } catch (e: Exception) {
             Log.e("DetailedForecastViewModel", "Error fetching detailed) forecast:${e.message}")
             _uiState.value = DetailedForecastUiState(
-                isLoading = false,
+                isLoadingGround = false,
                 errorMessage = e.message ?: "Unknown error",
                 locationName = "Error",
                 detailedFourHourForecast = emptyList()
@@ -77,7 +79,7 @@ class DetailedForecastViewModel @Inject constructor(
     fun getThreeHourIsobaricForecast(time: Instant) {
         viewModelScope.launch {
             try {
-                _uiState.update { it.copy(isLoading = true) }
+                _uiState.update { it.copy(isLoadingAir = true) }
 
                 val coordinates = locationsRepository.getActiveLocation()
 
@@ -92,33 +94,21 @@ class DetailedForecastViewModel @Inject constructor(
                     startTime,
                     endTime
                 )
-                if (data != null) {
-                    _uiState.update { current ->
-                        current.copy(
-                            errorMessage = "",
-                            locationName = coordinates?.locationName ?: "Unknown",
-                            gribForecast = data.forecast,
-                            locationCoordinates = coordinates,
-                            isLoading = false
-                        )
-                    }
-                } else {
-                    _uiState.update { current ->
-                        current.copy(
-                            errorMessage = "",
-                            locationName = coordinates?.locationName ?: "Unknown",
-                            gribForecast = emptyList(),
-                            locationCoordinates = coordinates,
-                            isLoading = false
-                        )
-                    }
+                _uiState.update { current ->
+                    current.copy(
+                        errorMessage = "",
+                        locationName = coordinates?.locationName ?: "Unknown",
+                        gribForecast = data,
+                        locationCoordinates = coordinates,
+                        isLoadingAir = false
+                    )
                 }
             } catch (e: Exception) {
                 Log.e("GribForecastViewModel", "Error fetching IsobaricGribData: ${e.message}")
 
                 _uiState.update { it.copy(errorMessage = e.message ?: "Unknown error") }
             } finally {
-                _uiState.update { it.copy(isLoading = false) }
+                _uiState.update { it.copy(isLoadingAir = false) }
             }
 
         }

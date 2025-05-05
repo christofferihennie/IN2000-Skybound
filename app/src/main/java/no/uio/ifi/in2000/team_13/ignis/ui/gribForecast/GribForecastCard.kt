@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.team_13.ignis.ui.components.WindIcon
-import no.uio.ifi.in2000.team_13.ignis.utils.justTwoDecimals
 
 @Composable
 fun GribForecastCard(data: IsobaricGribForecastData, modifier: Modifier) {
@@ -28,13 +27,15 @@ fun GribForecastCard(data: IsobaricGribForecastData, modifier: Modifier) {
         WeatherRow(
             labels = listOf(
                 "${data.height}m",
-                "${data.temperature?.let { justTwoDecimals(it) }}°C",
-                "${data.windSpeed?.let { justTwoDecimals(it) }}m/s",
-                "${data.windDirection?.let { justTwoDecimals(it) }}"
+                "${data.temperature}°C",
+                "${data.windSpeed}m/s",
+                "${data.windDirection}"
             )
         )
     }
 }
+
+
 
 @Composable
 fun WeatherRow(

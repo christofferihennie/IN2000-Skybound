@@ -27,6 +27,10 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,12 +39,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
+import kotlin.time.Duration.Companion.hours
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,18 +57,28 @@ fun TestingDetailedForecastScreen(
     toggleAirMode: () -> Unit,
 ) {
     val options = listOf("Ground", "Air")
+    var selectedGribIndex by remember { mutableStateOf(0) }
     val state: DetailedForecastViewModel.DetailedForecastUiState =
         viewModel.uiState.collectAsState().value
     val detailedList = state.detailedFourHourForecast
-    val gribList = state.gribForecast
+    val gribLists = state.gribForecast
+        ?.isobaricGribForecastList
+        .orEmpty()
+    val gribOptions = gribLists.mapIndexed { index, grib ->
+        val start = grib.time
+        val duration = 3.hours
+        val end = start + duration
 
-    LaunchedEffect(time, isAirMode) {
-        if (isAirMode) {
-            viewModel.getThreeHourIsobaricForecast(time)
-        } else {
-            viewModel.getDetailedFourHourForecast(time)
-        }
+        "${justLocalTime(start)}–${justLocalTime(end)}"
     }
+
+    LaunchedEffect(time) {
+        viewModel.getDetailedFourHourForecast(time)
+        viewModel.getThreeHourIsobaricForecast(time)
+    }
+
+    val loading = if (isAirMode) state.isLoadingAir else state.isLoadingGround
+
     Column(
         Modifier
             .fillMaxSize()
@@ -79,44 +95,47 @@ fun TestingDetailedForecastScreen(
                     state.detailedFourHourForecast.lastOrNull()?.time?.let { justLocalTime(it) } ?: "..."
                 }", style = MaterialTheme.typography.headlineSmall)
         }
-        Row(
+        Column(
             Modifier
                 .padding(16.dp)
                 .fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             MultiChoiceSegmentedButton(
                 selectedIndex = if (isAirMode) 1 else 0,
                 onIndexChange = { toggleAirMode() },
-                options = options
+                options = options,
+                widthScale = 200.dp
             )
+            if (isAirMode) {
+                MultiChoiceSegmentedButton(
+                    selectedIndex = selectedGribIndex,
+                    onIndexChange = { selectedGribIndex = it },
+                    options = gribOptions,
+                    widthScale = 240.dp
+                )
+            }
         }
         PullToRefreshBox(
             onRefresh = {
                 viewModel.getThreeHourIsobaricForecast(time)
             },
-            isRefreshing = state.isLoading
+            isRefreshing = loading
         ) {
             if (isAirMode) {
-                when {
-                    state.isLoading -> {
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .padding(16.dp),
-                            contentAlignment = Alignment.Center
-                        ) {}
-                    }
+                val selectedForecast = state.gribForecast
+                    ?.isobaricGribForecastList
+                    ?.getOrNull(selectedGribIndex)
+                    ?.forecast
+                    .orEmpty()
 
-                    !state.isLoading && state.gribForecast != null && state.gribForecast.isNullOrEmpty() -> {
-                        NoGribDataWarning()
+                if (state.isLoadingAir) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     }
-
-                    else -> {
-                        if (gribList != null) {
-                            GribDataForecastList(gribList)
-                        }
-                    }
+                } else if (selectedForecast.isEmpty()) {
+                    NoGribDataWarning()
+                } else {
+                    GribDataForecastList(selectedForecast)
                 }
             } else {
                 forecastGroundList(detailedList)
@@ -205,37 +224,3 @@ fun PreviewForecastCard() {
     )
 }
 
-// Multi choice button for Ground and Air
-@Composable
-fun MultiChoiceSegmentedButton(
-    selectedIndex: Int,
-    onIndexChange: (Int) -> Unit,
-    options: List<String>
-) {
-    SingleChoiceSegmentedButtonRow(
-        modifier = Modifier.width(200.dp)
-    ) {
-        options.forEachIndexed { index, label ->
-            SegmentedButton(
-                shape = when (index) {
-                    0 -> RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp)
-                    options.size - 1 -> RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp)
-                    else -> RoundedCornerShape(0.dp)
-                },
-                onClick = { onIndexChange(index) },
-                selected = index == selectedIndex,
-                label = {
-                    Text(
-                        label,
-                        fontWeight = MaterialTheme.typography.labelLarge.fontWeight
-                    )
-                },
-                icon = {},
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    activeContentColor = MaterialTheme.colorScheme.primary,
-                )
-            )
-        }
-    }
-}

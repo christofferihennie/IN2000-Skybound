@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.data.repository.isobaricGribForecast
 
+import IsobaricGribForecasTwoPairs
 import IsobaricGribForecast
 import IsobaricGribForecastData
 import android.util.Log
@@ -15,6 +16,7 @@ import no.uio.ifi.in2000.team_13.ignis.model.locationForecast._LocationForecastT
 import no.uio.ifi.in2000.team_13.ignis.service.ReadIsobaricGribData
 import no.uio.ifi.in2000.team_13.ignis.service.ReadIsobaricGribData.MeteorologyDataAtLevelByLocation
 import java.io.File
+import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.roundToInt
 import kotlin.time.Duration
@@ -68,15 +70,16 @@ class IsobaricGribForecastRepository @Inject constructor(
                     "windDirection" to "degrees"
                 ),
                 forecast = meteorologyDataAtLevelByLocation.map {
+                    val rawHeight = readIsobaricGribData.estimateHeight(
+                        it.pressureLevel,
+                        it.temperature,
+                        airPressureAtGroundLevel
+                    )
                     IsobaricGribForecastData(
-                        height = readIsobaricGribData.estimateHeight(
-                            it.pressureLevel,
-                            it.temperature,
-                            airPressureAtGroundLevel
-                        ).roundToInt(),
-                        temperature = it.temperature - 273.15,
-                        windSpeed = it.windSpeed,
-                        windDirection = it.windDirection
+                        height = (kotlin.math.ceil(rawHeight / 100.0) * 100.0).toInt(),
+                        temperature = justTwoDecimals(it.temperature - 273.15),
+                        windSpeed = justTwoDecimals(it.windSpeed ?: 0.0),
+                        windDirection = justTwoDecimals(it.windDirection ?: 0.0),
                     )
                 }
                     .sortedBy { it.height }
@@ -86,6 +89,12 @@ class IsobaricGribForecastRepository @Inject constructor(
             Log.d("IsobaricGribForecastRepository", "${e.message}")
             throw Exception(e)
         }
+    }
+
+    private fun justTwoDecimals(data: Double): Double {
+
+        val locale = Locale.getDefault()
+        return String.format(locale, "%.2f", data).toDouble()
     }
 
     suspend fun getAvailableGribFileList(): List<AvailableGribFileResponse> {
@@ -154,36 +163,45 @@ class IsobaricGribForecastRepository @Inject constructor(
 
     }
 
+    // Creates 3 hour time windows for all available grib files and
+    // returns all grib files that lands in time window of timeStart to timeEnd.
+    // Which is the 4 hour time window of the ground weather data.
     suspend fun findRelevantGrib(
         lat: Double,
         lon: Double,
         timeStart: Instant,
         timeEnd: Instant
-    ): IsobaricGribForecast? {
-        try {
-            val allGrib = getAvailableGribFileList()
+    ): IsobaricGribForecasTwoPairs {
+        return try {
+
+            // if check incase the theres not 4 hour time difference in time window
+            var newStartTime = timeEnd
+            newStartTime = if (newStartTime != timeStart + 4.hours) {
+                timeEnd - 3.hours
+            } else {
+                timeStart
+            }
+
+            val sorted = getAvailableGribFileList()
                 .sortedBy { it.params.time }
 
-            val overlaps: List<Pair<AvailableGribFileResponse, Duration>> =
-                allGrib.mapIndexedNotNull { index, grib ->
+            // Finds 3 hour grib time windows that overlap in the 4 hour time window of ground data
+            val overlapping = sorted.filterIndexed { index, grib ->
+                val start = grib.params.time
+                val end = start + 3.hours
 
-                    val start = grib.params.time
-                    val windowLength = if (index == 0) 11.99.hours else 2.99.hours
-                    val end = start.plus(windowLength)
-
-
-                    val overlapStart = maxOf(timeStart, start)
-                    val overlapEnd = minOf(timeEnd, end)
-                    val overlap = overlapEnd - overlapStart
-
-
-                    if (overlap.isPositive()) grib to overlap else null
-                }
-
-            val bestGrib = overlaps.maxByOrNull { it.second }?.first
-                ?: return null
-
-            return getIsobaricGribForecast(bestGrib.params.time, lat, lon)
+                // checks if it lands in timewindow
+                newStartTime < end && timeEnd > start
+            }
+            // gets grib file data for all overlapping gribs
+            val gribForcast = overlapping.map { grib ->
+                val forecast = getIsobaricGribForecast(grib.params.time, lat, lon)
+                Log.d("added a grib file to list", "")
+                forecast
+            }
+            IsobaricGribForecasTwoPairs(
+                isobaricGribForecastList = gribForcast
+            )
 
         } catch (e: Exception) {
             Log.d("IsobaricGribForecastRepository findRelevantGrib", "${e.message}")
