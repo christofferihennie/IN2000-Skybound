@@ -40,8 +40,8 @@ fun TemperatureRange(
     val endInteractionSource = remember { MutableInteractionSource() }
     val startThumbAndTrackColors = SliderDefaults.colors(
         thumbColor = MaterialTheme.colorScheme.secondary,
-        activeTrackColor = IgnisTheme.colors.safe,
-        inactiveTrackColor = IgnisTheme.colors.danger
+        activeTrackColor = MaterialTheme.colorScheme.primary,
+        inactiveTrackColor = MaterialTheme.colorScheme.primaryContainer
     )
     val endThumbColors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.secondary)
 

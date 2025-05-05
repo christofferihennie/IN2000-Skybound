@@ -31,8 +31,8 @@ fun TemperatureSlider(
     val interactionSource = remember { MutableInteractionSource() }
     val thumbColors = SliderDefaults.colors(
         thumbColor = MaterialTheme.colorScheme.secondary,
-        activeTrackColor = MaterialTheme.colorScheme.secondaryContainer,
-        inactiveTrackColor = MaterialTheme.colorScheme.secondaryContainer
+        activeTrackColor = MaterialTheme.colorScheme.primary,
+        inactiveTrackColor = MaterialTheme.colorScheme.primaryContainer
     )
 
     Column {
