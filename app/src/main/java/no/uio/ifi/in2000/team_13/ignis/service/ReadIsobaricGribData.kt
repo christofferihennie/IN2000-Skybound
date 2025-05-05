@@ -2,14 +2,19 @@ package no.uio.ifi.in2000.team_13.ignis.service
 
 import android.util.Log
 import kotlinx.serialization.Serializable
+import ucar.nc2.dataset.CoordinateAxis1D
 import ucar.nc2.dt.grid.GeoGrid
 import ucar.nc2.dt.grid.GridDataset
 import ucar.unidata.geoloc.LatLonPoint
 import java.io.File
 import javax.inject.Inject
+import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.ln
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 class ReadIsobaricGribData @Inject constructor() {
 
@@ -19,10 +24,22 @@ class ReadIsobaricGribData @Inject constructor() {
         val temperature: Double,
         val windU: Double?,
         val windV: Double?,
-        val windDirection: Double? = calculateWindDirection(windU, windV),
-        val windSpeed: Double? = calculateWindSpeed(windU, windV)
+        val shearWind: Double?,
+        val windDirection: Double? = if (windU != null && windV != null) Math.toDegrees(
+            atan2(windU, windV)
+        ) else null,
+        val windSpeed: Double? = if (windU != null && windV != null) hypot(windU, windV) else null,
     )
 
+    /**
+     * Estimates the altitude based on pressure level, temperature, and ground level pressure.
+     * Uses the barometric formula to calculate the approximate height in meters.
+     *
+     * @param pressureLevel The pressure level in hPa
+     * @param temperature The temperature at the pressure level in Kelvin
+     * @param pressureAtGroundLevel The pressure at ground level in hPa
+     * @return The estimated height in meters
+     */
     companion object {
         private const val GAS_CONSTANT = 8.31446
         private const val MOLAR_MASS_OF_AIR = 0.0289644
@@ -47,6 +64,16 @@ class ReadIsobaricGribData @Inject constructor() {
         )
     }
 
+    /**
+     * Reads meteorological data from a GRIB file for a specific location across all available
+     * pressure levels.
+     *
+     * @param gribFile The GRIB file to read data from
+     * @param lat Latitude of the location
+     * @param lon Longitude of the location
+     * @return List of meteorological data at each pressure level for the specified location
+     * @throws Exception If there is an error reading the GRIB file or processing the data
+     */
     fun readIsobaricGribFileForecastAtLocation(
         gribFile: File, lat: Double, lon: Double
     ): List<MeteorologyData> {
@@ -84,6 +111,7 @@ class ReadIsobaricGribData @Inject constructor() {
                                 temperature = temperatureKelvin,
                                 windU = windU,
                                 windV = windV,
+                                shearWind = null
                             )
                         )
                     } else {
@@ -93,6 +121,36 @@ class ReadIsobaricGribData @Inject constructor() {
                         )
                     }
                 }
+
+                // Calculate shear wind for each level
+                forecastData.forEachIndexed { index, data ->
+                    if (index == 0) return@forEachIndexed;
+
+                    val lowerLevel = forecastData[index - 1]
+                    val upperLevel = data
+
+                    // Assume pressure level at ground is 1013.25 hPa
+                    val pressureAtGroundLevel = 1013.25
+
+                    val shearWind = calculateShearWind(
+                        lowerLevelWindSpeed = lowerLevel.windSpeed ?: 0.0,
+                        lowerLevelWindDirection = lowerLevel.windDirection ?: 0.0,
+                        lowerLevelHeight = estimateHeight(
+                            pressureLevel = lowerLevel.pressureLevel,
+                            temperature = lowerLevel.temperature,
+                            pressureAtGroundLevel = pressureAtGroundLevel
+                        ).toInt(),
+                        upperLevelWindSpeed = upperLevel.windSpeed ?: 0.0,
+                        upperLevelWindDirection = upperLevel.windDirection ?: 0.0,
+                        upperLevelHeight = estimateHeight(
+                            pressureLevel = upperLevel.pressureLevel,
+                            temperature = upperLevel.temperature,
+                            pressureAtGroundLevel = pressureAtGroundLevel
+                        ).toInt()
+                    )
+
+                    forecastData[index] = upperLevel.copy(shearWind = shearWind)
+                }
             }
         } catch (e: Exception) {
             throw Exception(e)
@@ -101,6 +159,58 @@ class ReadIsobaricGribData @Inject constructor() {
         return forecastData
     }
 
+    /**
+     * Calculates the wind shear rate (m/s per km) between two levels.
+     *
+     * @param lowerLevelWindSpeed Wind speed at lower level (m/s)
+     * @param lowerLevelWindDirection Wind direction at lower level (degrees, meteorological "from")
+     * @param lowerLevelHeight Height at lower level (meters)
+     * @param upperLevelWindSpeed Wind speed at upper level (m/s)
+     * @param upperLevelWindDirection Wind direction at upper level (degrees, meteorological "from")
+     * @param upperLevelHeight Height at upper level (meters)
+     * @return Shear rate in m/s per km
+     */
+    fun calculateShearWind(
+        lowerLevelWindSpeed: Double,
+        lowerLevelWindDirection: Double,
+        lowerLevelHeight: Int,
+        upperLevelWindSpeed: Double,
+        upperLevelWindDirection: Double,
+        upperLevelHeight: Int
+    ): Double {
+        // Convert wind directions from degrees to radians
+        val d1 = Math.toRadians(lowerLevelWindDirection)
+        val d2 = Math.toRadians(upperLevelWindDirection)
+
+        // Calculate U and V components (meteorological convention)
+        val u1 = -lowerLevelWindSpeed * sin(d1)
+        val v1 = -lowerLevelWindSpeed * cos(d1)
+        val u2 = -upperLevelWindSpeed * sin(d2)
+        val v2 = -upperLevelWindSpeed * cos(d2)
+
+        // Shear vector components
+        val deltaU = u2 - u1
+        val deltaV = v2 - v1
+
+        // Shear magnitude (m/s)
+        val shearMagnitude = sqrt(deltaU * deltaU + deltaV * deltaV)
+
+        // Height difference (meters)
+        val deltaZ = abs(upperLevelHeight - lowerLevelHeight)
+
+        // Convert height difference to kilometers
+        val heightDifferenceKm = deltaZ / 1000.0
+
+        // Shear rate (m/s per km)
+        return if (heightDifferenceKm != 0.0) shearMagnitude / heightDifferenceKm else 0.0
+    }
+
+    /**
+     * Extracts pressure levels from a GeoGrid.
+     *
+     * @param grid The GeoGrid containing pressure level data
+     * @return List of pressure levels in hPa, or empty list if no pressure levels are found
+     */
     private fun getPressureLevels(grid: GeoGrid): List<Double> {
         return grid.coordinateSystem.verticalAxis?.let { verticalAxis ->
             val axisName = verticalAxis.name?.lowercase()
@@ -116,7 +226,15 @@ class ReadIsobaricGribData @Inject constructor() {
         } ?: emptyList()
     }
 
-    fun getValueAtLocation(
+    /**
+     * Retrieves a specific meteorological value at a given location and pressure level index.
+     *
+     * @param grid The GeoGrid containing the meteorological data
+     * @param point The latitude/longitude point for which to retrieve data
+     * @param levelIndex The index of the pressure level
+     * @return The value at the specified location and level, or null if not available
+     */
+    private fun getValueAtLocation(
         grid: GeoGrid, point: LatLonPoint, levelIndex: Int
     ): Double? {
         try {
@@ -125,6 +243,7 @@ class ReadIsobaricGribData @Inject constructor() {
             val hasVertical = grid.zDimension != null
             if (!hasVertical && levelIndex > 0)
                 return null
+            }
 
             val geoCS = grid.coordinateSystem
 
