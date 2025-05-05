@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -41,6 +43,9 @@ fun AddContactInformation(
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
+
+    var toast =
+        Toast.makeText(LocalContext.current, "Contact information added", Toast.LENGTH_SHORT)
 
     Card {
         Column(
@@ -88,9 +93,19 @@ fun AddContactInformation(
                 Text(uiState.error.toString(), color = MaterialTheme.colorScheme.error)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                OutlinedButton(dismiss) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(Icons.Filled.Close, contentDescription = "Dismiss")
+                        Text("Dismiss")
+                    }
+                }
                 Button(onClick = {
                     if (name.isNotEmpty() && email.isNotEmpty() && phone.isNotEmpty()) {
                         viewModel.addContactInformation(name, email, phone)
+                        toast.show()
                         if (uiState.error == null)
                             dismiss()
                     }
@@ -102,16 +117,6 @@ fun AddContactInformation(
                         Icon(Icons.Filled.Add, contentDescription = "Add")
                         Text("Add Contact")
                     }
-                }
-                OutlinedButton(dismiss) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(Icons.Filled.Close, contentDescription = "Dismiss")
-                        Text("Dismiss")
-                    }
-
                 }
             }
         }

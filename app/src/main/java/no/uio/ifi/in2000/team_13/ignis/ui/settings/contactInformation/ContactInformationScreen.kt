@@ -45,7 +45,6 @@ fun ContactInformationScreen(
         viewModel.getContactInformation()
     }
 
-
     Column(
         modifier = Modifier.padding(16.dp),
         verticalArrangement = Arrangement.Center,
