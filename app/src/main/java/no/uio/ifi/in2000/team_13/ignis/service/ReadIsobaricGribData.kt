@@ -2,7 +2,6 @@ package no.uio.ifi.in2000.team_13.ignis.service
 
 import android.util.Log
 import kotlinx.serialization.Serializable
-import ucar.nc2.dataset.CoordinateAxis1D
 import ucar.nc2.dt.grid.GeoGrid
 import ucar.nc2.dt.grid.GridDataset
 import ucar.unidata.geoloc.LatLonPoint
@@ -15,32 +14,43 @@ import kotlin.math.ln
 class ReadIsobaricGribData @Inject constructor() {
 
     @Serializable
-    data class MeteorologyDataAtLevelByLocation(
+    data class MeteorologyData(
         val pressureLevel: Double,
         val temperature: Double,
         val windU: Double?,
         val windV: Double?,
-        val windDirection: Double? = if (windU != null && windV != null) Math.toDegrees(
-            atan2(windU, windV)
-        ) else null,
-        val windSpeed: Double? = if (windU != null && windV != null) hypot(windU, windV) else null
+        val windDirection: Double? = calculateWindDirection(windU, windV),
+        val windSpeed: Double? = calculateWindSpeed(windU, windV)
     )
 
+    companion object {
+        private const val GAS_CONSTANT = 8.31446
+        private const val MOLAR_MASS_OF_AIR = 0.0289644
+        private const val GRAVITATIONAL_ACCELERATION = 9.80665
+
+        fun calculateWindDirection(windU: Double?, windV: Double?): Double? {
+            if (windU == null || windV == null) return null
+            return Math.toDegrees(atan2(windU, windV))
+        }
+
+        fun calculateWindSpeed(windU: Double?, windV: Double?): Double? {
+            if (windU == null || windV == null) return null
+            return hypot(windU, windV)
+        }
+    }
 
     fun estimateHeight(
-        pressureLevel: Double, temperature: Double, pressureAtGroundLevel: Double
+        pressureLevel: Double, temperature: Double, groundPressure: Double
     ): Double {
-        val gasConstant = 8.31446   // J/(mol·K)
-        val molarMass = 0.0289644   // kg/mol
-        val gravity = 9.80665       // m/s²
-
-        return -(gasConstant * temperature) / (molarMass * gravity) * ln(pressureLevel / pressureAtGroundLevel)
+        return -(GAS_CONSTANT * temperature) / (MOLAR_MASS_OF_AIR * GRAVITATIONAL_ACCELERATION) * ln(
+            pressureLevel / groundPressure
+        )
     }
 
     fun readIsobaricGribFileForecastAtLocation(
         gribFile: File, lat: Double, lon: Double
-    ): List<MeteorologyDataAtLevelByLocation> {
-        val forecastData: MutableList<MeteorologyDataAtLevelByLocation> = mutableListOf()
+    ): List<MeteorologyData> {
+        val forecastData: MutableList<MeteorologyData> = mutableListOf()
 
         try {
             GridDataset.open(gribFile.absolutePath).use { dataset ->
@@ -55,9 +65,8 @@ class ReadIsobaricGribData @Inject constructor() {
                     throw IllegalArgumentException("No temperature or wind variables found")
                 }
 
-                val grid = tempGrid ?: windUGrid ?: windVGrid
+                val pressureLevels = getPressureLevels(tempGrid ?: windUGrid ?: windVGrid!!)
 
-                val pressureLevels = getPressureLevels(grid!!)
                 if (pressureLevels.isEmpty()) {
                     throw IllegalArgumentException("No pressure levels found")
                 }
@@ -70,7 +79,7 @@ class ReadIsobaricGribData @Inject constructor() {
 
                     if (temperatureKelvin != null) {
                         forecastData.add(
-                            MeteorologyDataAtLevelByLocation(
+                            MeteorologyData(
                                 pressureLevel = level,
                                 temperature = temperatureKelvin,
                                 windU = windU,
@@ -93,33 +102,29 @@ class ReadIsobaricGribData @Inject constructor() {
     }
 
     private fun getPressureLevels(grid: GeoGrid): List<Double> {
-        val zAxis: CoordinateAxis1D = grid.coordinateSystem.verticalAxis ?: run {
-            return emptyList()
-        }
+        return grid.coordinateSystem.verticalAxis?.let { verticalAxis ->
+            val axisName = verticalAxis.name?.lowercase()
 
-        val axisName: String? = zAxis.name?.lowercase()
+            if (axisName != null && !axisName.contains("pressure") && !axisName.contains("isobaric")) {
+                Log.w(
+                    "ReadIsobaricGribData",
+                    "Warning: Vertical axis may not be pressure. Axis name: $axisName"
+                )
+            }
 
-        if (axisName != null && !axisName.contains("pressure") && !axisName.contains("isobaric")) {
-            Log.w(
-                "ReadIsobaricGribData",
-                "Warning: Vertical axis may not be pressure. Axis name: $axisName",
-            )
-        }
-
-        val levels = (0 until zAxis.size).map { zAxis.getCoordValue(it.toInt()) / 100.0 }
-        return levels
+            (0 until verticalAxis.size).map { verticalAxis.getCoordValue(it.toInt()) / 100.0 }
+        } ?: emptyList()
     }
 
-    private fun getValueAtLocation(
+    fun getValueAtLocation(
         grid: GeoGrid, point: LatLonPoint, levelIndex: Int
     ): Double? {
         try {
 
             // Check if the grid has a vertical dimension
             val hasVertical = grid.zDimension != null
-            if (!hasVertical && levelIndex > 0) {
+            if (!hasVertical && levelIndex > 0)
                 return null
-            }
 
             val geoCS = grid.coordinateSystem
 
