@@ -56,7 +56,7 @@ fun WeatherRow(
                         .fillMaxHeight(),
                     contentAlignment = Alignment.Center
                 ) {
-                    WindIcon(modifier, label.toFloat(), fontSize)
+                    WindIcon(label.toFloat(), fontSize)
                 }
             } else {
                 Text(
