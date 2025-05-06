@@ -13,11 +13,12 @@ object SortRepository {
     ): List<LaunchWindowForecast> {
         return when (by) {
             SortOption.DATE -> list.sortedBy { it.fromTime }
-            SortOption.TEMPERATURE -> list.sortedByDescending { it.temperature }
-            SortOption.PRECIPITATION -> list.sortedByDescending { it.precipitationAmount }
-            SortOption.WIND_STRENGTH -> list.sortedByDescending { it.windStrength }
-            SortOption.WIND_GUST -> list.sortedByDescending { it.windGustStrength }
-            SortOption.HUMIDITY -> list.sortedByDescending { it.humidity }
+            SortOption.TEMPERATURE_DESC -> list.sortedByDescending { it.temperature }
+            SortOption.TEMPERATURE_ASC -> list.sortedBy { it.temperature }
+            SortOption.PRECIPITATION -> list.sortedBy { it.precipitationAmount }
+            SortOption.WIND_STRENGTH -> list.sortedBy { it.windStrength }
+            SortOption.WIND_GUST -> list.sortedBy { it.windGustStrength }
+            SortOption.HUMIDITY -> list.sortedBy { it.humidity }
         }
     }
 }

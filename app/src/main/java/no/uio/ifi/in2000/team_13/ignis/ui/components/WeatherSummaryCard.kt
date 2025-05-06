@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.team_13.ignis.ui.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,18 +12,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowOutward
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,111 +36,144 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
-import no.uio.ifi.in2000.team_13.ignis.R
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateRange
-import no.uio.ifi.in2000.team_13.ignis.ui.theme.white
 
 @Composable
 fun WeatherSummaryCard(
-    modifier: Modifier = Modifier, data: LaunchWindowForecast, navigateToDetails: (Instant) -> Unit,
+    modifier: Modifier = Modifier,
+    data: LaunchWindowForecast,
+    navigateToDetails: (Instant) -> Unit,
     onFavoriteClick: ((LaunchWindowForecast) -> Unit)? = null,
-    isFavorite: Boolean
+    isFavorite: Boolean,
+    previousCategory: String? = null,
+    currentCategory: String,
+    showWarning: Boolean = true
+
 ) {
+    val showDialog = remember { mutableStateOf(false) }
+    val hasWarning = showWarning && previousCategory != null &&
+            previousCategory != currentCategory &&
+            previousCategory != "pending"
+
+    if (showDialog.value) {
+        AlertDialog(
+            onDismissRequest = { showDialog.value = false },
+            title = { Text("Safety Level Changed") },
+            text = { Text("Previous: $previousCategory\nCurrent: $currentCategory") },
+            confirmButton = {
+                TextButton(onClick = { showDialog.value = false }) {
+                    Text("OK")
+                }
+            }
+        )
+    }
     val context = LocalContext.current
     val resourceId = context.resources.getIdentifier(
-        data.symbolCode, "drawable", context.packageName)
+        data.symbolCode, "drawable", context.packageName
+    )
+
+    val forecastDetails = listOf(
+        "${data.temperature}°C",
+        "${data.precipitationAmount}mm",
+        "${data.windStrength}m/s",
+        "NW"
+    )
 
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surface)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(18.dp)
-                .clickable { navigateToDetails(data.fromTime) },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
+        Box(modifier = Modifier.fillMaxWidth()) {
+            if (hasWarning) {
+                Icon(
+                    imageVector = Icons.Default.Warning,
+                    contentDescription = "Category Changed",
+                    tint = IgnisTheme.colors.warningIconYellow,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp)
+                        .size(20.dp)
+                        .clickable { showDialog.value = true }
+                )
+            }
+
+
+            Row(
                 modifier = Modifier
-                    .size(32.dp)
-                    .clickable(
-                        enabled = onFavoriteClick != null,
-                        onClick = { onFavoriteClick?.invoke(data) }
-                    ),
-                imageVector = if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
-                tint = if (isFavorite) Color(0xFFEECE00) else Color.Gray,
-                contentDescription = if (isFavorite) "Favorited" else "Mark as Favorite"
-            )
-
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .fillMaxWidth()
+                    .padding(18.dp)
+                    .clickable { navigateToDetails(data.fromTime) },
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Start
+                Icon(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clickable(
+                            enabled = onFavoriteClick != null,
+                            onClick = { onFavoriteClick?.invoke(data) }
+                        ),
+                    imageVector = if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
+                    tint = if (isFavorite) IgnisTheme.colors.favoriteYellow else Color.Gray,
+                    contentDescription = if (isFavorite) "Favorited" else "Mark as Favorite"
+                )
+
+
+                Spacer(modifier = Modifier.width(16.dp))
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = fullLocalDateRange(data.fromTime, data.toTime),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = MaterialTheme.typography.titleMedium.fontWeight
-                    )}
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Start
+                    ) {
+                        Text(
+                            text = fullLocalDateRange(data.fromTime, data.toTime),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = MaterialTheme.typography.titleMedium.fontWeight
+                        )
+                    }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Start
-                ) {
-                    Icon(
-                        modifier = Modifier
-                            .size(24.dp)
-                            .align(Alignment.CenterVertically),
-                        painter = painterResource(id = resourceId),
-                        contentDescription = data.symbolCode,
-                        tint = Color.Unspecified
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Start
+                    ) {
+                        Icon(
+                            modifier = Modifier
+                                .size(24.dp)
+                                .align(Alignment.CenterVertically),
+                            painter = painterResource(id = resourceId),
+                            contentDescription = data.symbolCode,
+                            tint = Color.Unspecified
+                        )
 
 
-                    Spacer(modifier = Modifier.weight(1f))
-                    Text(
-                        "${data.temperature}°C",
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.align(Alignment.CenterVertically)
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                    Text(
-                        "${data.precipitationAmount}mm",
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.align(Alignment.CenterVertically)
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                    Text(
-                        "${data.windStrength}m/s",
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.align(Alignment.CenterVertically)
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                    Text(
-                        "NW",
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.align(Alignment.CenterVertically))
+                        Spacer(modifier = Modifier.weight(1f))
+                        forecastDetails.forEach { text ->
+                            Spacer(modifier = Modifier.weight(1f))
+                            Text(
+                                text = text,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.align(Alignment.CenterVertically)
+                            )
+                        }
+                    }
+                }
+
+
+                Spacer(modifier = Modifier.width(16.dp))
+                IconButton(onClick = {}) {
+                    Icon(Icons.Filled.ChevronRight, contentDescription = "More info")
                 }
             }
 
-            Spacer(modifier = Modifier.width(16.dp))
-            IconButton(onClick = {}) {
-                Icon(Icons.Filled.ChevronRight, contentDescription = "More info")
-            }
         }
     }
 }
-
 
 @Preview(showBackground = true)
 @Composable
@@ -151,11 +188,16 @@ fun DailyWeatherCardPreview() {
             windGustStrength = 6,
             humidity = 40,
             symbolCode = "clearsky_day",
-            fogFraction = TODO(),
-            dewPoint = TODO(),
-            cloudFraction = TODO()
+            fogFraction = 15.0,
+            dewPoint = 6.0,
+            cloudFractionLow = 3.0,
+            cloudFractionMedium = 4.0,
+            cloudFractionHigh = 5.0
         ), navigateToDetails = {},
         onFavoriteClick = {},
-        isFavorite = true
+        isFavorite = true,
+        modifier = Modifier,
+        previousCategory = "green",
+        currentCategory = "danger"
     )
 }

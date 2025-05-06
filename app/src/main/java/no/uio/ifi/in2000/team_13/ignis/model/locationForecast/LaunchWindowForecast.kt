@@ -13,5 +13,8 @@ data class LaunchWindowForecast(
     val symbolCode: String,
     val fogFraction: Double,
     val dewPoint: Double,
-    val cloudFraction: Double
+    val cloudFractionLow: Double,
+    val cloudFractionMedium: Double,
+    val cloudFractionHigh: Double
+
 )

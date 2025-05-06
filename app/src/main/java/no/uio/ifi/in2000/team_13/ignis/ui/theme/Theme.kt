@@ -36,14 +36,18 @@ private val LightIgnisColorScheme = IgnisColorScheme(
     safe = green_sorting,
     warning = yellow_sorting,
     danger = red_sorting,
-    white = white
+    white = white,
+    warningIconYellow = warningIcon,
+    favoriteYellow = favoriteColor
 )
 
 private val DarkIgnisColorScheme = IgnisColorScheme(
     safe = green_sorting,
     warning = yellow_sorting,
     danger = red_sorting,
-    white = white
+    white = white,
+    warningIconYellow = warningIcon,
+    favoriteYellow = favoriteColor
 )
 
 
