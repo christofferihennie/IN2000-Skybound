@@ -5,28 +5,43 @@ import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Repository for managing favorite entries in the local database.
+ * Provides methods to add, remove, and retrieve favorite locations.
+ *
+ * @property favoritesDao Data access object for favorites.
+ */
 @Singleton
-class FavoritesRepository @Inject constructor(private val favoritesDao: FavoritesDao) {
+class FavoritesRepository @Inject constructor(
+    private val favoritesDao: FavoritesDao
+) {
 
+    /**
+     * Retrieves all favorite entries from the database.
+     *
+     * @return List of [Favorites] objects.
+     */
     suspend fun getAllFavorites() = favoritesDao.getAllFavorites()
 
+    /**
+     * Removes a favorite entry from the database by location ID and launch window.
+     *
+     * @param locationId The ID of the location.
+     * @param launchWindow The launch window timestamp.
+     */
     suspend fun removeFavoriteByFields(locationId: Long, launchWindow: Long) {
         favoritesDao.deleteByLocationAndTime(locationId, launchWindow)
     }
 
+    /**
+     * Adds a favorite entry to the database if it does not already exist.
+     *
+     * @param favorite The [Favorites] object to add.
+     */
     suspend fun addFavoriteIfNotExists(favorite: Favorites) {
         val exists = favoritesDao.favoriteExists(favorite.locationId, favorite.launchWindow) > 0
         if (!exists) {
             favoritesDao.insertFavorite(favorite)
         }
     }
-
-
-    suspend fun getAllFavoritesByLocationId(locationId: Long) =
-        favoritesDao.getFavoritesByLocationId(locationId)
-
-    suspend fun addFavorite(favorite: Favorites) = favoritesDao.insertFavorite(favorite)
-
-    suspend fun removeFavorite(favorite: Favorites) =
-        favoritesDao.deleteFavorite(favorite)
 }

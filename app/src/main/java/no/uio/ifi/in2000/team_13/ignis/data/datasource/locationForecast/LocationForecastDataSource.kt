@@ -9,9 +9,26 @@ import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LocationForecastRe
 import no.uio.ifi.in2000.team_13.ignis.utils.FetchError
 import javax.inject.Inject
 
-class LocationForecastDataSource @Inject constructor(private val httpClient: HttpClient) {
+/**
+ * Data source for fetching weather forecast data from the MET Norway API.
+ * Handles network requests to the location forecast API and processes responses.
+ *
+ * @property httpClient The HTTP client used for network requests.
+ */
+class LocationForecastDataSource @Inject constructor(
+    private val httpClient: HttpClient
+) {
+
     private val _baseURL = "https://api.met.no/weatherapi/locationforecast/2.0/complete"
 
+    /**
+     * Fetches the current weather forecast for a given latitude and longitude.
+     *
+     * @param lat Latitude of the location.
+     * @param lon Longitude of the location.
+     * @return [LocationForecastResponse] containing the weather forecast data.
+     * @throws FetchError if the request fails or the response cannot be processed.
+     */
     suspend fun fetchNowForecast(lat: Double, lon: Double): LocationForecastResponse {
         var statusCode = 400
 

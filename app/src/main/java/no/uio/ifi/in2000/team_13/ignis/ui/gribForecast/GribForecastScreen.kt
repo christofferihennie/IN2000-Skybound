@@ -42,16 +42,16 @@ fun GribForecastScreen(
             .padding(16.dp)
     ) {
         Text(
-            // The name shouldnt have to wait for grib data to be loaded, have to fix
+            // The name shouldn't have to wait for grib data to be loaded, have to fix
             state.locationCoordinates?.locationName ?: "Loading...",
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.padding(16.dp),
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = time?.let {
+            text = time.let {
                 "${localDateWithMonth(it)}. From ${justLocalTime(it)} to ${justLocalTime(it + 3.hours)}"
-            } ?: "Loading date",
+            },
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.padding(16.dp)
         )

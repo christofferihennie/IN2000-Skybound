@@ -28,16 +28,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.ScreenInformation
 import no.uio.ifi.in2000.team_13.ignis.model.ForecastCategory
+import no.uio.ifi.in2000.team_13.ignis.ui.components.LocationAndDateHeader
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortMenu
 import no.uio.ifi.in2000.team_13.ignis.ui.components.WeatherSummaryCard
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
-import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateEuFormat
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,7 +52,8 @@ fun LaunchScreen(
     val favoriteTimestamps by viewModel.favoriteTimestamps.collectAsState()
 
 
-    val categoryOptions = listOf(ForecastCategory.SAFE, ForecastCategory.WARNING, ForecastCategory.DANGER)
+    val categoryOptions =
+        listOf(ForecastCategory.SAFE, ForecastCategory.WARNING, ForecastCategory.DANGER)
 
     val defaultIndex = remember(forecastState.sortedForecastsByCategory) {
         listOf(ForecastCategory.SAFE, ForecastCategory.WARNING, ForecastCategory.DANGER)
@@ -85,36 +85,23 @@ fun LaunchScreen(
         viewModel.loadFavorites()
     }
 
-
     Column(
         modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = 16.dp)
     ) {
-        Text(
-            state.value.location?.locationName ?: "Loading",
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(16.dp),
-            fontWeight = FontWeight.Bold
+        LocationAndDateHeader(
+            state.value.location?.locationName,
+            state.value.launchWindowForecast.firstOrNull()?.fromTime,
+            state.value.launchWindowForecast.lastOrNull()?.toTime
         )
-        Text(
-            "${
-                state.value.launchWindowForecast.firstOrNull()
-                    ?.let { fullLocalDateEuFormat(it.fromTime) }
-            } - ${
-                state.value.launchWindowForecast.lastOrNull()?.toTime?.let {
-                    fullLocalDateEuFormat(
-                        it
-                    )
-                }
-            }", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(16.dp))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
         ) {
             MultiChoiceSegmentedButton(
                 selectedIndex = selectedIndex,
-                onIndexChange = { selectedIndex = it}
+                onIndexChange = { selectedIndex = it }
             )
             Spacer(modifier = Modifier.weight(1f))
 
@@ -148,7 +135,6 @@ fun LaunchScreen(
                         isFavorite = isFavorited,
                         onFavoriteClick = { viewModel.toggleFavorite(forecast) },
                         navigateToDetails = detailedForecastNavigation,
-                        modifier = Modifier,
                         previousCategory = previousCategory,
                         currentCategory = selectedCategory.name,
                         showWarning = false
@@ -172,6 +158,7 @@ fun MultiChoiceSegmentedButton(
         2 -> IgnisTheme.colors.danger
         else -> Color.White
     }
+
     SingleChoiceSegmentedButtonRow {
         options.forEachIndexed { index, label ->
             SegmentedButton(

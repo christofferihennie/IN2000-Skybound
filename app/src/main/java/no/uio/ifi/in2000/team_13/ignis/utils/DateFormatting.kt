@@ -5,7 +5,6 @@ package no.uio.ifi.in2000.team_13.ignis.utils
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
 import kotlinx.datetime.format.DateTimeFormat
@@ -15,9 +14,6 @@ import kotlinx.datetime.toLocalDateTime
 
 private fun Instant.toLocalDateTime(): LocalDateTime =
     toLocalDateTime(TimeZone.currentSystemDefault())
-
-private fun LocalDateTime.format(formatter: DateTimeFormat<LocalDateTime>): String =
-    formatter.format(this)
 
 private fun formatInstant(instant: Instant, pattern: String): String {
     val formatter = LocalDateTime.Format { byUnicodePattern(pattern) }
