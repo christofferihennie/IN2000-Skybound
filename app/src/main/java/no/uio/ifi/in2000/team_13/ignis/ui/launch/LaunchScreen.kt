@@ -48,7 +48,11 @@ fun LaunchScreen(
     onScreenInfoChange: (ScreenInformation) -> Unit
 ) {
     val state = viewModel.uiState.collectAsState()
-    val forecastState = viewModel.forecastState
+    val forecastState by viewModel.forecastState.collectAsState()
+    val favoriteForecastMetadata by viewModel.favoriteForecastMetadata.collectAsState()
+    val favoriteTimestamps by viewModel.favoriteTimestamps.collectAsState()
+
+
     val categoryOptions = listOf(ForecastCategory.SAFE, ForecastCategory.WARNING, ForecastCategory.DANGER)
 
     val defaultIndex = remember(forecastState.sortedForecastsByCategory) {
@@ -134,9 +138,10 @@ fun LaunchScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 items(forecasts) { forecast ->
-                    val isFavorited = viewModel.isFavorited(forecast)
                     val timestamp = forecast.fromTime.toEpochMilliseconds()
-                    val previousCategory = viewModel.favoriteForecastMetadata[timestamp]
+                    val isFavorited = favoriteTimestamps.contains(timestamp)
+                    val previousCategory = favoriteForecastMetadata[timestamp]
+
 
                     WeatherSummaryCard(
                         data = forecast,

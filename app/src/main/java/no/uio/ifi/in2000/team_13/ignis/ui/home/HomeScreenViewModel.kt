@@ -1,9 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.home
 
-import android.util.Log
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,8 +20,6 @@ import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortOption
-
-
 import javax.inject.Inject
 
 @HiltViewModel
@@ -53,13 +48,14 @@ class HomeScreenViewModel @Inject constructor(
         val sortedForecastsByCategory: Map<ForecastCategory, List<LaunchWindowForecast>> = emptyMap()
     )
 
-    var favoriteForecastMetadata by mutableStateOf<Map<Long, String>>(emptyMap())
-        private set
+    private val _favoriteForecastMetadata = MutableStateFlow<Map<Long, String>>(emptyMap())
+    val favoriteForecastMetadata: StateFlow<Map<Long, String>> = _favoriteForecastMetadata
 
 
 
-    var forecastState by mutableStateOf(ForecastState())
-        private set
+    private val _forecastState = MutableStateFlow(ForecastState())
+    val forecastState: StateFlow<ForecastState> = _forecastState
+
 
     private val _uiState: MutableStateFlow<HomeScreenUiState> =
         MutableStateFlow(HomeScreenUiState())
@@ -78,9 +74,9 @@ class HomeScreenViewModel @Inject constructor(
     }
 
     fun updateSortOption(option: SortOption) {
-        forecastState = forecastState.copy(
+        _forecastState.value = _forecastState.value.copy(
             currentSortOption = option,
-            sortedForecastsByCategory = forecastState.forecastsByCategory.mapValues { (_, list) ->
+            sortedForecastsByCategory = forecastState.value.forecastsByCategory.mapValues { (_, list) ->
                 SortRepository.sort(list, option)
             }
         )
@@ -115,7 +111,7 @@ class HomeScreenViewModel @Inject constructor(
 
                 val favorites = favoritesRepository.getAllFavorites()
 
-                favoriteForecastMetadata = favorites
+                _favoriteForecastMetadata.value = favorites
                     .flatMap { it.favorites }
                     .associate { it.launchWindow to it.launchWindowColor }
 
@@ -142,17 +138,15 @@ class HomeScreenViewModel @Inject constructor(
         favorites: List<FavoritesWithLocation>
     ) {
         viewModelScope.launch {
-            val favoriteForecasts = mutableListOf<LaunchWindowForecast>()
-
-            for (group in favorites) {
-                for (fav in group.favorites) {
-                    val match = allForecasts.find {
+            val favoriteForecasts = favorites.flatMap { group ->
+                group.favorites.mapNotNull { fav ->
+                    allForecasts.find {
                         it.fromTime.toEpochMilliseconds() == fav.launchWindow &&
                                 group.location.id == fav.locationId
                     }
-                    if (match != null) favoriteForecasts.add(match)
                 }
             }
+
 
             val categorized = mutableMapOf<ForecastCategory, MutableList<LaunchWindowForecast>>()
             val safetyLevelToCategory = mapOf(
@@ -179,11 +173,11 @@ class HomeScreenViewModel @Inject constructor(
             }
 
             val sorted = categorized.mapValues { (_, list) ->
-                SortRepository.sort(list, forecastState.currentSortOption)
+                SortRepository.sort(list, _forecastState.value.currentSortOption)
             }
 
-            forecastState = ForecastState(
-                currentSortOption = forecastState.currentSortOption,
+            _forecastState.value = ForecastState(
+                currentSortOption = _forecastState.value.currentSortOption,
                 forecastsByCategory = categorized,
                 sortedForecastsByCategory = sorted
             )

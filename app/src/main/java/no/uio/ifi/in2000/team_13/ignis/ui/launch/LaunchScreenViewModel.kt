@@ -48,21 +48,19 @@ class LaunchScreenViewModel @Inject constructor(
         val sortedForecastsByCategory: Map<ForecastCategory, List<LaunchWindowForecast>> = emptyMap()
     )
 
-    var forecastState by mutableStateOf(ForecastState())
-        private set
+    private val _forecastState = MutableStateFlow(ForecastState())
+    val forecastState: StateFlow<ForecastState> = _forecastState
 
-    var defaultCategory by mutableStateOf(0)
-
-    var favoriteForecastMetadata by mutableStateOf<Map<Long, String>>(emptyMap())
-        private set
-
-    var favoriteTimestamps by mutableStateOf(setOf<Long>())
-
-
-    private val _uiState: MutableStateFlow<LaunchScreenUiState> =
-        MutableStateFlow(LaunchScreenUiState())
-
+    private val _uiState = MutableStateFlow(LaunchScreenUiState())
     val uiState: StateFlow<LaunchScreenUiState> = _uiState.asStateFlow()
+
+    private val _favoriteForecastMetadata = MutableStateFlow<Map<Long, String>>(emptyMap())
+    val favoriteForecastMetadata: StateFlow<Map<Long, String>> = _favoriteForecastMetadata
+
+    private val _favoriteTimestamps = MutableStateFlow<Set<Long>>(emptySet())
+    val favoriteTimestamps: StateFlow<Set<Long>> = _favoriteTimestamps
+
+    var defaultCategory = 0
 
     init {
         fetchQuickViewForecast()
@@ -97,9 +95,9 @@ class LaunchScreenViewModel @Inject constructor(
     }
 
     fun updateSortOption(option: SortOption) {
-        forecastState = forecastState.copy(
+        _forecastState.value = _forecastState.value.copy(
             currentSortOption = option,
-            sortedForecastsByCategory = forecastState.forecastsByCategory.mapValues { (_, list) ->
+            sortedForecastsByCategory = _forecastState.value.forecastsByCategory.mapValues { (_, list) ->
                 SortRepository.sort(list, option)
             }
         )
@@ -133,11 +131,11 @@ class LaunchScreenViewModel @Inject constructor(
             }
 
             val sorted = categorized.mapValues { (_, list) ->
-                SortRepository.sort(list, forecastState.currentSortOption)
+                SortRepository.sort(list, _forecastState.value.currentSortOption)
             }
 
-            forecastState = ForecastState(
-                currentSortOption = forecastState.currentSortOption,
+            _forecastState.value = ForecastState(
+                currentSortOption = _forecastState.value.currentSortOption,
                 forecastsByCategory = categorized,
                 sortedForecastsByCategory = sorted
             )
@@ -145,7 +143,7 @@ class LaunchScreenViewModel @Inject constructor(
     }
 
     fun isFavorited(forecast: LaunchWindowForecast): Boolean {
-        return favoriteTimestamps.contains(forecast.fromTime.toEpochMilliseconds())
+        return _favoriteTimestamps.value.contains(forecast.fromTime.toEpochMilliseconds())
     }
 
     fun toggleFavorite(forecast: LaunchWindowForecast) {
@@ -153,7 +151,7 @@ class LaunchScreenViewModel @Inject constructor(
             val location = uiState.value.location ?: return@launch
             val timestamp = forecast.fromTime.toEpochMilliseconds()
 
-            if (favoriteTimestamps.contains(timestamp)) {
+            if (_favoriteTimestamps.value.contains(timestamp)) {
                 favoritesRepository.removeFavoriteByFields(location.id, timestamp)
             } else {
                 val result = safetyCalculation.calculateSafetyLevel(
@@ -186,8 +184,8 @@ class LaunchScreenViewModel @Inject constructor(
     fun loadFavorites() {
         viewModelScope.launch {
             val allFavorites = favoritesRepository.getAllFavorites()
-            favoriteTimestamps = allFavorites.flatMap { it.favorites }.map { it.launchWindow }.toSet()
-            favoriteForecastMetadata = allFavorites.flatMap { it.favorites }.associate { it.launchWindow to it.launchWindowColor }
+            _favoriteTimestamps.value = allFavorites.flatMap { it.favorites }.map { it.launchWindow }.toSet()
+            _favoriteForecastMetadata.value = allFavorites.flatMap { it.favorites }.associate { it.launchWindow to it.launchWindowColor }
         }
     }
 

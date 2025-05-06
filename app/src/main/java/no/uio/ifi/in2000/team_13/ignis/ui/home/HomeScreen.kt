@@ -43,8 +43,11 @@ fun HomeScreen(
     LaunchedEffect(Unit) {
         viewModel.loadFavoritesAndForecasts()
     }
+    val forecastState = viewModel.forecastState.collectAsState()
     val state = viewModel.uiState.collectAsState()
-    val forecastState = viewModel.forecastState
+    val favoriteMetadata = viewModel.favoriteForecastMetadata.collectAsState()
+
+
 
     val categoryUiData = listOf(
         Triple(ForecastCategory.SAFE, "Ready to Launch", IgnisTheme.colors.safe),
@@ -103,7 +106,7 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (forecastState.sortedForecastsByCategory.isEmpty()) {
+            if (forecastState.value.sortedForecastsByCategory.isEmpty()) {
                 Text(
                     text = "Whoops, looks like you don't have any favorites yet. Go to the Launch screen to select some, by clicking on the star icon.",
                     style = MaterialTheme.typography.bodyLarge
@@ -112,7 +115,7 @@ fun HomeScreen(
 
             categoryUiData
                 .mapNotNull { (category, title, color) ->
-                    val forecasts = forecastState.sortedForecastsByCategory[category]
+                    val forecasts = forecastState.value.sortedForecastsByCategory[category]
                     if (!forecasts.isNullOrEmpty()) {
                         Triple(title, color, forecasts)
                     } else null
@@ -125,7 +128,7 @@ fun HomeScreen(
                         onFavoriteClick = { viewModel.removeFavorite(it) },
                         detailedForecastNavigation = detailedForecastNavigation,
                         favorites = state.value.favorites.flatMap { it.favorites },
-                        favoriteMetadata = viewModel.favoriteForecastMetadata
+                        favoriteMetadata = favoriteMetadata.value
                     )
                 }
 
