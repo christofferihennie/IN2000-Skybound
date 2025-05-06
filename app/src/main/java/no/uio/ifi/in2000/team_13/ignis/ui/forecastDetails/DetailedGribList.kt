@@ -1,5 +1,6 @@
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,28 +23,26 @@ import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.GribForecastDataCard
 fun GribDataForecastList(
     gribFileList: List<IsobaricGribForecastData>,
 ) {
-    Column(
+    LazyColumn(
         Modifier
-            .fillMaxSize()
+            .fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(9.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        GribDataRow(
-            labels = listOf("Height", "Temperature", "Wind Speed", "Wind Direction")
-        )
-        LazyColumn(
-            Modifier
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            items(gribFileList) { gribFileForecast ->
-                GribForecastDataCard(
-                    data = gribFileForecast,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                )
-            }
+        item {
+            GribDataRow(
+                labels = listOf("Height", "Temp.", "Wind Spd.", "Shear Wind", "Wind Dir.")
+            )
+        }
+        items(gribFileList) { gribFileForecast ->
+            GribForecastDataCard(
+                data = gribFileForecast,
+                modifier = Modifier
+                    .fillMaxWidth()
+            )
         }
     }
+
 }
 
 @Composable
@@ -56,20 +55,21 @@ fun GribDataRow(
     Row(
         modifier
             .fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(15.dp)
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         labels.forEach { label ->
-            Text(
-                text = label,
+            Box(
                 modifier = Modifier.weight(1f),
-                fontSize = fontSize,
-                textAlign = alignment,
-                fontWeight = FontWeight.Bold
-            )
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = label,
+                    fontSize = fontSize,
+                    textAlign = alignment,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
-
-
 }
-
 

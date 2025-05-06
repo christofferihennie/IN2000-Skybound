@@ -21,8 +21,9 @@ fun GribForecastDataCard(data: IsobaricGribForecastData, modifier: Modifier) {
 
     val weatherMap = mapOf(
         "Height" to "${data.height}m",
-        "Temperature" to "${data.temperature}°C",
+        "Temp" to "${data.temperature}°C",
         "Wind Speed" to "${data.windSpeed}m/s",
+        "Shear Wind" to "${data.shearWind}m/s",
         "Wind Direction" to data.windDirection.toString()
     )
 
@@ -40,36 +41,38 @@ fun GribForecastDataCard(data: IsobaricGribForecastData, modifier: Modifier) {
 fun GribWeatherRow(
     dataMap: Map<String, String>,
     modifier: Modifier = Modifier,
-    fontSize: TextUnit = 16.sp,
+    fontSize: TextUnit = 14.sp,
     alignment: TextAlign = TextAlign.Center
 ) {
     Row(
         modifier
             .fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(15.dp),
+        horizontalArrangement = Arrangement.spacedBy(9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         dataMap.forEach { (label, value) ->
-            if (label == "Wind Direction") {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                    contentAlignment = Alignment.Center
-                ) {
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+                contentAlignment = Alignment.Center
+            ) {
+
+                if (label == "Wind Direction") {
                     WindIcon(
                         modifier = Modifier,
                         value.toFloatOrNull() ?: 0f,
                         fontSize
                     )
+                } else {
+                    Text(
+                        text = value,
+                        fontSize = fontSize,
+                        textAlign = alignment,
+                    )
+
                 }
-            } else {
-                Text(
-                    text = value,
-                    modifier = Modifier.weight(1f),
-                    fontSize = fontSize,
-                    textAlign = alignment,
-                )
             }
         }
     }

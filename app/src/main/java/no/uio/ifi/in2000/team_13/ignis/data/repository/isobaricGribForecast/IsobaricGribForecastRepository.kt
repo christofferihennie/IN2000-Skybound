@@ -1,8 +1,8 @@
 package no.uio.ifi.in2000.team_13.ignis.data.repository.isobaricGribForecast
 
-import IsobaricGribForecasTwoPairs
 import IsobaricGribForecast
 import IsobaricGribForecastData
+import IsobaricGribForecastTwoPairs
 import android.util.Log
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
@@ -140,10 +140,10 @@ class IsobaricGribForecastRepository @Inject constructor(
                         height = readIsobaricGribData.estimateHeight(
                             it.pressureLevel, it.temperature, airPressureAtGroundLevel
                         ).roundToInt().let { ((it + 50) / 100) * 100 },
-                        temperature = it.temperature - 273.15,
-                        windSpeed = it.windSpeed,
-                        windDirection = it.windDirection,
-                        shearWind = it.shearWind
+                        temperature = justTwoDecimals(it.temperature - 273.15),
+                        windSpeed = justTwoDecimals(it.windSpeed ?: 0.0),
+                        windDirection = justTwoDecimals(it.windDirection ?: 0.0),
+                        shearWind = justTwoDecimals(it.shearWind ?: 0.0)
                     )
                 }.sortedBy { it.height })
 
@@ -234,20 +234,28 @@ class IsobaricGribForecastRepository @Inject constructor(
 
     }
 
-    // Creates 3 hour time windows for all available grib files and
-    // returns all grib files that lands in time window of timeStart to timeEnd.
-    // Which is the 4 hour time window of the ground weather data.
+    /**
+     * Fetches all available Grib files then finds grib files that overlap
+     * in the time window of timeStart to timeEnd
+     * It then fetches each grib files data by using getIsobaricGribForecast() method.
+     *
+     * @param lat The latitude coordinate of the location
+     * @param lon The longitude coordinate of the location
+     * @param timeStart The start time Instant of the time window
+     * @param timeEnd The end time Instant of the time window
+     * @return IsobaricGribForecastTwoPairs data class
+     * @throws Exception If an error occurs during data retrieval or processing
+     */
     suspend fun findRelevantGrib(
         lat: Double,
         lon: Double,
         timeStart: Instant,
         timeEnd: Instant
-    ): IsobaricGribForecasTwoPairs {
+    ): IsobaricGribForecastTwoPairs {
         return try {
 
             // if check incase the theres not 4 hour time difference in time window
-            var newStartTime = timeEnd
-            newStartTime = if (newStartTime != timeStart + 4.hours) {
+            val newStartTime = if (timeEnd != timeStart + 4.hours) {
                 timeEnd - 3.hours
             } else {
                 timeStart
@@ -270,8 +278,9 @@ class IsobaricGribForecastRepository @Inject constructor(
                 Log.d("added a grib file to list", "")
                 forecast
             }
-            IsobaricGribForecasTwoPairs(
-                isobaricGribForecastList = gribForcast
+            IsobaricGribForecastTwoPairs(
+                isobaricGribForecastFirst = gribForcast.getOrNull(0),
+                isobaricGribForecastSecond = gribForcast.getOrNull(1),
             )
 
         } catch (e: Exception) {

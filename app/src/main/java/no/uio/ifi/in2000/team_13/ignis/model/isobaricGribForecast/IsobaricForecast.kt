@@ -19,7 +19,8 @@ data class IsobaricGribForecastData(
 )
 
 @Serializable
-data class IsobaricGribForecasTwoPairs(
-    val isobaricGribForecastList: List<IsobaricGribForecast>?,
+data class IsobaricGribForecastTwoPairs(
+    val isobaricGribForecastFirst: IsobaricGribForecast?,
+    val isobaricGribForecastSecond: IsobaricGribForecast?,
 )
 

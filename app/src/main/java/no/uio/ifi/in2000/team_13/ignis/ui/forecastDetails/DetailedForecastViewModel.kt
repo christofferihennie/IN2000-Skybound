@@ -1,6 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails
 
-import IsobaricGribForecasTwoPairs
+import IsobaricGribForecastTwoPairs
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -27,24 +27,32 @@ class DetailedForecastViewModel @Inject constructor(
 ) : ViewModel() {
     data class DetailedForecastUiState(
         val isLoadingGround: Boolean = false,
-        val isLoadingAir: Boolean = false,
         val fourHours: Boolean = true,
         val errorMessage: String = "",
         val locationName: String = "",
-        val gribForecast: IsobaricGribForecasTwoPairs? = null,
         val detailedFourHourForecast: List<DetailedFourHourForecast> = emptyList(),
         val locationCoordinates: Location? = null,
     )
 
-    private val _uiState: MutableStateFlow<DetailedForecastUiState> =
+    data class GribForecastUiState(
+        val isLoadingAir: Boolean = false,
+        val gribForecast: IsobaricGribForecastTwoPairs? = null,
+        val errorMessage: String = "",
+    )
+
+    private val _groundUiState: MutableStateFlow<DetailedForecastUiState> =
         MutableStateFlow(DetailedForecastUiState())
-    val uiState: StateFlow<DetailedForecastUiState> = _uiState.asStateFlow()
+    val groundUiState: StateFlow<DetailedForecastUiState> = _groundUiState.asStateFlow()
+
+    private val _airUiState: MutableStateFlow<GribForecastUiState> =
+        MutableStateFlow(GribForecastUiState())
+    val airUiState: StateFlow<GribForecastUiState> = _airUiState.asStateFlow()
 
 
     fun getDetailedFourHourForecast(time: Instant) {
         try {
             viewModelScope.launch {
-                _uiState.update { it.copy(isLoadingGround = true) }
+                _groundUiState.update { it.copy(isLoadingGround = true) }
 
                 // Get coordinates
                 val coordinates = locationsRepository.getActiveLocation()
@@ -56,7 +64,7 @@ class DetailedForecastViewModel @Inject constructor(
                     coordinates?.longitude ?: 0.0
                 )
 
-                _uiState.update { current ->
+                _groundUiState.update { current ->
                     current.copy(
                         isLoadingGround = false,
                         errorMessage = "",
@@ -67,7 +75,7 @@ class DetailedForecastViewModel @Inject constructor(
             }
         } catch (e: Exception) {
             Log.e("DetailedForecastViewModel", "Error fetching detailed) forecast:${e.message}")
-            _uiState.value = DetailedForecastUiState(
+            _groundUiState.value = DetailedForecastUiState(
                 isLoadingGround = false,
                 errorMessage = e.message ?: "Unknown error",
                 locationName = "Error",
@@ -76,14 +84,14 @@ class DetailedForecastViewModel @Inject constructor(
         }
     }
 
-    fun getThreeHourIsobaricForecast(time: Instant) {
+    fun fetchOverlappingIsobaricGribFiles(time: Instant) {
         viewModelScope.launch {
             try {
-                _uiState.update { it.copy(isLoadingAir = true) }
+                _airUiState.update { it.copy(isLoadingAir = true) }
 
                 val coordinates = locationsRepository.getActiveLocation()
 
-                val forecastList = uiState.value.detailedFourHourForecast
+                val forecastList = groundUiState.value.detailedFourHourForecast
 
                 val startTime = forecastList.first().time
                 val endTime = forecastList.lastOrNull()?.time ?: (startTime + 4.hours)
@@ -94,29 +102,22 @@ class DetailedForecastViewModel @Inject constructor(
                     startTime,
                     endTime
                 )
-                _uiState.update { current ->
+                _airUiState.update { current ->
                     current.copy(
                         errorMessage = "",
-                        locationName = coordinates?.locationName ?: "Unknown",
                         gribForecast = data,
-                        locationCoordinates = coordinates,
                         isLoadingAir = false
                     )
                 }
             } catch (e: Exception) {
                 Log.e("GribForecastViewModel", "Error fetching IsobaricGribData: ${e.message}")
 
-                _uiState.update { it.copy(errorMessage = e.message ?: "Unknown error") }
+                _airUiState.update { it.copy(errorMessage = e.message ?: "Unknown error") }
             } finally {
-                _uiState.update { it.copy(isLoadingAir = false) }
+                _airUiState.update { it.copy(isLoadingAir = false) }
             }
 
         }
     }
 
-    fun toggleForecastType() {
-        _uiState.update { currentState ->
-            currentState.copy(fourHours = !currentState.fourHours)
-        }
-    }
 }

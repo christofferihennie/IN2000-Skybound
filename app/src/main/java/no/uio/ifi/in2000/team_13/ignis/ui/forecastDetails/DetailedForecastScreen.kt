@@ -14,11 +14,24 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.filled.Air
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.ArrowDropUp
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.MoodBad
+import androidx.compose.material.icons.filled.Thermostat
+import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -44,6 +57,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
+import no.uio.ifi.in2000.team_13.ignis.ui.components.SortOption
+import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 import kotlin.time.Duration.Companion.hours
@@ -58,26 +73,35 @@ fun TestingDetailedForecastScreen(
 ) {
     val options = listOf("Ground", "Air")
     var selectedGribIndex by remember { mutableStateOf(0) }
-    val state: DetailedForecastViewModel.DetailedForecastUiState =
-        viewModel.uiState.collectAsState().value
-    val detailedList = state.detailedFourHourForecast
-    val gribLists = state.gribForecast
-        ?.isobaricGribForecastList
-        .orEmpty()
-    val gribOptions = gribLists.mapIndexed { index, grib ->
-        val start = grib.time
-        val duration = 3.hours
-        val end = start + duration
+    val groundState: DetailedForecastViewModel.DetailedForecastUiState =
+        viewModel.groundUiState.collectAsState().value
+    val airState: DetailedForecastViewModel.GribForecastUiState =
+        viewModel.airUiState.collectAsState().value
 
+    val detailedList = groundState.detailedFourHourForecast
+    val twoPairs = airState.gribForecast
+
+    val gribOptions: List<String> = listOfNotNull(
+        twoPairs?.isobaricGribForecastFirst,
+        twoPairs?.isobaricGribForecastSecond
+    ).map { forecast ->
+        val start = forecast.time
+        val end = start + 3.hours
         "${justLocalTime(start)}–${justLocalTime(end)}"
     }
+    val selectedForecast =
+        if (selectedGribIndex == 0) {
+            twoPairs?.isobaricGribForecastFirst?.forecast
+        } else {
+            twoPairs?.isobaricGribForecastSecond?.forecast
+        }
 
     LaunchedEffect(time) {
         viewModel.getDetailedFourHourForecast(time)
-        viewModel.getThreeHourIsobaricForecast(time)
+        viewModel.fetchOverlappingIsobaricGribFiles(time)
     }
 
-    val loading = if (isAirMode) state.isLoadingAir else state.isLoadingGround
+    val loading = if (isAirMode) airState.isLoadingAir else groundState.isLoadingGround
 
     Column(
         Modifier
@@ -86,13 +110,13 @@ fun TestingDetailedForecastScreen(
     ) {
         Column {
             Text(
-                state.locationName,
+                groundState.locationName,
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = MaterialTheme.typography.labelLarge.fontWeight
             )
             Text(
                 text = "${localDateWithMonth(time)}. From ${justLocalTime(time)} to ${
-                    state.detailedFourHourForecast.lastOrNull()?.time?.let { justLocalTime(it) } ?: "..."
+                    groundState.detailedFourHourForecast.lastOrNull()?.time?.let { justLocalTime(it) } ?: "..."
                 }", style = MaterialTheme.typography.headlineSmall)
         }
         Column(
@@ -107,35 +131,32 @@ fun TestingDetailedForecastScreen(
                 options = options,
                 widthScale = 200.dp
             )
+            Spacer(modifier = Modifier.height(16.dp))
+
             if (isAirMode) {
-                MultiChoiceSegmentedButton(
-                    selectedIndex = selectedGribIndex,
-                    onIndexChange = { selectedGribIndex = it },
+                GribDropDownMenu(
                     options = gribOptions,
-                    widthScale = 240.dp
+                    selectedIndex = selectedGribIndex,
+                    onOptionSelected = { selectedGribIndex = it }
                 )
             }
         }
         PullToRefreshBox(
             onRefresh = {
-                viewModel.getThreeHourIsobaricForecast(time)
+                viewModel.fetchOverlappingIsobaricGribFiles(time)
             },
             isRefreshing = loading
         ) {
             if (isAirMode) {
-                val selectedForecast = state.gribForecast
-                    ?.isobaricGribForecastList
-                    ?.getOrNull(selectedGribIndex)
-                    ?.forecast
-                    .orEmpty()
-
-                if (state.isLoadingAir) {
+                if (airState.isLoadingAir) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     }
-                } else if (selectedForecast.isEmpty()) {
+                } else if (twoPairs == null) {
                     NoGribDataWarning()
                 } else {
-                    GribDataForecastList(selectedForecast)
+                    if (selectedForecast != null) {
+                        GribDataForecastList(selectedForecast)
+                    }
                 }
             } else {
                 forecastGroundList(detailedList)
@@ -168,6 +189,8 @@ fun NoGribDataWarning() {
     }
 
 }
+
+
 
 
 @Composable
