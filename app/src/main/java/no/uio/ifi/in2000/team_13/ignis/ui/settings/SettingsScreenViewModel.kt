@@ -97,7 +97,7 @@ class SettingsScreenViewModel @Inject constructor(
                 _uiState.update { it.copy(isLoading = true) }
 
                 if ((uiState.value.data?.locations?.size ?: 0) <= 1) {
-                    return@launch
+                    _uiState.update { it.copy(error = "You need at least one location") }
                 }
 
                 locationsRepository.removeLocation(location)
@@ -141,6 +141,10 @@ class SettingsScreenViewModel @Inject constructor(
                 _uiState.update { it.copy(isLoading = false) }
             }
         }
+    }
+
+    fun clearError() {
+        _uiState.update { it.copy(error = null) }
     }
 }
 

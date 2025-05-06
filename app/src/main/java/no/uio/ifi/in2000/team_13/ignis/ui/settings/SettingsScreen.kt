@@ -16,10 +16,11 @@ import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -27,7 +28,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team_13.ignis.ContactInformation
+import no.uio.ifi.in2000.team_13.ignis.LocalSnackbarHostState
 import no.uio.ifi.in2000.team_13.ignis.WeatherConditions
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.locations.LocationSettings
 
@@ -37,6 +40,20 @@ fun SettingsScreen(
 ) {
     val uiState = viewModel.uiState.collectAsState().value
     val data = uiState.data
+
+    val snackbarHostState = LocalSnackbarHostState.current
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(uiState.error) {
+        if (uiState.error != null) {
+            scope.launch {
+                snackbarHostState.showSnackbar(
+                    message = uiState.error,
+                    actionLabel = "OK",
+                )
+            }
+            viewModel.clearError()
+        }
+    }
 
     Column(
         Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -51,16 +68,11 @@ fun SettingsScreen(
             HorizontalDivider()
         }
 
-
         when {
             uiState.isLoading -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-            }
-
-            uiState.error != null -> {
-                Text("Error: ${uiState.error}", style = MaterialTheme.typography.titleMedium)
             }
 
             else -> {
