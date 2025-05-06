@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.ScreenInformation
+import no.uio.ifi.in2000.team_13.ignis.model.ForecastCategory
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortMenu
 import no.uio.ifi.in2000.team_13.ignis.ui.components.WeatherSummaryCard
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
@@ -47,9 +48,18 @@ fun LaunchScreen(
     onScreenInfoChange: (ScreenInformation) -> Unit
 ) {
     val state = viewModel.uiState.collectAsState()
-    val defaultCategory = viewModel.defaultCategory
-    var selectedIndex by remember(defaultCategory) { mutableIntStateOf(defaultCategory) }
+    val forecastState = viewModel.forecastState
+    val categoryOptions = listOf(ForecastCategory.SAFE, ForecastCategory.WARNING, ForecastCategory.DANGER)
 
+    val defaultIndex = remember(forecastState.sortedForecastsByCategory) {
+        listOf(ForecastCategory.SAFE, ForecastCategory.WARNING, ForecastCategory.DANGER)
+            .indexOfFirst { forecastState.sortedForecastsByCategory[it]?.isNotEmpty() == true }
+            .coerceAtLeast(0)
+    }
+    var selectedIndex by remember(defaultIndex) { mutableIntStateOf(defaultIndex) }
+
+    val selectedCategory = categoryOptions.getOrNull(selectedIndex) ?: ForecastCategory.SAFE
+    val forecasts = forecastState.sortedForecastsByCategory[selectedCategory] ?: emptyList()
 
     val boxColor = when (selectedIndex) {
         0 -> IgnisTheme.colors.safe
@@ -57,22 +67,16 @@ fun LaunchScreen(
         2 -> IgnisTheme.colors.danger
         else -> Color.White
     }
-    var forecastType = when (selectedIndex) {
-        0 -> viewModel.sortedReady
-        1 -> viewModel.sortedMaybe
-        2 -> viewModel.sortedDanger
-        else -> emptyList()
-    }
 
     LaunchedEffect(selectedIndex) {
-        val info = when (selectedIndex) {
-            0 -> ScreenInformation.LaunchWindowGreen
-            1 -> ScreenInformation.LaunchWindowYellow
-            2 -> ScreenInformation.LaunchWindowRed
-            else -> null
+        val info = when (selectedCategory) {
+            ForecastCategory.SAFE -> ScreenInformation.LaunchWindowGreen
+            ForecastCategory.WARNING -> ScreenInformation.LaunchWindowYellow
+            ForecastCategory.DANGER -> ScreenInformation.LaunchWindowRed
         }
-        info?.let { onScreenInfoChange(it) }
+        onScreenInfoChange(info)
     }
+
     LaunchedEffect(Unit) {
         viewModel.loadFavorites()
     }
@@ -111,9 +115,7 @@ fun LaunchScreen(
             Spacer(modifier = Modifier.weight(1f))
 
             SortMenu { selectedSort ->
-                viewModel.currentSortOption = selectedSort
-                viewModel.applySorting()
-
+                viewModel.updateSortOption(selectedSort)
             }
         }
         PullToRefreshBox(
@@ -131,16 +133,11 @@ fun LaunchScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                items(forecastType) { forecast ->
+                items(forecasts) { forecast ->
                     val isFavorited = viewModel.isFavorited(forecast)
                     val timestamp = forecast.fromTime.toEpochMilliseconds()
                     val previousCategory = viewModel.favoriteForecastMetadata[timestamp]
-                    val currentCategory = when (selectedIndex) {
-                        0 -> "SAFE"
-                        1 -> "WARNING"
-                        2 -> "DANGER"
-                        else -> "UNKNOWN"
-                    }
+
                     WeatherSummaryCard(
                         data = forecast,
                         isFavorite = isFavorited,
@@ -148,7 +145,7 @@ fun LaunchScreen(
                         navigateToDetails = detailedForecastNavigation,
                         modifier = Modifier,
                         previousCategory = previousCategory,
-                        currentCategory = currentCategory,
+                        currentCategory = selectedCategory.name,
                         showWarning = false
                     )
                 }

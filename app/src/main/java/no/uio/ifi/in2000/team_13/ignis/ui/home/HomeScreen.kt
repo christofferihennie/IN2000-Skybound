@@ -28,8 +28,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
+import no.uio.ifi.in2000.team_13.ignis.model.ForecastCategory
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortMenu
+import no.uio.ifi.in2000.team_13.ignis.ui.launch.LaunchScreenViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateEuFormat
 
@@ -42,6 +44,13 @@ fun HomeScreen(
         viewModel.loadFavoritesAndForecasts()
     }
     val state = viewModel.uiState.collectAsState()
+    val forecastState = viewModel.forecastState
+
+    val categoryUiData = listOf(
+        Triple(ForecastCategory.SAFE, "Ready to Launch", IgnisTheme.colors.safe),
+        Triple(ForecastCategory.WARNING, "Re-evaluate Launch", IgnisTheme.colors.warning),
+        Triple(ForecastCategory.DANGER, "DO NOT LAUNCH", IgnisTheme.colors.danger)
+    )
 
     Column(
         modifier = Modifier
@@ -82,8 +91,7 @@ fun HomeScreen(
             Spacer(modifier = Modifier.weight(1f))
 
             SortMenu { selectedSort ->
-                viewModel.currentSortOption = selectedSort
-                viewModel.applySorting()
+                viewModel.updateSortOption(selectedSort)
             }
 
         }
@@ -95,54 +103,31 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (viewModel.sortedReady.isEmpty() &&
-                viewModel.sortedMaybe.isEmpty() &&
-                viewModel.sortedDanger.isEmpty()
-            ) {
+            if (forecastState.sortedForecastsByCategory.isEmpty()) {
                 Text(
                     text = "Whoops, looks like you don't have any favorites yet. Go to the Launch screen to select some, by clicking on the star icon.",
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
 
-            if (viewModel.sortedReady.isNotEmpty()) {
-                LaunchCategory(
-                    title = "Ready to Launch",
-                    backgroundColor = IgnisTheme.colors.safe,
-                    forecasts = viewModel.sortedReady,
-                    onFavoriteClick = {
-                        viewModel.removeFavorite(it)
-                    },
-                    detailedForecastNavigation = detailedForecastNavigation,
-                    favorites = state.value.favorites.flatMap { it.favorites },
-                    favoriteMetadata = viewModel.favoriteForecastMetadata
-                )
-            }
-            if (viewModel.sortedMaybe.isNotEmpty()) {
-                LaunchCategory(
-                    title = "Re-evaluate Launch",
-                    backgroundColor = IgnisTheme.colors.warning,
-                    forecasts = viewModel.sortedMaybe,
-                    onFavoriteClick = { viewModel.removeFavorite(it)},
-                    detailedForecastNavigation = detailedForecastNavigation,
-                    favorites = state.value.favorites.flatMap { it.favorites },
-                    favoriteMetadata = viewModel.favoriteForecastMetadata
-
-
-                )
-            }
-            if (viewModel.sortedDanger.isNotEmpty()) {
-                LaunchCategory(
-                    title = "DO NOT LAUNCH",
-                    backgroundColor = IgnisTheme.colors.danger,
-                    forecasts = viewModel.sortedDanger,
-                    onFavoriteClick = { viewModel.removeFavorite(it) },
-                    detailedForecastNavigation = detailedForecastNavigation,
-                    favorites = state.value.favorites.flatMap { it.favorites },
-                    favoriteMetadata = viewModel.favoriteForecastMetadata
-
-                )
-            }
+            categoryUiData
+                .mapNotNull { (category, title, color) ->
+                    val forecasts = forecastState.sortedForecastsByCategory[category]
+                    if (!forecasts.isNullOrEmpty()) {
+                        Triple(title, color, forecasts)
+                    } else null
+                }
+                .forEach { (title, backgroundColor, forecasts) ->
+                    LaunchCategory(
+                        title = title,
+                        backgroundColor = backgroundColor,
+                        forecasts = forecasts,
+                        onFavoriteClick = { viewModel.removeFavorite(it) },
+                        detailedForecastNavigation = detailedForecastNavigation,
+                        favorites = state.value.favorites.flatMap { it.favorites },
+                        favoriteMetadata = viewModel.favoriteForecastMetadata
+                    )
+                }
 
         }
     }
@@ -161,9 +146,11 @@ fun HomeScreenPreview() {
             windGustStrength = 6,
             humidity = 40,
             symbolCode = "clearsky_day",
-            fogFraction = TODO(),
-            dewPoint = TODO(),
-            cloudFraction = TODO()
+            fogFraction = 2.0,
+            dewPoint = 3.0,
+            cloudFractionLow = 3.0,
+            cloudFractionMedium = 4.0,
+            cloudFractionHigh = 5.0
         )
     }
 

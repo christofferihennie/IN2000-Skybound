@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
+import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateRange
 
 @Composable
@@ -73,6 +74,13 @@ fun WeatherSummaryCard(
         data.symbolCode, "drawable", context.packageName
     )
 
+    val forecastDetails = listOf(
+        "${data.temperature}°C",
+        "${data.precipitationAmount}mm",
+        "${data.windStrength}m/s",
+        "NW"
+    )
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -83,7 +91,7 @@ fun WeatherSummaryCard(
                 Icon(
                     imageVector = Icons.Default.Warning,
                     contentDescription = "Category Changed",
-                    tint = Color(0xFFFFC107),
+                    tint = IgnisTheme.colors.warningIconYellow,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(8.dp)
@@ -108,7 +116,7 @@ fun WeatherSummaryCard(
                             onClick = { onFavoriteClick?.invoke(data) }
                         ),
                     imageVector = if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
-                    tint = if (isFavorite) Color(0xFFEECE00) else Color.Gray,
+                    tint = if (isFavorite) IgnisTheme.colors.favoriteYellow else Color.Gray,
                     contentDescription = if (isFavorite) "Favorited" else "Mark as Favorite"
                 )
 
@@ -145,29 +153,14 @@ fun WeatherSummaryCard(
 
 
                         Spacer(modifier = Modifier.weight(1f))
-                        Text(
-                            "${data.temperature}°C",
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.align(Alignment.CenterVertically)
-                        )
-                        Spacer(modifier = Modifier.weight(1f))
-                        Text(
-                            "${data.precipitationAmount}mm",
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.align(Alignment.CenterVertically)
-                        )
-                        Spacer(modifier = Modifier.weight(1f))
-                        Text(
-                            "${data.windStrength}m/s",
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.align(Alignment.CenterVertically)
-                        )
-                        Spacer(modifier = Modifier.weight(1f))
-                        Text(
-                            "NW",
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.align(Alignment.CenterVertically)
-                        )
+                        forecastDetails.forEach { text ->
+                            Spacer(modifier = Modifier.weight(1f))
+                            Text(
+                                text = text,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.align(Alignment.CenterVertically)
+                            )
+                        }
                     }
                 }
 
@@ -195,14 +188,16 @@ fun DailyWeatherCardPreview() {
             windGustStrength = 6,
             humidity = 40,
             symbolCode = "clearsky_day",
-            fogFraction = TODO(),
-            dewPoint = TODO(),
-            cloudFraction = TODO()
+            fogFraction = 15.0,
+            dewPoint = 6.0,
+            cloudFractionLow = 3.0,
+            cloudFractionMedium = 4.0,
+            cloudFractionHigh = 5.0
         ), navigateToDetails = {},
         onFavoriteClick = {},
         isFavorite = true,
-        modifier = TODO(),
-        previousCategory = TODO(),
-        currentCategory = TODO()
+        modifier = Modifier,
+        previousCategory = "green",
+        currentCategory = "danger"
     )
 }

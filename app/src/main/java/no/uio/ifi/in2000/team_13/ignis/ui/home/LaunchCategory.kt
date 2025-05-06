@@ -75,20 +75,36 @@ fun titleToCategory(title: String): String = when (title) {
 @Preview(showBackground = true)
 @Composable
 fun LaunchCategoryPreview() {
-    val dummyForecasts = List(3) {
+    val now = Clock.System.now()
+
+    val dummyForecasts = List(3) { i ->
         LaunchWindowForecast(
             fromTime = Clock.System.now(),
             toTime = Clock.System.now(),
-            temperature = 18,
+            temperature = 18 + i,
             precipitationAmount = 0.4,
-            windStrength = 3,
-            windGustStrength = 6,
+            windStrength = 3 + i,
+            windGustStrength = 6 + i,
             humidity = 40,
             symbolCode = "clearsky_day",
-            fogFraction = TODO(),
-            dewPoint = TODO(),
-            cloudFraction = TODO()
+            fogFraction = 5.0,
+            dewPoint = 4.0,
+            cloudFractionLow = 3.0,
+            cloudFractionMedium = 4.0,
+            cloudFractionHigh = 5.0
         )
+    }
+
+    val dummyFavorites = dummyForecasts.map {
+        Favorites(
+            locationId = 1,
+            launchWindow = it.fromTime.toEpochMilliseconds(),
+            launchWindowColor = "SAFE"
+        )
+    }
+
+    val dummyMetadata = dummyFavorites.associate {
+        it.launchWindow to it.launchWindowColor
     }
 
     LaunchCategory(
@@ -96,8 +112,9 @@ fun LaunchCategoryPreview() {
         backgroundColor = Color(0xFFDCECD4),
         forecasts = dummyForecasts,
         onFavoriteClick = {},
-        detailedForecastNavigation = TODO(),
-        favorites = TODO(),
-        favoriteMetadata = TODO()
+        detailedForecastNavigation = {},
+        favorites = dummyFavorites,
+        favoriteMetadata = dummyMetadata
     )
 }
+

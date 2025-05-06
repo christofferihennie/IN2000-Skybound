@@ -16,6 +16,7 @@ import no.uio.ifi.in2000.team_13.ignis.data.repository.database.FavoritesReposit
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.sortRepository.SortRepository
+import no.uio.ifi.in2000.team_13.ignis.model.ForecastCategory
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.FavoritesWithLocation
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
@@ -46,21 +47,19 @@ class HomeScreenViewModel @Inject constructor(
         val forecastsMaybe: List<LaunchWindowForecast> = emptyList(),
         val forecastsDanger: List<LaunchWindowForecast> = emptyList()
     )
-
-    var currentSortOption by mutableStateOf(SortOption.DATE)
+    data class ForecastState(
+        val currentSortOption: SortOption = SortOption.DATE,
+        val forecastsByCategory: Map<ForecastCategory, List<LaunchWindowForecast>> = emptyMap(),
+        val sortedForecastsByCategory: Map<ForecastCategory, List<LaunchWindowForecast>> = emptyMap()
+    )
 
     var favoriteForecastMetadata by mutableStateOf<Map<Long, String>>(emptyMap())
         private set
 
 
 
-    var sortedReady by mutableStateOf(emptyList<LaunchWindowForecast>())
-    var sortedMaybe by mutableStateOf(emptyList<LaunchWindowForecast>())
-    var sortedDanger by mutableStateOf(emptyList<LaunchWindowForecast>())
-
-    var forecastsReady by mutableStateOf(emptyList<LaunchWindowForecast>())
-    var forecastsMaybe by mutableStateOf(emptyList<LaunchWindowForecast>())
-    var forecastsDanger by mutableStateOf(emptyList<LaunchWindowForecast>())
+    var forecastState by mutableStateOf(ForecastState())
+        private set
 
     private val _uiState: MutableStateFlow<HomeScreenUiState> =
         MutableStateFlow(HomeScreenUiState())
@@ -78,6 +77,14 @@ class HomeScreenViewModel @Inject constructor(
 
     }
 
+    fun updateSortOption(option: SortOption) {
+        forecastState = forecastState.copy(
+            currentSortOption = option,
+            sortedForecastsByCategory = forecastState.forecastsByCategory.mapValues { (_, list) ->
+                SortRepository.sort(list, option)
+            }
+        )
+    }
     fun removeFavorite(forecast: LaunchWindowForecast) {
         viewModelScope.launch {
             val location = uiState.value.location ?: return@launch
@@ -94,13 +101,6 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
-
-    fun applySorting() {
-        sortedReady = SortRepository.sort(forecastsReady, currentSortOption)
-        sortedMaybe = SortRepository.sort(forecastsMaybe, currentSortOption)
-        sortedDanger = SortRepository.sort(forecastsDanger, currentSortOption)
-    }
-
     fun loadFavoritesAndForecasts() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
@@ -113,21 +113,21 @@ class HomeScreenViewModel @Inject constructor(
                     lon = location.longitude
                 )
 
-                _uiState.update {
-                    it.copy(
-                        allForecasts = forecasts,
-                        location = location
-                    )
-                }
-
                 val favorites = favoritesRepository.getAllFavorites()
 
                 favoriteForecastMetadata = favorites
                     .flatMap { it.favorites }
                     .associate { it.launchWindow to it.launchWindowColor }
 
+                _uiState.update {
+                    it.copy(
+                        allForecasts = forecasts,
+                        favorites = favorites,
+                        location = location
+                    )
+                }
 
-                sortFavoritesIntoCategories(forecasts, favorites)
+                categorizeAndSort(forecasts, favorites)
 
             } catch (e: Exception) {
                 _uiState.update { it.copy(errorMessage = e.message ?: "Failed to load data") }
@@ -137,33 +137,32 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
-
-    fun sortFavoritesIntoCategories(
+    private fun categorizeAndSort(
         allForecasts: List<LaunchWindowForecast>,
         favorites: List<FavoritesWithLocation>
     ) {
         viewModelScope.launch {
-            val allFavoriteForecasts = mutableListOf<LaunchWindowForecast>()
+            val favoriteForecasts = mutableListOf<LaunchWindowForecast>()
 
-            for (favoriteGroup in favorites) {
-                for (fav in favoriteGroup.favorites) {
-                    val matchingForecast = allForecasts.find {
-                        it.fromTime.toEpochMilliseconds() == fav.launchWindow
-                                && favoriteGroup.location.id == fav.locationId
+            for (group in favorites) {
+                for (fav in group.favorites) {
+                    val match = allForecasts.find {
+                        it.fromTime.toEpochMilliseconds() == fav.launchWindow &&
+                                group.location.id == fav.locationId
                     }
-
-                    if (matchingForecast != null) {
-                        allFavoriteForecasts.add(matchingForecast)
-                    }
+                    if (match != null) favoriteForecasts.add(match)
                 }
             }
 
-            val ready = mutableListOf<LaunchWindowForecast>()
-            val maybe = mutableListOf<LaunchWindowForecast>()
-            val danger = mutableListOf<LaunchWindowForecast>()
+            val categorized = mutableMapOf<ForecastCategory, MutableList<LaunchWindowForecast>>()
+            val safetyLevelToCategory = mapOf(
+                SafetyCalculation.SafetyLevel.SAFE to ForecastCategory.SAFE,
+                SafetyCalculation.SafetyLevel.WARNING to ForecastCategory.WARNING,
+                SafetyCalculation.SafetyLevel.DANGER to ForecastCategory.DANGER
+            )
 
-            for (forecast in allFavoriteForecasts) {
-                val safetyResult = safetyCalculation.calculateSafetyLevel(
+            for (forecast in favoriteForecasts) {
+                val result = safetyCalculation.calculateSafetyLevel(
                     temperature = forecast.temperature.toDouble(),
                     humidity = forecast.humidity.toDouble(),
                     windSpeed = forecast.windStrength.toDouble(),
@@ -171,37 +170,25 @@ class HomeScreenViewModel @Inject constructor(
                     precipitationAmount = forecast.precipitationAmount,
                     fogFraction = forecast.fogFraction,
                     dewPoint = forecast.dewPoint,
-                    cloudCoverageLow = forecast.cloudFraction,
-                    cloudCoverageMedium = forecast.cloudFraction,
-                    cloudCoverageHigh = forecast.cloudFraction,
+                    cloudCoverageLow = forecast.cloudFractionLow,
+                    cloudCoverageMedium = forecast.cloudFractionMedium,
+                    cloudCoverageHigh = forecast.cloudFractionHigh
                 )
-
-                Log.d(
-                    "SafetyCheck",
-                    "Forecast ${forecast.fromTime}: ${safetyResult.safetyLevel}, score: ${safetyResult.value}, cause: ${safetyResult.causeOfDanger}"
-                )
-
-
-                when (safetyResult.safetyLevel) {
-                    SafetyCalculation.SafetyLevel.SAFE -> ready.add(forecast)
-                    SafetyCalculation.SafetyLevel.WARNING -> maybe.add(forecast)
-                    SafetyCalculation.SafetyLevel.DANGER -> danger.add(forecast)
-                }
+                val category = safetyLevelToCategory[result.safetyLevel] ?: ForecastCategory.WARNING
+                categorized.getOrPut(category) { mutableListOf() }.add(forecast)
             }
 
-            forecastsReady = ready
-            forecastsMaybe = maybe
-            forecastsDanger = danger
-
-            _uiState.update {
-                it.copy(
-                    forecastsReady = forecastsReady,
-                    forecastsMaybe = forecastsMaybe,
-                    forecastsDanger = forecastsDanger
-                )
+            val sorted = categorized.mapValues { (_, list) ->
+                SortRepository.sort(list, forecastState.currentSortOption)
             }
-            applySorting()
+
+            forecastState = ForecastState(
+                currentSortOption = forecastState.currentSortOption,
+                forecastsByCategory = categorized,
+                sortedForecastsByCategory = sorted
+            )
         }
     }
 }
+
 

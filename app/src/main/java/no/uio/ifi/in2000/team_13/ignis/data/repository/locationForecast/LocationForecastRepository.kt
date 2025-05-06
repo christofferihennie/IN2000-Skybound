@@ -107,7 +107,9 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
                     symbolCode = groupSymbolCode,
                     fogFraction = averageFogFraction,
                     dewPoint = averageDewPoint,
-                    cloudFraction = averageCloudFraction
+                    cloudFractionLow = averageCloudFraction,
+                    cloudFractionMedium = averageCloudFraction,
+                    cloudFractionHigh = averageCloudFraction
 
                 )
             }

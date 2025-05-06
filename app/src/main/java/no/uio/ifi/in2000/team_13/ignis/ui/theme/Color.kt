@@ -22,10 +22,17 @@ val background = Color(0xFFFFFFFF)
 //base colors
 val almost_black = Color(0xFF1C1B1F)
 
+//Component colors for cards
+
+val warningIcon = Color(0xFFFFC107)
+val favoriteColor = Color(0xFFEECE00)
+
 data class IgnisColorScheme(
     val safe: Color,
     val warning: Color,
     val danger: Color,
-    val white: Color
+    val white: Color,
+    val warningIconYellow: Color,
+    val favoriteYellow: Color
 )
 

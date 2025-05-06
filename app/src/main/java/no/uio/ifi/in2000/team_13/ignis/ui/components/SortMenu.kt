@@ -1,7 +1,10 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -9,7 +12,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Air
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.DropdownMenu
@@ -62,9 +68,21 @@ fun SortMenu(
                 }
             )
             DropdownMenuItem(
-                text = { Text("Temperature ↑") },
+                text = {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Temperature")
+                        Icon(
+                            Icons.Default.ArrowUpward,
+                            contentDescription = "Sort Ascending",
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                },
                 leadingIcon = {
-                    Icon(Icons.Default.Thermostat, contentDescription = null)
+                    Icon(Icons.Default.Thermostat, contentDescription = "Temperature Icon")
                 },
                 onClick = {
                     expanded = false
@@ -72,16 +90,30 @@ fun SortMenu(
                 }
             )
 
+
             DropdownMenuItem(
-                text = { Text("Temperature ↓") },
+                text = {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Temperature")
+                        Icon(
+                            Icons.Default.ArrowDownward,
+                            contentDescription = "Sort Descending",
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                },
                 leadingIcon = {
-                    Icon(Icons.Default.Thermostat, contentDescription = null)
+                    Icon(Icons.Default.Thermostat, contentDescription = "Temperature Icon")
                 },
                 onClick = {
                     expanded = false
                     onSortSelected(SortOption.TEMPERATURE_DESC)
                 }
             )
+
             DropdownMenuItem(
                 text = { Text("Wind") },
                 leadingIcon = {
