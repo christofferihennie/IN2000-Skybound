@@ -12,13 +12,13 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.FavoritesRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
-import no.uio.ifi.in2000.team_13.ignis.data.repository.sortRepository.SortRepository
 import no.uio.ifi.in2000.team_13.ignis.model.ForecastCategory
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortOption
+import no.uio.ifi.in2000.team_13.ignis.utils.sortOptions
 import javax.inject.Inject
 
 
@@ -94,7 +94,7 @@ class LaunchScreenViewModel @Inject constructor(
         _forecastState.value = _forecastState.value.copy(
             currentSortOption = option,
             sortedForecastsByCategory = _forecastState.value.forecastsByCategory.mapValues { (_, list) ->
-                SortRepository.sort(list, option)
+                sortOptions(list, option)
             }
         )
     }
@@ -126,7 +126,7 @@ class LaunchScreenViewModel @Inject constructor(
             }
 
             val sorted = categorized.mapValues { (_, list) ->
-                SortRepository.sort(list, _forecastState.value.currentSortOption)
+                sortOptions(list, _forecastState.value.currentSortOption)
             }
 
             _forecastState.value = ForecastState(
