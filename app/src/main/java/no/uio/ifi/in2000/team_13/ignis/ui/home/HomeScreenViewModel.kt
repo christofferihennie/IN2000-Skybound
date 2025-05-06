@@ -14,7 +14,6 @@ import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsReposit
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.sortRepository.SortRepository
 import no.uio.ifi.in2000.team_13.ignis.model.ForecastCategory
-import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.FavoritesWithLocation
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
@@ -42,6 +41,7 @@ class HomeScreenViewModel @Inject constructor(
         val forecastsMaybe: List<LaunchWindowForecast> = emptyList(),
         val forecastsDanger: List<LaunchWindowForecast> = emptyList()
     )
+
     data class ForecastState(
         val currentSortOption: SortOption = SortOption.DATE,
         val forecastsByCategory: Map<ForecastCategory, List<LaunchWindowForecast>> = emptyMap(),
@@ -51,26 +51,16 @@ class HomeScreenViewModel @Inject constructor(
     private val _favoriteForecastMetadata = MutableStateFlow<Map<Long, String>>(emptyMap())
     val favoriteForecastMetadata: StateFlow<Map<Long, String>> = _favoriteForecastMetadata
 
-
-
     private val _forecastState = MutableStateFlow(ForecastState())
     val forecastState: StateFlow<ForecastState> = _forecastState
-
 
     private val _uiState: MutableStateFlow<HomeScreenUiState> =
         MutableStateFlow(HomeScreenUiState())
 
     val uiState: StateFlow<HomeScreenUiState> = _uiState.asStateFlow()
 
-    suspend fun fetchLocation() {
-        val location: Location? = locationsRepository.getActiveLocation()
-
-        _uiState.update {
-            it.copy(
-                location = location
-            )
-        }
-
+    init {
+        loadFavoritesAndForecasts()
     }
 
     fun updateSortOption(option: SortOption) {
@@ -81,14 +71,10 @@ class HomeScreenViewModel @Inject constructor(
             }
         )
     }
+
     fun removeFavorite(forecast: LaunchWindowForecast) {
         viewModelScope.launch {
             val location = uiState.value.location ?: return@launch
-            val favorite = Favorites(
-                locationId = location.id,
-                launchWindow = forecast.fromTime.toEpochMilliseconds(),
-                launchWindowColor = "unknown" // placeholder
-            )
             favoritesRepository.removeFavoriteByFields(
                 location.id,
                 forecast.fromTime.toEpochMilliseconds()
@@ -155,7 +141,7 @@ class HomeScreenViewModel @Inject constructor(
                 SafetyCalculation.SafetyLevel.DANGER to ForecastCategory.DANGER
             )
 
-            for (forecast in favoriteForecasts) {
+            favoriteForecasts.forEach { forecast ->
                 val result = safetyCalculation.calculateSafetyLevel(
                     temperature = forecast.temperature.toDouble(),
                     humidity = forecast.humidity.toDouble(),
@@ -168,6 +154,7 @@ class HomeScreenViewModel @Inject constructor(
                     cloudCoverageMedium = forecast.cloudFractionMedium,
                     cloudCoverageHigh = forecast.cloudFractionHigh
                 )
+
                 val category = safetyLevelToCategory[result.safetyLevel] ?: ForecastCategory.WARNING
                 categorized.getOrPut(category) { mutableListOf() }.add(forecast)
             }
