@@ -3,6 +3,7 @@ package no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast
 import android.util.Log
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.get
 import io.ktor.client.request.headers
 import io.ktor.client.statement.HttpResponse
@@ -33,21 +34,26 @@ class IsobaricGribForecastDataSource @Inject constructor(
      * @throws FetchError If the API request fails with details about the failure
      */
     suspend fun fetchAvailableGribFiles(): List<AvailableGribFileResponse> {
-        var statusCode = 400
-
         return try {
             val response: HttpResponse = httpClient.get(_url)
-
-            statusCode = response.status.value
 
             val parsedResponse: List<AvailableGribFileResponse> = response.body()
             Log.d("IsobaricGribForecastDataSource", "Response: $parsedResponse")
 
             parsedResponse
-        } catch (e: Exception) {
+        } catch (e: ResponseException) {
+            val statusCode = e.response.status.value
+            Log.e("IsobaricGribForecastDataSource", "HTTP error: $statusCode, ${e.message}")
             throw FetchError(
                 "IsobaricGribForecastDataSource",
                 statusCode,
+                "Failed to fetch: ${e.message}"
+            )
+        } catch (e: Exception) {
+            Log.e("IsobaricGribForecastDataSource", "Unknown error: ${e.message}")
+            throw FetchError(
+                "IsobaricGribForecastDataSource",
+                -1,
                 "Failed to fetch: ${e.message}"
             )
         }
@@ -74,11 +80,19 @@ class IsobaricGribForecastDataSource @Inject constructor(
             val data: InputStream = response.body()
 
             storage.makeTempFile(data, gribData.updated, gribData.params.time)
-        } catch (e: Exception) {
-            Log.e("IsobaricGribForecastDataSource", e.message.toString())
+        } catch (e: ResponseException) {
+            val statusCode = e.response.status.value
+            Log.e("IsobaricGribForecastDataSource", "HTTP error: $statusCode, ${e.message}")
             throw FetchError(
                 "IsobaricGribForecastDataSource",
                 statusCode,
+                "Failed to fetch: ${e.message}"
+            )
+        } catch (e: Exception) {
+            Log.e("IsobaricGribForecastDataSource", "Unknown error: ${e.message}")
+            throw FetchError(
+                "IsobaricGribForecastDataSource",
+                -1,
                 "Failed to fetch: ${e.message}"
             )
         }

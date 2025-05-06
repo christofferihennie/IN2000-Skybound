@@ -3,6 +3,7 @@ package no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast
 import android.util.Log
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LocationForecastResponse
@@ -30,29 +31,21 @@ class LocationForecastDataSource @Inject constructor(
      * @throws FetchError if the request fails or the response cannot be processed.
      */
     suspend fun fetchNowForecast(lat: Double, lon: Double): LocationForecastResponse {
-        var statusCode = 400
-
-        return try {
+        try {
             val request: HttpResponse = httpClient.get(_baseURL) {
                 url {
                     parameters.append("lat", lat.toString())
                     parameters.append("lon", lon.toString())
                 }
             }
-
-            statusCode = request.status.value
-            val response: LocationForecastResponse = request.body()
-
-            Log.d("LocationForecastDataSource", "Response: $response")
-
-            response
-        } catch (exception: Exception) {
-            Log.e(
-                "LocationForecastDataSource",
-                "Error fetching locationCast: ${exception.message}"
-            )
-
-            throw FetchError("Now cast", statusCode, "Failed to fetch: ${exception.message}")
+            return request.body()
+        } catch (e: ResponseException) {
+            val statusCode = e.response.status.value
+            Log.e("LocationForecastDataSource", "HTTP error: $statusCode, ${e.message}")
+            throw FetchError("Now cast", statusCode, "Failed to fetch: ${e.message}")
+        } catch (e: Exception) {
+            Log.e("LocationForecastDataSource", "Unknown error: ${e.message}")
+            throw FetchError("Now cast", -1, "Failed to fetch: ${e.message}")
         }
     }
 }
