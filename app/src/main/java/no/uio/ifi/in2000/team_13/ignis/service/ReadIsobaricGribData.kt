@@ -2,7 +2,6 @@ package no.uio.ifi.in2000.team_13.ignis.service
 
 import android.util.Log
 import kotlinx.serialization.Serializable
-import ucar.nc2.dataset.CoordinateAxis1D
 import ucar.nc2.dt.grid.GeoGrid
 import ucar.nc2.dt.grid.GridDataset
 import ucar.unidata.geoloc.LatLonPoint
@@ -25,10 +24,8 @@ class ReadIsobaricGribData @Inject constructor() {
         val windU: Double?,
         val windV: Double?,
         val shearWind: Double?,
-        val windDirection: Double? = if (windU != null && windV != null) Math.toDegrees(
-            atan2(windU, windV)
-        ) else null,
-        val windSpeed: Double? = if (windU != null && windV != null) hypot(windU, windV) else null,
+        val windDirection: Double? = calculateWindDirection(windU, windV),
+        val windSpeed: Double? = calculateWindSpeed(windU, windV),
     )
 
     /**
@@ -138,14 +135,14 @@ class ReadIsobaricGribData @Inject constructor() {
                         lowerLevelHeight = estimateHeight(
                             pressureLevel = lowerLevel.pressureLevel,
                             temperature = lowerLevel.temperature,
-                            pressureAtGroundLevel = pressureAtGroundLevel
+                            groundPressure = pressureAtGroundLevel
                         ).toInt(),
                         upperLevelWindSpeed = upperLevel.windSpeed ?: 0.0,
                         upperLevelWindDirection = upperLevel.windDirection ?: 0.0,
                         upperLevelHeight = estimateHeight(
                             pressureLevel = upperLevel.pressureLevel,
                             temperature = upperLevel.temperature,
-                            pressureAtGroundLevel = pressureAtGroundLevel
+                            groundPressure = pressureAtGroundLevel
                         ).toInt()
                     )
 
@@ -234,16 +231,15 @@ class ReadIsobaricGribData @Inject constructor() {
      * @param levelIndex The index of the pressure level
      * @return The value at the specified location and level, or null if not available
      */
-    private fun getValueAtLocation(
+    fun getValueAtLocation(
         grid: GeoGrid, point: LatLonPoint, levelIndex: Int
     ): Double? {
-        try {
+        return try {
 
             // Check if the grid has a vertical dimension
             val hasVertical = grid.zDimension != null
             if (!hasVertical && levelIndex > 0)
-                return null
-            }
+                null
 
             val geoCS = grid.coordinateSystem
 
@@ -302,13 +298,13 @@ class ReadIsobaricGribData @Inject constructor() {
             val value =
                 grid.readDataSlice(timeIndex, vertLevel, dataIndex[1], dataIndex[0]).getDouble(0)
 
-            return value
+            value
         } catch (e: Exception) {
             Log.e(
                 "ReadIsobaricGribData",
                 "Error getting value from grid ${grid.name}: ${e.message}",
             )
-            return null
+            null
         }
     }
 }
