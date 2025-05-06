@@ -8,32 +8,77 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 
+/**
+ * Service for calculating safety levels based on weather parameters and user-specified thresholds.
+ * Provides methods to compute safety scores for various meteorological parameters and determine
+ * an overall safety level for a launch.
+ *
+ * @property weatherConditionsRepository Repository for retrieving user-specified weather conditions.
+ */
 class SafetyCalculation @Inject constructor(
     private val weatherConditionsRepository: WeatherConditionsRepository
 ) {
 
+    /**
+     * Enum representing the different weather parameters considered in the safety calculation.
+     */
     enum class Parameter {
         TEMPERATURE, WIND, WIND_GUST, HUMIDITY, PRECIPITATION, FOG, CLOUD_COVER_LOW, CLOUD_COVER_MEDIUM, CLOUD_COVER_HIGH, DEW_POINT
     }
 
+    /**
+     * Enum representing the safety level.
+     */
     enum class SafetyLevel {
         SAFE, WARNING, DANGER
     }
 
+    /**
+     * Result of the safety calculation, including the overall value, safety level, and cause of danger if any.
+     *
+     * @property value The overall safety score.
+     * @property safetyLevel The determined safety level.
+     * @property causeOfDanger The parameter causing danger, if applicable.
+     */
     data class SafetyResult(
         val value: Double, val safetyLevel: SafetyLevel, val causeOfDanger: CauseOfDanger?
     )
 
+    /**
+     * Describes the cause of danger in the safety calculation.
+     *
+     * @property value The parameter causing danger.
+     * @property safetyScore The safety score of the parameter.
+     * @property degreeOfDanger The degree of danger (1: low, 2: medium, 3: high).
+     */
     data class CauseOfDanger(
         val value: Parameter, val safetyScore: Double, val degreeOfDanger: Int
     )
 
+    /**
+     * Calculates a safety score using a power function, where lower values are safer.
+     *
+     * @param value The measured value.
+     * @param max The maximum acceptable value.
+     * @param power The exponent for the power function.
+     * @return The safety score (0-100).
+     */
     internal fun powerScore(value: Number, max: Number, power: Int = 2): Double = when {
         value.toDouble() <= 0.0 -> 100.0
         value.toDouble() >= max.toDouble() -> 0.0
         else -> 100.0 * (1 - (value.toDouble() / max.toDouble()).pow(power.toDouble()))
     }
 
+    /**
+     * Calculates a safety score using a Gaussian function centered on the ideal value.
+     *
+     * @param value The measured value.
+     * @param ideal The ideal value.
+     * @param min The minimum acceptable value.
+     * @param max The maximum acceptable value.
+     * @param kInput The steepness parameter for the Gaussian.
+     * @return The safety score (0-100).
+     */
     internal fun gaussianScore(
         value: Number, ideal: Number, min: Number, max: Number, kInput: Double = 3.0
     ): Double {
@@ -69,6 +114,13 @@ class SafetyCalculation @Inject constructor(
         }
     }
 
+    /**
+     * Calculates a safety score using exponential decay, where lower values safer.
+     *
+     * @param value The measured value.
+     * @param k The decay constant.
+     * @return The safety score (0-100).
+     */
     internal fun exponentialDecayScore(value: Number, k: Double = 1.0): Double {
         if (value.toDouble() == 0.0) return 100.0
         if (value.toDouble() < 0.0) return 0.0
@@ -80,6 +132,14 @@ class SafetyCalculation @Inject constructor(
         }
     }
 
+    /**
+     * Data class representing the score for a parameter, including weighting.
+     *
+     * @property safetyScore The calculated safety score.
+     * @property measurement The measured value.
+     * @property weight The weight of this parameter in the overall calculation.
+     * @property weightedSafetyScore The weighted safety score.
+     */
     data class Score(
         val safetyScore: Double,
         val measurement: Double,
@@ -87,6 +147,21 @@ class SafetyCalculation @Inject constructor(
         val weightedSafetyScore: Double = safetyScore * weight,
     )
 
+    /**
+     * Calculates the overall safety level based on provided weather parameters and user-specified thresholds.
+     *
+     * @param temperature The measured temperature (°C).
+     * @param humidity The measured relative humidity (%).
+     * @param windSpeed The measured wind speed (m/s).
+     * @param windSpeedOfGust The measured wind gust speed (m/s).
+     * @param precipitationAmount The measured precipitation amount (mm).
+     * @param fogFraction The measured fog fraction (%).
+     * @param dewPoint The measured dew point temperature (°C).
+     * @param cloudCoverageLow The measured low cloud coverage (%).
+     * @param cloudCoverageMedium The measured medium cloud coverage (%).
+     * @param cloudCoverageHigh The measured high cloud coverage (%).
+     * @return [SafetyResult] containing the overall safety score, safety level, and cause of danger if any.
+     */
     suspend fun calculateSafetyLevel(
         temperature: Double,
         humidity: Double,
@@ -400,7 +475,6 @@ class SafetyCalculation @Inject constructor(
             }
         }
 
-
         return if (safetyLevel == SafetyLevel.SAFE) {
             SafetyResult(
                 value = overallSafetyRating, safetyLevel = safetyLevel, causeOfDanger = null
@@ -423,3 +497,4 @@ class SafetyCalculation @Inject constructor(
         }
     }
 }
+

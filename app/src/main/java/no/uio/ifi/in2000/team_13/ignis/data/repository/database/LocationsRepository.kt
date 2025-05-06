@@ -7,10 +7,23 @@ import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.defaultLocation
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Repository for managing location entries in the local database.
+ * Provides methods to add, remove, update, and retrieve locations, including handling the active location.
+ *
+ * @property locationsDao Data access object for locations.
+ */
 @Singleton
 class LocationsRepository @Inject constructor(
     private val locationsDao: LocationsDao
 ) {
+    /**
+     * Retrieves all location entries from the database.
+     * If the database is empty, inserts a default location.
+     *
+     * @return List of [Location] objects.
+     * @throws Exception if fetching locations fails.
+     */
     suspend fun getAllLocations(): List<Location> {
         val allLocations = locationsDao.getAllLocations()
 
@@ -22,10 +35,27 @@ class LocationsRepository @Inject constructor(
 
     }
 
+    /**
+     * Adds a new location entry to the database.
+     *
+     * @param location The [Location] object to add.
+     */
     suspend fun addLocation(location: Location) = locationsDao.insertLocation(location)
 
+    /**
+     * Retrieves the currently active location from the database.
+     *
+     * @return The active [Location] object, or null if none is active.
+     */
     suspend fun getActiveLocation(): Location? = locationsDao.getActiveLocations().firstOrNull()
 
+    /**
+     * Sets the specified location as the active location.
+     * Deactivates any previously active location.
+     *
+     * @param newActiveLocation The [Location] object to set as active.
+     * @throws Exception if updating the active location fails.
+     */
     suspend fun setActiveLocation(newActiveLocation: Location) {
         locationsDao.getActiveLocations().forEach { activeLocation ->
             if (activeLocation.isActive) {
@@ -43,6 +73,11 @@ class LocationsRepository @Inject constructor(
         }
     }
 
+    /**
+     * Removes a location entry from the database.
+     *
+     * @param location The [Location] object to remove.
+     */
     suspend fun removeLocation(location: Location) {
         locationsDao.deleteLocation(location)
     }

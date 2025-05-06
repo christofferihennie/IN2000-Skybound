@@ -15,8 +15,24 @@ import kotlin.math.ln
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+/**
+ * Service for reading and processing isobaric GRIB meteorological data.
+ * Provides methods to extract temperature, wind, and wind shear at various pressure levels
+ * for a specific geographic location.
+ */
 class ReadIsobaricGribData @Inject constructor() {
 
+    /**
+     * Data class representing meteorological data at a specific pressure level.
+     *
+     * @property pressureLevel The pressure level in hPa.
+     * @property temperature The temperature at the pressure level in Kelvin.
+     * @property windU The U component of wind (zonal, m/s).
+     * @property windV The V component of wind (meridional, m/s).
+     * @property shearWind The wind shear rate (m/s per km) between this and the previous level.
+     * @property windDirection The wind direction in degrees (meteorological "from").
+     * @property windSpeed The wind speed in m/s.
+     */
     @Serializable
     data class MeteorologyData(
         val pressureLevel: Double,
@@ -29,30 +45,47 @@ class ReadIsobaricGribData @Inject constructor() {
     )
 
     /**
-     * Estimates the altitude based on pressure level, temperature, and ground level pressure.
-     * Uses the barometric formula to calculate the approximate height in meters.
-     *
-     * @param pressureLevel The pressure level in hPa
-     * @param temperature The temperature at the pressure level in Kelvin
-     * @param pressureAtGroundLevel The pressure at ground level in hPa
-     * @return The estimated height in meters
+     * Companion object containing constants and utility functions for wind calculations.
      */
     companion object {
         private const val GAS_CONSTANT = 8.31446
         private const val MOLAR_MASS_OF_AIR = 0.0289644
         private const val GRAVITATIONAL_ACCELERATION = 9.80665
 
+        /**
+         * Calculates the wind direction in degrees from U and V wind components.
+         *
+         * @param windU The U component of wind.
+         * @param windV The V component of wind.
+         * @return The wind direction in degrees, or null if inputs are null.
+         */
         fun calculateWindDirection(windU: Double?, windV: Double?): Double? {
             if (windU == null || windV == null) return null
             return Math.toDegrees(atan2(windU, windV))
         }
 
+        /**
+         * Calculates the wind speed from U and V wind components.
+         *
+         * @param windU The U component of wind.
+         * @param windV The V component of wind.
+         * @return The wind speed in m/s, or null if inputs are null.
+         */
         fun calculateWindSpeed(windU: Double?, windV: Double?): Double? {
             if (windU == null || windV == null) return null
             return hypot(windU, windV)
         }
     }
 
+    /**
+     * Estimates the altitude based on pressure level, temperature, and ground level pressure.
+     * Uses the barometric formula to calculate the approximate height in meters.
+     *
+     * @param pressureLevel The pressure level in hPa.
+     * @param temperature The temperature at the pressure level in Kelvin.
+     * @param groundPressure The pressure at ground level in hPa.
+     * @return The estimated height in meters.
+     */
     fun estimateHeight(
         pressureLevel: Double, temperature: Double, groundPressure: Double
     ): Double {
@@ -65,11 +98,11 @@ class ReadIsobaricGribData @Inject constructor() {
      * Reads meteorological data from a GRIB file for a specific location across all available
      * pressure levels.
      *
-     * @param gribFile The GRIB file to read data from
-     * @param lat Latitude of the location
-     * @param lon Longitude of the location
-     * @return List of meteorological data at each pressure level for the specified location
-     * @throws Exception If there is an error reading the GRIB file or processing the data
+     * @param gribFile The GRIB file to read data from.
+     * @param lat Latitude of the location.
+     * @param lon Longitude of the location.
+     * @return List of meteorological data at each pressure level for the specified location.
+     * @throws Exception If there is an error reading the GRIB file or processing the data.
      */
     fun readIsobaricGribFileForecastAtLocation(
         gribFile: File, lat: Double, lon: Double
@@ -159,13 +192,13 @@ class ReadIsobaricGribData @Inject constructor() {
     /**
      * Calculates the wind shear rate (m/s per km) between two levels.
      *
-     * @param lowerLevelWindSpeed Wind speed at lower level (m/s)
-     * @param lowerLevelWindDirection Wind direction at lower level (degrees, meteorological "from")
-     * @param lowerLevelHeight Height at lower level (meters)
-     * @param upperLevelWindSpeed Wind speed at upper level (m/s)
-     * @param upperLevelWindDirection Wind direction at upper level (degrees, meteorological "from")
-     * @param upperLevelHeight Height at upper level (meters)
-     * @return Shear rate in m/s per km
+     * @param lowerLevelWindSpeed Wind speed at lower level (m/s).
+     * @param lowerLevelWindDirection Wind direction at lower level (degrees, meteorological "from").
+     * @param lowerLevelHeight Height at lower level (meters).
+     * @param upperLevelWindSpeed Wind speed at upper level (m/s).
+     * @param upperLevelWindDirection Wind direction at upper level (degrees, meteorological "from").
+     * @param upperLevelHeight Height at upper level (meters).
+     * @return Shear rate in m/s per km.
      */
     fun calculateShearWind(
         lowerLevelWindSpeed: Double,
@@ -205,8 +238,8 @@ class ReadIsobaricGribData @Inject constructor() {
     /**
      * Extracts pressure levels from a GeoGrid.
      *
-     * @param grid The GeoGrid containing pressure level data
-     * @return List of pressure levels in hPa, or empty list if no pressure levels are found
+     * @param grid The GeoGrid containing pressure level data.
+     * @return List of pressure levels in hPa, or empty list if no pressure levels are found.
      */
     private fun getPressureLevels(grid: GeoGrid): List<Double> {
         return grid.coordinateSystem.verticalAxis?.let { verticalAxis ->
@@ -226,10 +259,10 @@ class ReadIsobaricGribData @Inject constructor() {
     /**
      * Retrieves a specific meteorological value at a given location and pressure level index.
      *
-     * @param grid The GeoGrid containing the meteorological data
-     * @param point The latitude/longitude point for which to retrieve data
-     * @param levelIndex The index of the pressure level
-     * @return The value at the specified location and level, or null if not available
+     * @param grid The GeoGrid containing the meteorological data.
+     * @param point The latitude/longitude point for which to retrieve data.
+     * @param levelIndex The index of the pressure level.
+     * @return The value at the specified location and level, or null if not available.
      */
     fun getValueAtLocation(
         grid: GeoGrid, point: LatLonPoint, levelIndex: Int
