@@ -15,16 +15,15 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.FavoritesRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
+import no.uio.ifi.in2000.team_13.ignis.data.repository.sortRepository.SortRepository
+import no.uio.ifi.in2000.team_13.ignis.model.ForecastCategory
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
-import no.uio.ifi.in2000.team_13.ignis.data.repository.sortRepository.SortRepository
-import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.FavoritesWithLocation
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.QuickViewForecast
 import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortOption
-
 import javax.inject.Inject
+
 
 @HiltViewModel
 class LaunchScreenViewModel @Inject constructor(
@@ -43,29 +42,28 @@ class LaunchScreenViewModel @Inject constructor(
         val forecastsDanger: List<LaunchWindowForecast> = emptyList()
     )
 
-    var currentSortOption by mutableStateOf(SortOption.DATE)
+    data class ForecastState(
+        val currentSortOption: SortOption = SortOption.DATE,
+        val forecastsByCategory: Map<ForecastCategory, List<LaunchWindowForecast>> = emptyMap(),
+        val sortedForecastsByCategory: Map<ForecastCategory, List<LaunchWindowForecast>> = emptyMap()
+    )
 
-    var sortedReady by mutableStateOf(emptyList<LaunchWindowForecast>())
-    var sortedMaybe by mutableStateOf(emptyList<LaunchWindowForecast>())
-    var sortedDanger by mutableStateOf(emptyList<LaunchWindowForecast>())
+    private val _forecastState = MutableStateFlow(ForecastState())
+    val forecastState: StateFlow<ForecastState> = _forecastState
 
-    var forecastsReady by mutableStateOf(emptyList<LaunchWindowForecast>())
-    var forecastsMaybe by mutableStateOf(emptyList<LaunchWindowForecast>())
-    var forecastsDanger by mutableStateOf(emptyList<LaunchWindowForecast>())
-
-    private val _uiState: MutableStateFlow<LaunchScreenUiState> =
-        MutableStateFlow(LaunchScreenUiState())
-
+    private val _uiState = MutableStateFlow(LaunchScreenUiState())
     val uiState: StateFlow<LaunchScreenUiState> = _uiState.asStateFlow()
+
+    private val _favoriteForecastMetadata = MutableStateFlow<Map<Long, String>>(emptyMap())
+    val favoriteForecastMetadata: StateFlow<Map<Long, String>> = _favoriteForecastMetadata
+
+    private val _favoriteTimestamps = MutableStateFlow<Set<Long>>(emptySet())
+    val favoriteTimestamps: StateFlow<Set<Long>> = _favoriteTimestamps
+
+    var defaultCategory = 0
 
     init {
         fetchQuickViewForecast()
-    }
-
-
-    fun sortCardsByValue(): List<LaunchWindowForecast> {
-        return SortRepository.sort(uiState.value.launchWindowForecast, currentSortOption)
-
     }
 
     fun fetchQuickViewForecast() {
@@ -80,7 +78,7 @@ class LaunchScreenViewModel @Inject constructor(
                         lat = location?.latitude ?: 0.0,
                         lon = location?.longitude ?: 0.0
                     )
-                sortFavoritesIntoCategories(launchWindowForecast)
+                categorizeAndSort(launchWindowForecast)
 
                 _uiState.update {
                     it.copy(
@@ -96,77 +94,56 @@ class LaunchScreenViewModel @Inject constructor(
         }
     }
 
-    fun applySorting() {
-        sortedReady = SortRepository.sort(forecastsReady, currentSortOption)
-        sortedMaybe = SortRepository.sort(forecastsMaybe, currentSortOption)
-        sortedDanger = SortRepository.sort(forecastsDanger, currentSortOption)
+    fun updateSortOption(option: SortOption) {
+        _forecastState.value = _forecastState.value.copy(
+            currentSortOption = option,
+            sortedForecastsByCategory = _forecastState.value.forecastsByCategory.mapValues { (_, list) ->
+                SortRepository.sort(list, option)
+            }
+        )
     }
 
-    fun sortFavoritesIntoCategories(
-        allForecasts: List<LaunchWindowForecast>
 
-    ) {
+    private fun categorizeAndSort(forecasts: List<LaunchWindowForecast>) {
         viewModelScope.launch {
+            val categorized = mutableMapOf<ForecastCategory, MutableList<LaunchWindowForecast>>()
+            val safetyLevelToCategory = mapOf(
+                SafetyCalculation.SafetyLevel.SAFE to ForecastCategory.SAFE,
+                SafetyCalculation.SafetyLevel.WARNING to ForecastCategory.WARNING,
+                SafetyCalculation.SafetyLevel.DANGER to ForecastCategory.DANGER
+            )
 
-
-            val ready = mutableListOf<LaunchWindowForecast>()
-            val maybe = mutableListOf<LaunchWindowForecast>()
-            val danger = mutableListOf<LaunchWindowForecast>()
-
-            for (forecast in allForecasts) {
-                val safetyResult = safetyCalculation.calculateSafetyLevel(
+            for (forecast in forecasts) {
+                val result = safetyCalculation.calculateSafetyLevel(
                     temperature = forecast.temperature.toDouble(),
                     humidity = forecast.humidity.toDouble(),
                     windSpeed = forecast.windStrength.toDouble(),
                     windSpeedOfGust = forecast.windGustStrength.toDouble(),
                     precipitationAmount = forecast.precipitationAmount,
-                    fogFraction = forecast.fogFraction ?: 0.0,
-                    dewPoint = forecast.dewPoint ?: 0.0,
-                    cloudFraction = forecast.cloudFraction ?: 0.0,
-                    mode = SafetyCalculation.LaunchMode.TEST
+                    fogFraction = forecast.fogFraction,
+                    dewPoint = forecast.dewPoint,
+                    cloudCoverageLow = forecast.cloudFractionLow,
+                    cloudCoverageMedium = forecast.cloudFractionMedium,
+                    cloudCoverageHigh = forecast.cloudFractionHigh
                 )
-                Log.d("SafetyCheck", "Forecast ${forecast.fromTime}: ${safetyResult.safetyLevel}, score: ${safetyResult.value}, cause: ${safetyResult.causeOfDanger}")
-
-                when (safetyResult.safetyLevel) {
-                    SafetyCalculation.SafetyLevel.SAFE -> ready.add(forecast)
-                    SafetyCalculation.SafetyLevel.WARNING -> maybe.add(forecast)
-                    SafetyCalculation.SafetyLevel.DANGER -> danger.add(forecast)
-                }
+                val category = safetyLevelToCategory[result.safetyLevel] ?: ForecastCategory.WARNING
+                categorized.getOrPut(category) { mutableListOf() }.add(forecast)
             }
 
-            forecastsReady = ready
-            forecastsMaybe = maybe
-            forecastsDanger = danger
-
-            _uiState.update {
-                it.copy(
-                    forecastsReady = forecastsReady,
-                    forecastsMaybe = forecastsMaybe,
-                    forecastsDanger = forecastsDanger
-                )
+            val sorted = categorized.mapValues { (_, list) ->
+                SortRepository.sort(list, _forecastState.value.currentSortOption)
             }
-            applySorting()
-        }
-    }
 
-    fun addToFavorites(forecast: LaunchWindowForecast) {
-        viewModelScope.launch {
-            val location = uiState.value.location ?: return@launch
-
-            val favorite = Favorites(
-                locationId = location.id,
-                launchWindow = forecast.fromTime.toEpochMilliseconds(),
-                launchWindowColor = "green"
+            _forecastState.value = ForecastState(
+                currentSortOption = _forecastState.value.currentSortOption,
+                forecastsByCategory = categorized,
+                sortedForecastsByCategory = sorted
             )
-            favoritesRepository.addFavorite(favorite)
         }
-
     }
-
-    var favoriteTimestamps by mutableStateOf(setOf<Long>())
 
     fun isFavorited(forecast: LaunchWindowForecast): Boolean {
-        return favoriteTimestamps.contains(forecast.fromTime.toEpochMilliseconds())
+        return _favoriteTimestamps.value.contains(forecast.fromTime.toEpochMilliseconds())
     }
 
     fun toggleFavorite(forecast: LaunchWindowForecast) {
@@ -174,30 +151,41 @@ class LaunchScreenViewModel @Inject constructor(
             val location = uiState.value.location ?: return@launch
             val timestamp = forecast.fromTime.toEpochMilliseconds()
 
-            val favorite = Favorites(
-                locationId = location.id,
-                launchWindow = timestamp,
-                launchWindowColor = "pending"
-            )
-
-            if (favoriteTimestamps.contains(timestamp)) {
+            if (_favoriteTimestamps.value.contains(timestamp)) {
                 favoritesRepository.removeFavoriteByFields(location.id, timestamp)
-                favoriteTimestamps = favoriteTimestamps - timestamp
             } else {
+                val result = safetyCalculation.calculateSafetyLevel(
+                    temperature = forecast.temperature.toDouble(),
+                    humidity = forecast.humidity.toDouble(),
+                    windSpeed = forecast.windStrength.toDouble(),
+                    windSpeedOfGust = forecast.windGustStrength.toDouble(),
+                    precipitationAmount = forecast.precipitationAmount,
+                    fogFraction = forecast.fogFraction,
+                    dewPoint = forecast.dewPoint,
+                    cloudCoverageLow = forecast.cloudFractionLow,
+                    cloudCoverageMedium = forecast.cloudFractionMedium,
+                    cloudCoverageHigh = forecast.cloudFractionHigh
+                )
+
+                val favorite = Favorites(
+                    locationId = location.id,
+                    launchWindow = timestamp,
+                    launchWindowColor = result.safetyLevel.name
+                )
+
                 favoritesRepository.addFavoriteIfNotExists(favorite)
-                favoriteTimestamps = favoriteTimestamps + timestamp
             }
+
             loadFavorites()
         }
     }
 
+
     fun loadFavorites() {
         viewModelScope.launch {
             val allFavorites = favoritesRepository.getAllFavorites()
-            favoriteTimestamps = allFavorites
-                .flatMap { it.favorites }
-                .map { it.launchWindow }
-                .toSet()
+            _favoriteTimestamps.value = allFavorites.flatMap { it.favorites }.map { it.launchWindow }.toSet()
+            _favoriteForecastMetadata.value = allFavorites.flatMap { it.favorites }.associate { it.launchWindow to it.launchWindowColor }
         }
     }
 

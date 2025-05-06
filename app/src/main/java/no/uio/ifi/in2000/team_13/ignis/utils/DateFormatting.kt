@@ -13,38 +13,36 @@ import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.toLocalDateTime
 
+private fun Instant.toLocalDateTime(): LocalDateTime =
+    toLocalDateTime(TimeZone.currentSystemDefault())
 
-fun fullLocalDateAndTime(instant: Instant): String {
-    val dateTimeFormat: DateTimeFormat<LocalDateTime> =
-        LocalDateTime.Format { byUnicodePattern("dd.MM - HH:mm") }
-    return dateTimeFormat.format(instant.toLocalDateTime(TimeZone.currentSystemDefault()))
+private fun LocalDateTime.format(formatter: DateTimeFormat<LocalDateTime>): String =
+    formatter.format(this)
+
+private fun formatInstant(instant: Instant, pattern: String): String {
+    val formatter = LocalDateTime.Format { byUnicodePattern(pattern) }
+    return instant.toLocalDateTime().format(formatter)
 }
 
+fun fullLocalDateAndTime(instant: Instant): String =
+    formatInstant(instant, "dd.MM - HH:mm")
+
 fun fullLocalDateRange(from: Instant, to: Instant): String {
-    val fromDateTimeFormat: DateTimeFormat<LocalDateTime> =
-        LocalDateTime.Format { byUnicodePattern("dd.MM HH:mm") }
-    val toDateTimeFormat: DateTimeFormat<LocalDateTime> =
-        LocalDateTime.Format { byUnicodePattern("HH:mm") }
-    val fromDate = fromDateTimeFormat.format(from.toLocalDateTime(TimeZone.currentSystemDefault()))
-    val toDate = toDateTimeFormat.format(to.toLocalDateTime(TimeZone.currentSystemDefault()))
+    val fromDate = formatInstant(from, "dd.MM HH:mm")
+    val toDate = formatInstant(to, "HH:mm")
     return "$fromDate - $toDate"
 }
 
-fun justLocalTime(instant: Instant): String {
-    return instant.toLocalDateTime(TimeZone.currentSystemDefault()).time.toString()
-}
+fun justLocalTime(instant: Instant): String =
+    formatInstant(instant, "HH:mm")
 
-fun justLocalDate(instant: Instant): String {
-    return instant.toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
-}
+fun justLocalDate(instant: Instant): String =
+    formatInstant(instant, "yyyy-MM-dd")
+
 
 fun justLocalDayMonth(instant: Instant): String {
-    val dayMonthFormatter: DateTimeFormat<LocalDate> =
-        LocalDate.Format { byUnicodePattern("dd.MM") }
-    val localDate = instant
-        .toLocalDateTime(TimeZone.currentSystemDefault())
-        .date
-    return dayMonthFormatter.format(localDate)
+    val formatter = LocalDate.Format { byUnicodePattern("dd.MM") }
+    return instant.toLocalDateTime().date.format(formatter)
 }
 
 fun fullLocalDateEuFormat(instant: Instant): String {
@@ -62,9 +60,9 @@ fun localDateWithMonth(instant: Instant): String {
         "July", "August", "September", "October", "November", "December"
     )
 
-    val localDate: LocalDate = instant.toLocalDateTime(TimeZone.currentSystemDefault()).date
-    val day: String = localDate.dayOfMonth.toString()
+    val localDate: LocalDateTime = instant.toLocalDateTime(TimeZone.currentSystemDefault())
+    val day: String = localDate.dayOfMonth.toString().padStart(2, '0')
     val month: String = months[localDate.monthNumber - 1]
 
-    return "${day.padStart(2, '0')}. $month"
+    return "$day. $month"
 }

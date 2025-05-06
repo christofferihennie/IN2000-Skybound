@@ -31,8 +31,8 @@ fun PercentageSlider(
     val interactionSource = remember { MutableInteractionSource() }
     val thumbColors = SliderDefaults.colors(
         thumbColor = MaterialTheme.colorScheme.secondary,
-        activeTrackColor = IgnisTheme.colors.safe,
-        inactiveTrackColor = IgnisTheme.colors.danger
+        activeTrackColor = MaterialTheme.colorScheme.primary,
+        inactiveTrackColor = MaterialTheme.colorScheme.primaryContainer
     )
 
     Column {

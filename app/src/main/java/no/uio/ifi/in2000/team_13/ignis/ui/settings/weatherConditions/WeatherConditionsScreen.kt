@@ -4,19 +4,21 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastRoundToInt
 import androidx.hilt.navigation.compose.hiltViewModel
+import no.uio.ifi.in2000.team_13.ignis.LocalSnackbarHostState
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.inputs.PercentageSlider
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.inputs.TemperatureRange
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.inputs.TemperatureSlider
@@ -25,6 +27,16 @@ import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.inputs.Wind
 @Composable
 fun WeatherConditionsScreen(viewModel: WeatherConditionsViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsState()
+    val snackbarHostState = LocalSnackbarHostState.current
+
+    LaunchedEffect(uiState.error) {
+        if (uiState.error != null) {
+            snackbarHostState.showSnackbar(
+                message = uiState.error!!,
+                actionLabel = "OK"
+            )
+        }
+    }
 
     Column(
         Modifier
@@ -45,16 +57,12 @@ fun WeatherConditionsScreen(viewModel: WeatherConditionsViewModel = hiltViewMode
                 CircularProgressIndicator()
             }
 
-            uiState.error != null -> {
-                Text("Error: ${uiState.error}")
-            }
-
             uiState.data == null -> {
                 Text("No data available.")
             }
 
             else -> {
-                WeatherConditionsInputs(viewModel = viewModel)
+                WeatherConditionsInputs()
             }
         }
     }
@@ -71,7 +79,7 @@ fun WeatherConditionsInputs(
     val minTemperature = -25f
     val maxWind = 30f
 
-    val scrollState = rememberScrollState()
+    val scrollState = viewModel.scrollState.collectAsState().value
 
     Column(
         modifier
@@ -162,12 +170,41 @@ fun WeatherConditionsInputs(
             )
         }
         HorizontalDivider(Modifier.padding(vertical = 16.dp))
-        PercentageSlider(uiState.data!!.maxSightPercentage.toFloat(), "sight") {
+        PercentageSlider(
+            uiState.data!!.maxCloudCoverageLowPercentage.toFloat(),
+            "cloud coverage low"
+        ) {
             viewModel.updateWeatherConditions(
                 uiState.data!!.copy(
-                    maxSightPercentage = it.toInt()
+                    maxCloudCoverageLowPercentage = it.toInt()
                 )
             )
+        }
+        HorizontalDivider(Modifier.padding(vertical = 16.dp))
+        PercentageSlider(
+            uiState.data!!.maxCloudCoverageMediumPercentage.toFloat(),
+            "cloud coverage medium"
+        ) {
+            viewModel.updateWeatherConditions(
+                uiState.data!!.copy(
+                    maxCloudCoverageMediumPercentage = it.toInt()
+                )
+            )
+        }
+        HorizontalDivider(Modifier.padding(vertical = 16.dp))
+        PercentageSlider(
+            uiState.data!!.maxCloudCoverageHighPercentage.toFloat(),
+            "cloud coverage high"
+        ) {
+            viewModel.updateWeatherConditions(
+                uiState.data!!.copy(
+                    maxCloudCoverageHighPercentage = it.toInt()
+                )
+            )
+        }
+        HorizontalDivider(Modifier.padding(vertical = 16.dp))
+        OutlinedButton(onClick = { viewModel.resetWeatherConditions() }) {
+            Text("Reset to default values")
         }
     }
 }

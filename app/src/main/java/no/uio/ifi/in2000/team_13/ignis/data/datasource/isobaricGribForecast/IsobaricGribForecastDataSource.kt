@@ -1,26 +1,68 @@
 package no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast
 
-import android.content.Context
 import android.util.Log
-import dagger.hilt.android.qualifiers.ApplicationContext
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.headers
-import kotlinx.datetime.Clock
-import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.responseModel.AvailableGribFileResponse
+import io.ktor.client.statement.HttpResponse
+import no.uio.ifi.in2000.team_13.ignis.model.isobaricGribForecast.AvailableGribFileResponse
+import no.uio.ifi.in2000.team_13.ignis.service.GribFilesStorage
 import no.uio.ifi.in2000.team_13.ignis.utils.FetchError
 import java.io.File
-import java.io.FileOutputStream
 import java.io.InputStream
 import javax.inject.Inject
 
+/**
+ * Data source for fetching isobaric GRIB forecast data from the MET API.
+ * Provides functionality to retrieve available GRIB files and download specific GRIB file data.
+ *
+ * @property httpClient The HTTP client used for making API requests
+ * @property storage The storage service for handling temporary GRIB files
+ */
 class IsobaricGribForecastDataSource @Inject constructor(
-    @ApplicationContext private val context: Context, private val httpClient: HttpClient
+    private val httpClient: HttpClient, private val storage: GribFilesStorage,
 ) {
+    private var _url: String =
+        "https://api.met.no/weatherapi/isobaricgrib/1.0/available.json?type=grib2&area=southern_norway"
 
+    /**
+     * Fetches a list of available GRIB files from the MET API.
+     *
+     * @return A list of AvailableGribFileResponse objects containing metadata about available GRIB files
+     * @throws FetchError If the API request fails with details about the failure
+     */
+    suspend fun fetchAvailableGribFiles(): List<AvailableGribFileResponse> {
+        var statusCode = 400
+
+        return try {
+            val response: HttpResponse = httpClient.get(_url)
+
+            statusCode = response.status.value
+
+            val parsedResponse: List<AvailableGribFileResponse> = response.body()
+            Log.d("IsobaricGribForecastDataSource", "Response: $parsedResponse")
+
+            parsedResponse
+        } catch (e: Exception) {
+            throw FetchError(
+                "IsobaricGribForecastDataSource",
+                statusCode,
+                "Failed to fetch: ${e.message}"
+            )
+        }
+    }
+
+    /**
+     * Downloads a specific GRIB file based on the provided metadata.
+     *
+     * @param gribData The metadata of the GRIB file to download, including URI and time information
+     * @return A File object containing the downloaded GRIB data
+     * @throws FetchError If the download fails with details about the failure
+     */
     suspend fun fetchGribFileData(gribData: AvailableGribFileResponse): File {
-        var statusCode: Int = 400
+        var statusCode = 400
+
         return try {
             val response = httpClient.get(gribData.uri) {
                 headers {
@@ -31,27 +73,14 @@ class IsobaricGribForecastDataSource @Inject constructor(
 
             val data: InputStream = response.body()
 
-            makeTempFile(data)
+            storage.makeTempFile(data, gribData.updated, gribData.params.time)
         } catch (e: Exception) {
-            Log.e("Isobaricgrib", e.message.toString())
-            throw FetchError("Isobaricgrib", statusCode, "Failed to fetch: ${e.message}")
-        }
-    }
-
-    private fun makeTempFile(data: InputStream): File {
-        return try {
-            val fileName = "gribData_" + Clock.System.toString()
-
-            val gribFile = File.createTempFile(fileName, ".grib2", context.cacheDir)
-
-            FileOutputStream(gribFile).use { outputStream ->
-                data.copyTo(outputStream)
-            }
-
-            gribFile
-        } catch (e: Exception) {
-            Log.e("IsobaricgribDataSource", e.message.toString())
-            throw Exception(e)
+            Log.e("IsobaricGribForecastDataSource", e.message.toString())
+            throw FetchError(
+                "IsobaricGribForecastDataSource",
+                statusCode,
+                "Failed to fetch: ${e.message}"
+            )
         }
     }
 }

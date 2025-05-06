@@ -16,7 +16,6 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.internal.StabilityInferred
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -40,8 +39,8 @@ fun TemperatureRange(
     val endInteractionSource = remember { MutableInteractionSource() }
     val startThumbAndTrackColors = SliderDefaults.colors(
         thumbColor = MaterialTheme.colorScheme.secondary,
-        activeTrackColor = IgnisTheme.colors.safe,
-        inactiveTrackColor = IgnisTheme.colors.danger
+        activeTrackColor = MaterialTheme.colorScheme.primary,
+        inactiveTrackColor = MaterialTheme.colorScheme.primaryContainer
     )
     val endThumbColors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.secondary)
 
@@ -123,7 +122,10 @@ fun TemperatureRange(
 fun PreviewTemperatureRange() {
     IgnisTheme {
         TemperatureRange(
-            minTemp = -10f, maxTemp = 35f, "Select minimum and maximum temperature", initialValues = Pair(5, 25)
+            minTemp = -10f,
+            maxTemp = 35f,
+            "Select minimum and maximum temperature",
+            initialValues = Pair(5, 25)
         ) { min, max ->
             Log.d("TemperatureRange", "Min: $min, Max: $max")
         }

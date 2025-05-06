@@ -20,6 +20,7 @@ class ContactInformationViewModel @Inject constructor(private val contactInforma
     data class ContactInformationUiState(
         val contactInformation: List<ContactInformation> = emptyList(),
         val error: String? = null,
+        val isSuccessful: Boolean = false,
         val isLoading: Boolean = false
     )
 
@@ -57,16 +58,14 @@ class ContactInformationViewModel @Inject constructor(private val contactInforma
                 ) {
                     Log.e(
                         "ContactInformationViewModel",
-                        "Email ${!email.matches(Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"))}"
+                        "Email ${email.matches(Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"))}"
                     )
                     Log.e(
                         "ContactInformationViewModel",
-                        "Phone ${!phone.matches(Regex("^(\\+\\d{2,3})?\\d{8}$"))}"
+                        "Phone ${phone.matches(Regex("^(\\+\\d{2,3})?\\d{8}$"))}"
                     )
-                    _uiState.value = ContactInformationUiState(
-                        error = "Email or Phone number is not valid",
-                    )
-                    return@launch
+
+                    throw Exception("Email or Phone number is not valid")
                 }
 
                 val newContactInformation = ContactInformation(
@@ -79,15 +78,18 @@ class ContactInformationViewModel @Inject constructor(private val contactInforma
                 _uiState.update {
                     it.copy(
                         contactInformation = updatedContactInformation,
+                        isSuccessful = true
                     )
                 }
             } catch (e: Exception) {
-                _uiState.value = ContactInformationUiState(
-                    error = e.message,
-                )
+                _uiState.update { it.copy(error = e.message, isSuccessful = false) }
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }
         }
+    }
+
+    fun resetSuccessful() {
+        _uiState.update { it.copy(isSuccessful = false) }
     }
 }
