@@ -20,8 +20,7 @@ import no.uio.ifi.in2000.team_13.ignis.utils.justTwoDecimals
 @Composable
 fun GribForecastCard(data: IsobaricGribForecastData, modifier: Modifier) {
     Row(
-        modifier
-            .fillMaxWidth(),
+        modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(15.dp)
     )
     {

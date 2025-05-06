@@ -121,7 +121,7 @@ class ReadIsobaricGribData @Inject constructor() {
 
                 // Calculate shear wind for each level
                 forecastData.forEachIndexed { index, data ->
-                    if (index == 0) return@forEachIndexed;
+                    if (index == 0) return@forEachIndexed
 
                     val lowerLevel = forecastData[index - 1]
                     val upperLevel = data

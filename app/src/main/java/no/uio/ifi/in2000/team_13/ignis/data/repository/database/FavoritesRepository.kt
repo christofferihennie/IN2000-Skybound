@@ -20,13 +20,4 @@ class FavoritesRepository @Inject constructor(private val favoritesDao: Favorite
             favoritesDao.insertFavorite(favorite)
         }
     }
-
-
-    suspend fun getAllFavoritesByLocationId(locationId: Long) =
-        favoritesDao.getFavoritesByLocationId(locationId)
-
-    suspend fun addFavorite(favorite: Favorites) = favoritesDao.insertFavorite(favorite)
-
-    suspend fun removeFavorite(favorite: Favorites) =
-        favoritesDao.deleteFavorite(favorite)
 }

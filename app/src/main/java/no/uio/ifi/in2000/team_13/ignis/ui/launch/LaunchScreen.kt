@@ -85,7 +85,6 @@ fun LaunchScreen(
         viewModel.loadFavorites()
     }
 
-
     Column(
         modifier
             .fillMaxSize()

@@ -42,7 +42,6 @@ import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateRange
 
 @Composable
 fun WeatherSummaryCard(
-    modifier: Modifier = Modifier,
     data: LaunchWindowForecast,
     navigateToDetails: (Instant) -> Unit,
     onFavoriteClick: ((LaunchWindowForecast) -> Unit)? = null,
@@ -53,9 +52,8 @@ fun WeatherSummaryCard(
 
 ) {
     val showDialog = remember { mutableStateOf(false) }
-    val hasWarning = showWarning && previousCategory != null &&
-            previousCategory != currentCategory &&
-            previousCategory != "pending"
+    val hasWarning =
+        showWarning && previousCategory != null && previousCategory != currentCategory && previousCategory != "pending"
 
     if (showDialog.value) {
         AlertDialog(
@@ -66,19 +64,16 @@ fun WeatherSummaryCard(
                 TextButton(onClick = { showDialog.value = false }) {
                     Text("OK")
                 }
-            }
-        )
+            })
     }
+
     val context = LocalContext.current
     val resourceId = context.resources.getIdentifier(
         data.symbolCode, "drawable", context.packageName
     )
 
     val forecastDetails = listOf(
-        "${data.temperature}°C",
-        "${data.precipitationAmount}mm",
-        "${data.windStrength}m/s",
-        "NW"
+        "${data.temperature}°C", "${data.precipitationAmount}mm", "${data.windStrength}m/s", "NW"
     )
 
     Card(
@@ -96,10 +91,8 @@ fun WeatherSummaryCard(
                         .align(Alignment.TopEnd)
                         .padding(8.dp)
                         .size(20.dp)
-                        .clickable { showDialog.value = true }
-                )
+                        .clickable { showDialog.value = true })
             }
-
 
             Row(
                 modifier = Modifier
@@ -113,19 +106,16 @@ fun WeatherSummaryCard(
                         .size(32.dp)
                         .clickable(
                             enabled = onFavoriteClick != null,
-                            onClick = { onFavoriteClick?.invoke(data) }
-                        ),
+                            onClick = { onFavoriteClick?.invoke(data) }),
                     imageVector = if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
                     tint = if (isFavorite) IgnisTheme.colors.favoriteYellow else Color.Gray,
                     contentDescription = if (isFavorite) "Favorited" else "Mark as Favorite"
                 )
 
-
                 Spacer(modifier = Modifier.width(16.dp))
 
                 Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -151,7 +141,6 @@ fun WeatherSummaryCard(
                             tint = Color.Unspecified
                         )
 
-
                         Spacer(modifier = Modifier.weight(1f))
                         forecastDetails.forEach { text ->
                             Spacer(modifier = Modifier.weight(1f))
@@ -164,13 +153,11 @@ fun WeatherSummaryCard(
                     }
                 }
 
-
                 Spacer(modifier = Modifier.width(16.dp))
                 IconButton(onClick = {}) {
                     Icon(Icons.Filled.ChevronRight, contentDescription = "More info")
                 }
             }
-
         }
     }
 }
@@ -193,10 +180,10 @@ fun DailyWeatherCardPreview() {
             cloudFractionLow = 3.0,
             cloudFractionMedium = 4.0,
             cloudFractionHigh = 5.0
-        ), navigateToDetails = {},
+        ),
+        navigateToDetails = {},
         onFavoriteClick = {},
         isFavorite = true,
-        modifier = Modifier,
         previousCategory = "green",
         currentCategory = "danger"
     )

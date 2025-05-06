@@ -22,18 +22,15 @@ import no.uio.ifi.in2000.team_13.ignis.utils.getCompassBearing
 
 
 @Composable
-fun WindIcon(modifier: Modifier = Modifier, degrees: Float, dpSize: TextUnit) {
+fun WindIcon(degrees: Float, dpSize: TextUnit) {
     Column(
-        modifier = Modifier
-            .wrapContentHeight(),
+        modifier = Modifier.wrapContentHeight(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
         Text(
-            text = getCompassBearing(degrees),
-            style = TextStyle(
-                fontSize = 12.sp,
-                lineHeight = 12.sp,
+            text = getCompassBearing(degrees), style = TextStyle(
+                fontSize = 12.sp, lineHeight = 12.sp,
                 // remove default padding between text and Icon
                 platformStyle = PlatformTextStyle(includeFontPadding = false)
             )

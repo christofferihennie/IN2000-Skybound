@@ -1,10 +1,8 @@
 package no.uio.ifi.in2000.team_13.ignis.data.repository.sortRepository
 
 
-
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortOption
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.QuickViewForecast
 
 object SortRepository {
     fun sort(

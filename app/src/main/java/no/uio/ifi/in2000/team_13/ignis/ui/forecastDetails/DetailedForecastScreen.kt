@@ -36,8 +36,7 @@ import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 
 @Composable
 fun TestingDetailedForecastScreen(
-    time: Instant,
-    viewModel: DetailedForecastViewModel = hiltViewModel()
+    time: Instant, viewModel: DetailedForecastViewModel = hiltViewModel()
 ) {
     val state: DetailedForecastViewModel.DetailedForecastUiState =
         viewModel.uiState.collectAsState().value

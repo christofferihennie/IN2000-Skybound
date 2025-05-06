@@ -74,8 +74,7 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
                 val averageGustStrength: Int = if (gustData.isNotEmpty()) {
                     gustData.average().roundToInt()
 
-                }
-                else {
+                } else {
                     averageWindStrength
                 }
                 val averageFogFraction: Double = sortedGroupData.mapNotNull {
@@ -89,7 +88,6 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
                 val averageCloudFraction: Double = sortedGroupData.mapNotNull {
                     it.data.instant.details.cloudAreaFraction
                 }.average()
-
 
                 val groupSymbolCode =
                     sortedGroupData.firstOrNull()?.data?.next6Hours?.summary?.symbolCode

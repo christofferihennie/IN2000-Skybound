@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.home
 
-import no.uio.ifi.in2000.team_13.ignis.ui.components.WeatherSummaryCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,13 +17,13 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
+import no.uio.ifi.in2000.team_13.ignis.ui.components.WeatherSummaryCard
 
 @Composable
 fun LaunchCategory(
     title: String,
     backgroundColor: Color,
     forecasts: List<LaunchWindowForecast>,
-    favorites: List<Favorites>,
     favoriteMetadata: Map<Long, String>,
     onFavoriteClick: (LaunchWindowForecast) -> Unit,
     detailedForecastNavigation: (Instant) -> Unit,
@@ -75,7 +74,7 @@ fun titleToCategory(title: String): String = when (title) {
 @Preview(showBackground = true)
 @Composable
 fun LaunchCategoryPreview() {
-    val now = Clock.System.now()
+    Clock.System.now()
 
     val dummyForecasts = List(3) { i ->
         LaunchWindowForecast(
@@ -113,7 +112,6 @@ fun LaunchCategoryPreview() {
         forecasts = dummyForecasts,
         onFavoriteClick = {},
         detailedForecastNavigation = {},
-        favorites = dummyFavorites,
         favoriteMetadata = dummyMetadata
     )
 }

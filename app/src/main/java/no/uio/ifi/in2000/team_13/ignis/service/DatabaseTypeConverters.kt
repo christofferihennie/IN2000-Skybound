@@ -5,10 +5,8 @@ import kotlinx.datetime.Instant
 
 class DatabaseTypeConverters {
     @TypeConverter
-    fun fromInstantToLong(value: Instant): Long =
-        value.toEpochMilliseconds()
+    fun fromInstantToLong(value: Instant): Long = value.toEpochMilliseconds()
 
     @TypeConverter
-    fun fromLongToInstant(value: Long): Instant =
-        Instant.fromEpochMilliseconds(value)
+    fun fromLongToInstant(value: Long): Instant = Instant.fromEpochMilliseconds(value)
 }

@@ -21,6 +21,7 @@ import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortOption
 import javax.inject.Inject
 
+
 @HiltViewModel
 class HomeScreenViewModel @Inject constructor(
     private val locationsRepository: LocationsRepository,
@@ -68,16 +69,14 @@ class HomeScreenViewModel @Inject constructor(
             currentSortOption = option,
             sortedForecastsByCategory = forecastState.value.forecastsByCategory.mapValues { (_, list) ->
                 SortRepository.sort(list, option)
-            }
-        )
+            })
     }
 
     fun removeFavorite(forecast: LaunchWindowForecast) {
         viewModelScope.launch {
             val location = uiState.value.location ?: return@launch
             favoritesRepository.removeFavoriteByFields(
-                location.id,
-                forecast.fromTime.toEpochMilliseconds()
+                location.id, forecast.fromTime.toEpochMilliseconds()
             )
             loadFavoritesAndForecasts()
         }
@@ -91,21 +90,17 @@ class HomeScreenViewModel @Inject constructor(
                 val location = locationsRepository.getActiveLocation() ?: return@launch
 
                 val forecasts = locationForecastRepository.getLaunchWindowsGroupedBy4Hours(
-                    lat = location.latitude,
-                    lon = location.longitude
+                    lat = location.latitude, lon = location.longitude
                 )
 
                 val favorites = favoritesRepository.getAllFavorites()
 
-                _favoriteForecastMetadata.value = favorites
-                    .flatMap { it.favorites }
+                _favoriteForecastMetadata.value = favorites.flatMap { it.favorites }
                     .associate { it.launchWindow to it.launchWindowColor }
 
                 _uiState.update {
                     it.copy(
-                        allForecasts = forecasts,
-                        favorites = favorites,
-                        location = location
+                        allForecasts = forecasts, favorites = favorites, location = location
                     )
                 }
 
@@ -120,19 +115,16 @@ class HomeScreenViewModel @Inject constructor(
     }
 
     private fun categorizeAndSort(
-        allForecasts: List<LaunchWindowForecast>,
-        favorites: List<FavoritesWithLocation>
+        allForecasts: List<LaunchWindowForecast>, favorites: List<FavoritesWithLocation>
     ) {
         viewModelScope.launch {
             val favoriteForecasts = favorites.flatMap { group ->
                 group.favorites.mapNotNull { fav ->
                     allForecasts.find {
-                        it.fromTime.toEpochMilliseconds() == fav.launchWindow &&
-                                group.location.id == fav.locationId
+                        it.fromTime.toEpochMilliseconds() == fav.launchWindow && group.location.id == fav.locationId
                     }
                 }
             }
-
 
             val categorized = mutableMapOf<ForecastCategory, MutableList<LaunchWindowForecast>>()
             val safetyLevelToCategory = mapOf(

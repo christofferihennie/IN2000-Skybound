@@ -1,9 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.launch
 
 import android.util.Log
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -60,10 +57,9 @@ class LaunchScreenViewModel @Inject constructor(
     private val _favoriteTimestamps = MutableStateFlow<Set<Long>>(emptySet())
     val favoriteTimestamps: StateFlow<Set<Long>> = _favoriteTimestamps
 
-    var defaultCategory = 0
-
     init {
         fetchQuickViewForecast()
+        loadFavorites()
     }
 
     fun fetchQuickViewForecast() {
@@ -103,7 +99,6 @@ class LaunchScreenViewModel @Inject constructor(
         )
     }
 
-
     private fun categorizeAndSort(forecasts: List<LaunchWindowForecast>) {
         viewModelScope.launch {
             val categorized = mutableMapOf<ForecastCategory, MutableList<LaunchWindowForecast>>()
@@ -142,10 +137,6 @@ class LaunchScreenViewModel @Inject constructor(
         }
     }
 
-    fun isFavorited(forecast: LaunchWindowForecast): Boolean {
-        return _favoriteTimestamps.value.contains(forecast.fromTime.toEpochMilliseconds())
-    }
-
     fun toggleFavorite(forecast: LaunchWindowForecast) {
         viewModelScope.launch {
             val location = uiState.value.location ?: return@launch
@@ -180,14 +171,13 @@ class LaunchScreenViewModel @Inject constructor(
         }
     }
 
-
     fun loadFavorites() {
         viewModelScope.launch {
             val allFavorites = favoritesRepository.getAllFavorites()
-            _favoriteTimestamps.value = allFavorites.flatMap { it.favorites }.map { it.launchWindow }.toSet()
-            _favoriteForecastMetadata.value = allFavorites.flatMap { it.favorites }.associate { it.launchWindow to it.launchWindowColor }
+            _favoriteTimestamps.value =
+                allFavorites.flatMap { it.favorites }.map { it.launchWindow }.toSet()
+            _favoriteForecastMetadata.value = allFavorites.flatMap { it.favorites }
+                .associate { it.launchWindow to it.launchWindowColor }
         }
     }
-
-
 }

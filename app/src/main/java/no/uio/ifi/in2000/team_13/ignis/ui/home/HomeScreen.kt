@@ -106,7 +106,6 @@ fun HomeScreen(
                         forecasts = forecasts,
                         onFavoriteClick = { viewModel.removeFavorite(it) },
                         detailedForecastNavigation = detailedForecastNavigation,
-                        favorites = state.value.favorites.flatMap { it.favorites },
                         favoriteMetadata = favoriteMetadata.value
                     )
                 }
@@ -118,7 +117,7 @@ fun HomeScreen(
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
-    val dummyForecasts = List(3) {
+    List(3) {
         LaunchWindowForecast(
             fromTime = Clock.System.now(),
             toTime = Clock.System.now(),

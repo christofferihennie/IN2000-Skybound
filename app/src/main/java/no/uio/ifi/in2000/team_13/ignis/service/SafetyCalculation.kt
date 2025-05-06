@@ -35,11 +35,7 @@ class SafetyCalculation @Inject constructor(
     }
 
     internal fun gaussianScore(
-        value: Number,
-        ideal: Number,
-        min: Number,
-        max: Number,
-        kInput: Double = 3.0
+        value: Number, ideal: Number, min: Number, max: Number, kInput: Double = 3.0
     ): Double {
         val currentValue = value.toDouble()
         val idealValue = ideal.toDouble()
@@ -138,16 +134,13 @@ class SafetyCalculation @Inject constructor(
 
         // Calculate cloud coverage safety level
         val cloudCoverageLowSafetyRating = powerScore(
-            cloudCoverageLow,
-            userSpecifiedWeatherConditions.maxCloudCoverageLowPercentage
+            cloudCoverageLow, userSpecifiedWeatherConditions.maxCloudCoverageLowPercentage
         )
         val cloudCoverageMediumSafetyRating = powerScore(
-            cloudCoverageMedium,
-            userSpecifiedWeatherConditions.maxCloudCoverageMediumPercentage
+            cloudCoverageMedium, userSpecifiedWeatherConditions.maxCloudCoverageMediumPercentage
         )
         val cloudCoverageHighSafetyRating = powerScore(
-            cloudCoverageHigh,
-            userSpecifiedWeatherConditions.maxCloudCoverageHighPercentage
+            cloudCoverageHigh, userSpecifiedWeatherConditions.maxCloudCoverageHighPercentage
         )
 
         // Calculate fog safety level
@@ -214,10 +207,8 @@ class SafetyCalculation @Inject constructor(
 
         val validScores = allRatings.values.filter { !it.safetyScore.isNaN() && !it.weight.isNaN() }
         val overallSafetyRating =
-            if (validScores.isNotEmpty())
-                validScores.sumOf { it.weightedSafetyScore } / validScores.sumOf { it.weight }
-            else
-                0.0
+            if (validScores.isNotEmpty()) validScores.sumOf { it.weightedSafetyScore } / validScores.sumOf { it.weight }
+            else 0.0
 
         // Print debug info as a table with aligned columns
         println("=== Safety Calculation Debug Info ===")
