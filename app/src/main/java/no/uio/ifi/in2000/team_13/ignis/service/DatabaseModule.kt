@@ -68,4 +68,7 @@ object DatabaseModule {
 
     @Provides
     fun provideFavoritesDao(database: IgnisDatabase) = database.favoritesDao()
+
+    @Provides
+    fun provideGribDataCacheDao(database: IgnisDatabase) = database.gribDataCacheDao()
 }
