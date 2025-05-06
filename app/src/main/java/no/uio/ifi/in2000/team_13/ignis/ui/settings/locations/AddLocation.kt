@@ -12,12 +12,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team_13.ignis.LocalSnackbarHostState
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 import no.uio.ifi.in2000.team_13.ignis.utils.parseCoordinates
 
@@ -25,6 +28,9 @@ import no.uio.ifi.in2000.team_13.ignis.utils.parseCoordinates
 fun AddLocation(addLocation: (locationName: String, latitude: Double, longitude: Double) -> Unit) {
     var name: String by remember { mutableStateOf("") }
     var coordinates: String by remember { mutableStateOf("") }
+
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = LocalSnackbarHostState.current
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
@@ -41,10 +47,16 @@ fun AddLocation(addLocation: (locationName: String, latitude: Double, longitude:
                 coordinates = it
             }, keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number, imeAction = ImeAction.Done
-            ), label = { Text("Coordinates") }, modifier = Modifier.fillMaxWidth()
+            ), label = { Text("Coordinates (lat, lon)") }, modifier = Modifier.fillMaxWidth()
         )
         Button(onClick = {
             if (coordinates.split(",").size != 2) {
+                scope.launch {
+                    snackbarHostState.showSnackbar(
+                        message = "Please enter coordinates in the format: latitude, longitude",
+                        actionLabel = "OK"
+                    )
+                }
                 return@Button
             }
 

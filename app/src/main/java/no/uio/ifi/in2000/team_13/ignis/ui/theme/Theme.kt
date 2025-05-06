@@ -22,6 +22,7 @@ private val DarkColorScheme = darkColorScheme(
 private val LightColorScheme = lightColorScheme(
     primary = blue_dark,
     primaryContainer = blue_light,
+    inversePrimary = blue_light,
     background = background,
     surface = white,
     onPrimary = white,
