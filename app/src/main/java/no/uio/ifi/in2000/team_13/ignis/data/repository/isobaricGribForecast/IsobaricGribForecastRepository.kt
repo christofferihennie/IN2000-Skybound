@@ -129,7 +129,8 @@ class IsobaricGribForecastRepository @Inject constructor(
                     "height" to "m",
                     "temperature" to "C",
                     "windSpeed" to "m/s",
-                    "windDirection" to "degrees"
+                    "windDirection" to "degrees",
+                    "shearWind" to "m/s per km"
                 ),
                 forecast = meteorologyDataAtLevelByLocation.map {
                     IsobaricGribForecastData(
@@ -138,7 +139,8 @@ class IsobaricGribForecastRepository @Inject constructor(
                         ).roundToInt().let { ((it + 50) / 100) * 100 },
                         temperature = it.temperature - 273.15,
                         windSpeed = it.windSpeed,
-                        windDirection = it.windDirection
+                        windDirection = it.windDirection,
+                        shearWind = it.shearWind
                     )
                 }.sortedBy { it.height })
 
@@ -165,6 +167,7 @@ class IsobaricGribForecastRepository @Inject constructor(
 
             return availableGribFiles
 
+            availableGribFiles
         } catch (e: Exception) {
             Log.d("IsobaricGribForecastRepository getAvailableGribFileList", "${e.message}")
             throw Exception(e)

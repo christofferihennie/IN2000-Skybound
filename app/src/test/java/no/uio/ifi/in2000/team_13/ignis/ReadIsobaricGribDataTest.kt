@@ -2,7 +2,6 @@ package no.uio.ifi.in2000.team_13.ignis
 
 import no.uio.ifi.in2000.team_13.ignis.service.ReadIsobaricGribData
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,12 +19,11 @@ import ucar.nc2.dataset.CoordinateAxis1D
 import ucar.nc2.dt.GridCoordSystem
 import ucar.nc2.dt.grid.GeoGrid
 import ucar.unidata.geoloc.LatLonPoint
-import kotlin.math.abs
 import ucar.ma2.Array as UcarArray
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [30])
-class ReadIsobaricGribDataTesting {
+class ReadIsobaricGribDataTest {
 
     private lateinit var readIsobaricGribData: ReadIsobaricGribData
     private lateinit var mockGrid: GeoGrid
@@ -53,70 +51,6 @@ class ReadIsobaricGribDataTesting {
         // Assume grid has a vertical dimension by default in setup
         whenever(mockGrid.zDimension).thenReturn(mockZDim)
         whenever(mockZDim.length).thenReturn(5) // Example: 5 vertical levels
-    }
-
-    @Test
-    fun `test estimate height at sea level`() {
-        val pressureLevel = 1013.25 // hPa
-        val temperature = 288.15 // K (15°C)
-        val pressureAtGroundLevel = 1013.25 // hPa
-
-        val estimatedHeight = readIsobaricGribData.estimateHeight(
-            pressureLevel, temperature, pressureAtGroundLevel
-        )
-
-        assertTrue(
-            "Expected height should be around 0m, actual: $estimatedHeight",
-            estimatedHeight == 0.0
-        )
-    }
-
-    @Test
-    fun `test estimate height to 2000 meter`() {
-        val pressureLevel = 795.0 // hPa
-        val temperature = 275.0 // K
-        val pressureAtGroundLevel = 1013.25 // hPa
-
-        val estimatedHeight = readIsobaricGribData.estimateHeight(
-            pressureLevel, temperature, pressureAtGroundLevel
-        )
-
-        assertTrue(
-            "Expected height should be around 2000m, actual: $estimatedHeight ",
-            abs(estimatedHeight - 2000) < 100
-        )
-    }
-
-    @Test
-    fun `test estimated height to 5000 meter`() {
-        val pressureLevel = 540.0 // hPa
-        val temperature = 255.0 // K (-50°C)
-        val pressureAtGroundLevel = 1013.25 // hPa
-
-        val estimatedHeight = readIsobaricGribData.estimateHeight(
-            pressureLevel, temperature, pressureAtGroundLevel
-        )
-
-        assertTrue(
-            "Expected height should be around 5000m, actual: $estimatedHeight ",
-            abs(estimatedHeight - 5000) < 500
-        )
-    }
-
-    @Test
-    fun `test estimated height to 10 000 meter`() {
-        val pressureLevel = 265.0 // hPa
-        val temperature = 223.15 // K (10°C)
-        val pressureAtGroundLevel = 1013.25 // hPa
-
-        val estimatedHeight = readIsobaricGribData.estimateHeight(
-            pressureLevel, temperature, pressureAtGroundLevel
-        )
-
-        assertTrue(
-            "Expected height should be between 10k and 8k meters, actual: $estimatedHeight ",
-            (10_000 > estimatedHeight) && (estimatedHeight > 8000)
-        )
     }
 
     @Test

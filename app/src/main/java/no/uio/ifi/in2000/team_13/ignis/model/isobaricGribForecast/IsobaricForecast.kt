@@ -15,4 +15,5 @@ data class IsobaricGribForecastData(
     val temperature: Double?,
     val windDirection: Double?,
     val windSpeed: Double?,
+    val shearWind: Double?,
 )
