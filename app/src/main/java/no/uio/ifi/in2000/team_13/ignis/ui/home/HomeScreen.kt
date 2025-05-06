@@ -18,11 +18,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -30,24 +28,18 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.ForecastCategory
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
+import no.uio.ifi.in2000.team_13.ignis.ui.components.LocationAndDateHeader
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortMenu
-import no.uio.ifi.in2000.team_13.ignis.ui.launch.LaunchScreenViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
-import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateEuFormat
 
 @Composable
 fun HomeScreen(
     viewModel: HomeScreenViewModel = hiltViewModel(),
     detailedForecastNavigation: (Instant) -> Unit
 ) {
-    LaunchedEffect(Unit) {
-        viewModel.loadFavoritesAndForecasts()
-    }
     val forecastState = viewModel.forecastState.collectAsState()
     val state = viewModel.uiState.collectAsState()
     val favoriteMetadata = viewModel.favoriteForecastMetadata.collectAsState()
-
-
 
     val categoryUiData = listOf(
         Triple(ForecastCategory.SAFE, "Ready to Launch", IgnisTheme.colors.safe),
@@ -58,27 +50,14 @@ fun HomeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = 16.dp)
             .verticalScroll(rememberScrollState()),
     ) {
-        Text(
-            state.value.location?.locationName ?: "Loading",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
+        LocationAndDateHeader(
+            state.value.location?.locationName,
+            state.value.allForecasts.firstOrNull()?.fromTime,
+            state.value.allForecasts.lastOrNull()?.toTime
         )
-        Spacer(Modifier.height(16.dp))
-        Text(
-            "${
-                state.value.allForecasts.firstOrNull()
-                    ?.let { fullLocalDateEuFormat(it.fromTime) }
-            } - ${
-                state.value.allForecasts.lastOrNull()?.toTime?.let {
-                    fullLocalDateEuFormat(
-                        it
-                    )
-                }
-            }", style = MaterialTheme.typography.headlineSmall)
-        Spacer(Modifier.height(16.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
