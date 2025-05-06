@@ -135,7 +135,6 @@ fun LaunchScreen(
                         isFavorite = isFavorited,
                         onFavoriteClick = { viewModel.toggleFavorite(forecast) },
                         navigateToDetails = detailedForecastNavigation,
-                        modifier = Modifier,
                         previousCategory = previousCategory,
                         currentCategory = selectedCategory.name,
                         showWarning = false
@@ -159,6 +158,7 @@ fun MultiChoiceSegmentedButton(
         2 -> IgnisTheme.colors.danger
         else -> Color.White
     }
+
     SingleChoiceSegmentedButtonRow {
         options.forEachIndexed { index, label ->
             SegmentedButton(
