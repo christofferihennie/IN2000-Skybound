@@ -28,11 +28,8 @@ fun GribForecastDataCard(data: IsobaricGribForecastData, modifier: Modifier) {
     )
 
     Row(
-        modifier
-            .fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(15.dp)
-    )
-    {
+        modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(15.dp)
+    ) {
         GribWeatherRow(dataMap = weatherMap)
     }
 }
@@ -45,24 +42,20 @@ fun GribWeatherRow(
     alignment: TextAlign = TextAlign.Center
 ) {
     Row(
-        modifier
-            .fillMaxWidth(),
+        modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         dataMap.forEach { (label, value) ->
-
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight(),
                 contentAlignment = Alignment.Center
             ) {
-
                 if (label == "Wind Direction") {
                     WindIcon(
-                        value.toFloatOrNull() ?: 0f,
-                        fontSize
+                        value.toFloatOrNull() ?: 0f, fontSize
                     )
                 } else {
                     Text(
@@ -70,7 +63,6 @@ fun GribWeatherRow(
                         fontSize = fontSize,
                         textAlign = alignment,
                     )
-
                 }
             }
         }

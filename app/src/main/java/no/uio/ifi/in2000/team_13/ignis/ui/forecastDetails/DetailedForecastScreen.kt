@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails
 
-import GribDataForecastList
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoodBad
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -51,7 +52,7 @@ fun TestingDetailedForecastScreen(
     toggleAirMode: () -> Unit,
 ) {
     val options = listOf("Ground", "Air")
-    var selectedGribIndex by remember { mutableStateOf(0) }
+    var selectedGribIndex by remember { mutableIntStateOf(0) }
     val groundState: DetailedForecastViewModel.DetailedForecastUiState =
         viewModel.groundUiState.collectAsState().value
     val airState: DetailedForecastViewModel.GribForecastUiState =
@@ -61,23 +62,21 @@ fun TestingDetailedForecastScreen(
     val twoPairs = airState.gribForecast
 
     val gribOptions: List<String> = listOfNotNull(
-        twoPairs?.isobaricGribForecastFirst,
-        twoPairs?.isobaricGribForecastSecond
+        twoPairs?.isobaricGribForecastFirst, twoPairs?.isobaricGribForecastSecond
     ).map { forecast ->
         val start = forecast.time
         val end = start + 3.hours
         "${justLocalTime(start)}–${justLocalTime(end)}"
     }
-    val selectedForecast =
-        if (selectedGribIndex == 0) {
-            twoPairs?.isobaricGribForecastFirst?.forecast
-        } else {
-            twoPairs?.isobaricGribForecastSecond?.forecast
-        }
+    val selectedForecast = if (selectedGribIndex == 0) {
+        twoPairs?.isobaricGribForecastFirst?.forecast
+    } else {
+        twoPairs?.isobaricGribForecastSecond?.forecast
+    }
 
     LaunchedEffect(time) {
         viewModel.getDetailedFourHourForecast(time)
-        viewModel.fetchOverlappingIsobaricGribFiles(time)
+        viewModel.fetchOverlappingIsobaricGribFiles()
     }
 
     val loading = if (isAirMode) airState.isLoadingAir else groundState.isLoadingGround
@@ -117,19 +116,18 @@ fun TestingDetailedForecastScreen(
                 GribDropDownMenu(
                     options = gribOptions,
                     selectedIndex = selectedGribIndex,
-                    onOptionSelected = { selectedGribIndex = it }
-                )
+                    onOptionSelected = { selectedGribIndex = it })
             }
         }
         PullToRefreshBox(
             onRefresh = {
-                viewModel.fetchOverlappingIsobaricGribFiles(time)
-            },
-            isRefreshing = loading
+                viewModel.fetchOverlappingIsobaricGribFiles()
+            }, isRefreshing = loading
         ) {
             if (isAirMode) {
                 if (airState.isLoadingAir) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
                     }
                 } else if (twoPairs == null) {
                     NoGribDataWarning()
@@ -139,7 +137,7 @@ fun TestingDetailedForecastScreen(
                     }
                 }
             } else {
-                forecastGroundList(detailedList)
+                ForecastGroundList(detailedList)
             }
         }
     }
@@ -148,8 +146,7 @@ fun TestingDetailedForecastScreen(
 @Composable
 fun NoGribDataWarning() {
     Column(
-        modifier = Modifier
-            .fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -169,9 +166,6 @@ fun NoGribDataWarning() {
     }
 
 }
-
-
-
 
 @Composable
 fun ForecastRow(data: DetailedFourHourForecast) {

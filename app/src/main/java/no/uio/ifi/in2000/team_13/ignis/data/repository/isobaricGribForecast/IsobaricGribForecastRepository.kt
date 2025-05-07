@@ -250,12 +250,11 @@ class IsobaricGribForecastRepository @Inject constructor(
     ): IsobaricGribForecastTwoPairs {
         return try {
 
-            // if check incase the theres not 4 hour time difference in time window
-            val newStartTime = if (timeEnd != timeStart + 4.hours) {
+            // if check in case the theres not 4 hour time difference in time window
+            val newStartTime = if (timeEnd != timeStart + 4.hours)
                 timeEnd - 3.hours
-            } else {
+            else
                 timeStart
-            }
 
             val sorted = getAvailableGribFileList()
                 .sortedBy { it.params.time }
@@ -265,18 +264,20 @@ class IsobaricGribForecastRepository @Inject constructor(
                 val start = grib.params.time
                 val end = start + 3.hours
 
-                // checks if it lands in timewindow
+                // checks if it lands in time window
                 newStartTime < end && timeEnd > start
             }
+
             // gets grib file data for all overlapping gribs
-            val gribForcast = overlapping.map { grib ->
+            val gribForecast = overlapping.map { grib ->
                 val forecast = getIsobaricGribForecast(grib.params.time, lat, lon)
-                Log.d("added a grib file to list", "")
+                Log.d("IsobaricGribForecast", "added a grib file to list")
                 forecast
             }
+
             IsobaricGribForecastTwoPairs(
-                isobaricGribForecastFirst = gribForcast.getOrNull(0),
-                isobaricGribForecastSecond = gribForcast.getOrNull(1),
+                isobaricGribForecastFirst = gribForecast.getOrNull(0),
+                isobaricGribForecastSecond = gribForecast.getOrNull(1),
             )
 
         } catch (e: Exception) {
@@ -285,6 +286,7 @@ class IsobaricGribForecastRepository @Inject constructor(
         }
     }
 }
+
 private fun justTwoDecimals(data: Double): Double {
 
     val locale = Locale.getDefault()

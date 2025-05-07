@@ -27,7 +27,7 @@ fun GribDropDownMenu(
     onOptionSelected: (Int) -> Unit,
     options: List<String>,
     selectedIndex: Int,
-){
+) {
     var expanded by remember { mutableStateOf(false) }
 
     Box {
@@ -39,7 +39,7 @@ fun GribDropDownMenu(
                 .height(50.dp)
         ) {
             Text(
-                ("Time Range: " + options.getOrNull(selectedIndex)) ?: "",
+                ("Time Range: " + options.getOrNull(selectedIndex)),
                 color = MaterialTheme.colorScheme.onSurface
             )
             Icon(
@@ -53,14 +53,14 @@ fun GribDropDownMenu(
         }
         DropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false},
+            onDismissRequest = { expanded = false },
             modifier = Modifier.width(240.dp)
         ) {
             options.forEachIndexed { idx, label ->
                 DropdownMenuItem(
                     text = {
                         Text(
-                            text = "Time Range: " + label
+                            text = "Time Range: $label"
                         )
                     },
                     onClick = {

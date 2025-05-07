@@ -39,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -52,7 +51,6 @@ import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.TestingDetailedForecastScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.gribForecast.GribForecastScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreenViewModel
 import no.uio.ifi.in2000.team_13.ignis.ui.launch.LaunchScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation.ContactInformationScreen
@@ -213,7 +211,6 @@ fun Navigation() {
             ) {
                 composable<Home> {
                     screenInfo = ScreenInformation.Home
-                    val viewModel: HomeScreenViewModel = hiltViewModel()
 
                     HomeScreen(
                         detailedForecastNavigation = { time: Instant ->

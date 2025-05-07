@@ -1,7 +1,8 @@
+package no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails
 
+import IsobaricGribForecastData
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +17,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.GribForecastDataCard
 
 
 @Composable
@@ -42,7 +42,6 @@ fun GribDataForecastList(
             )
         }
     }
-
 }
 
 @Composable

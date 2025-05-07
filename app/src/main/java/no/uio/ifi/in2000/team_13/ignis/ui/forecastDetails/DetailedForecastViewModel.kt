@@ -82,7 +82,7 @@ class DetailedForecastViewModel @Inject constructor(
         }
     }
 
-    fun fetchOverlappingIsobaricGribFiles(time: Instant) {
+    fun fetchOverlappingIsobaricGribFiles() {
         viewModelScope.launch {
             try {
                 _airUiState.update { it.copy(isLoadingAir = true) }
@@ -114,8 +114,6 @@ class DetailedForecastViewModel @Inject constructor(
             } finally {
                 _airUiState.update { it.copy(isLoadingAir = false) }
             }
-
         }
     }
-
 }

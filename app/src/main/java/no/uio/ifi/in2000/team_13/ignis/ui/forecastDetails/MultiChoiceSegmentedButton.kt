@@ -16,10 +16,7 @@ import androidx.compose.ui.unit.dp
 // Multi choice button for Ground, Air and switching between grib files.
 @Composable
 fun MultiChoiceSegmentedButton(
-    selectedIndex: Int,
-    onIndexChange: (Int) -> Unit,
-    options: List<String>,
-    widthScale: Dp
+    selectedIndex: Int, onIndexChange: (Int) -> Unit, options: List<String>, widthScale: Dp
 ) {
     val cornerRadius = 12.dp
     SingleChoiceSegmentedButtonRow(
@@ -28,29 +25,27 @@ fun MultiChoiceSegmentedButton(
             .width(widthScale)
     ) {
         options.forEachIndexed { index, label ->
-
             val shape = when {
-                options.size == 1 ->
-                    RoundedCornerShape(cornerRadius)
+                options.size == 1 -> RoundedCornerShape(cornerRadius)
 
-                index == 0 ->
-                    RoundedCornerShape(topStart = cornerRadius, bottomStart = cornerRadius)
+                index == 0 -> RoundedCornerShape(
+                    topStart = cornerRadius,
+                    bottomStart = cornerRadius
+                )
 
-                index == options.lastIndex ->
-                    RoundedCornerShape(topEnd = cornerRadius, bottomEnd = cornerRadius)
+                index == options.lastIndex -> RoundedCornerShape(
+                    topEnd = cornerRadius,
+                    bottomEnd = cornerRadius
+                )
 
-                else ->
-                    RoundedCornerShape(0.dp)
+                else -> RoundedCornerShape(0.dp)
             }
             SegmentedButton(
                 shape = shape,
                 onClick = { onIndexChange(index) },
                 selected = index == selectedIndex,
                 label = {
-                    Text(
-                        label,
-                        fontWeight = MaterialTheme.typography.labelLarge.fontWeight
-                    )
+                    Text(label, fontWeight = MaterialTheme.typography.labelLarge.fontWeight)
                 },
                 icon = {},
                 colors = SegmentedButtonDefaults.colors(

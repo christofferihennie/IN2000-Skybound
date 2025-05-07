@@ -19,10 +19,8 @@ import no.uio.ifi.in2000.team_13.ignis.ui.components.WindIcon
 @Composable
 fun GribForecastCard(data: IsobaricGribForecastData, modifier: Modifier) {
     Row(
-        modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(15.dp)
-    )
-    {
+        modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(15.dp)
+    ) {
         WeatherRow(
             labels = listOf(
                 "${data.height}m",
@@ -35,7 +33,6 @@ fun GribForecastCard(data: IsobaricGribForecastData, modifier: Modifier) {
 }
 
 
-
 @Composable
 fun WeatherRow(
     labels: List<String>,
@@ -44,8 +41,7 @@ fun WeatherRow(
     alignment: TextAlign = TextAlign.Center
 ) {
     Row(
-        modifier
-            .fillMaxWidth(),
+        modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(15.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
