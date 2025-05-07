@@ -81,8 +81,7 @@ class IsobaricGribForecastRepository @Inject constructor(
         deleteOldGribFiles(chosenGribFile.updated)
 
         // Check if the file is already downloaded
-        val cachedGribFile =
-            gribFilesStorageRepository.getGribDataCacheByTimeId(time)
+        val cachedGribFile = gribFilesStorageRepository.getGribDataCacheByTimeId(time)
 
         return if (cachedGribFile != null) {
             Log.d("IsobaricGribForecastRepository", "Using cached grib file")
@@ -93,9 +92,7 @@ class IsobaricGribForecastRepository @Inject constructor(
 
             // Save the file to the database
             gribFilesStorageRepository.addGribDataCache(
-                time,
-                gribFile.absolutePath,
-                chosenGribFile.updated
+                time, gribFile.absolutePath, chosenGribFile.updated
             )
             gribFile
         }

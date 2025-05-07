@@ -1,9 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.launch
 
 import android.util.Log
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -15,13 +12,13 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.FavoritesRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
-import no.uio.ifi.in2000.team_13.ignis.data.repository.sortRepository.SortRepository
 import no.uio.ifi.in2000.team_13.ignis.model.ForecastCategory
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortOption
+import no.uio.ifi.in2000.team_13.ignis.utils.sortOptions
 import javax.inject.Inject
 
 
@@ -60,10 +57,9 @@ class LaunchScreenViewModel @Inject constructor(
     private val _favoriteTimestamps = MutableStateFlow<Set<Long>>(emptySet())
     val favoriteTimestamps: StateFlow<Set<Long>> = _favoriteTimestamps
 
-    var defaultCategory = 0
-
     init {
         fetchQuickViewForecast()
+        loadFavorites()
     }
 
     fun fetchQuickViewForecast() {
@@ -98,11 +94,10 @@ class LaunchScreenViewModel @Inject constructor(
         _forecastState.value = _forecastState.value.copy(
             currentSortOption = option,
             sortedForecastsByCategory = _forecastState.value.forecastsByCategory.mapValues { (_, list) ->
-                SortRepository.sort(list, option)
+                sortOptions(list, option)
             }
         )
     }
-
 
     private fun categorizeAndSort(forecasts: List<LaunchWindowForecast>) {
         viewModelScope.launch {
@@ -131,7 +126,7 @@ class LaunchScreenViewModel @Inject constructor(
             }
 
             val sorted = categorized.mapValues { (_, list) ->
-                SortRepository.sort(list, _forecastState.value.currentSortOption)
+                sortOptions(list, _forecastState.value.currentSortOption)
             }
 
             _forecastState.value = ForecastState(
@@ -140,10 +135,6 @@ class LaunchScreenViewModel @Inject constructor(
                 sortedForecastsByCategory = sorted
             )
         }
-    }
-
-    fun isFavorited(forecast: LaunchWindowForecast): Boolean {
-        return _favoriteTimestamps.value.contains(forecast.fromTime.toEpochMilliseconds())
     }
 
     fun toggleFavorite(forecast: LaunchWindowForecast) {
@@ -180,14 +171,13 @@ class LaunchScreenViewModel @Inject constructor(
         }
     }
 
-
     fun loadFavorites() {
         viewModelScope.launch {
             val allFavorites = favoritesRepository.getAllFavorites()
-            _favoriteTimestamps.value = allFavorites.flatMap { it.favorites }.map { it.launchWindow }.toSet()
-            _favoriteForecastMetadata.value = allFavorites.flatMap { it.favorites }.associate { it.launchWindow to it.launchWindowColor }
+            _favoriteTimestamps.value =
+                allFavorites.flatMap { it.favorites }.map { it.launchWindow }.toSet()
+            _favoriteForecastMetadata.value = allFavorites.flatMap { it.favorites }
+                .associate { it.launchWindow to it.launchWindowColor }
         }
     }
-
-
 }

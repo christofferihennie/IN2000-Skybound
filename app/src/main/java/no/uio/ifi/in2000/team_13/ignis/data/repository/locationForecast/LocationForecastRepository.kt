@@ -20,8 +20,25 @@ import javax.inject.Inject
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.hours
 
-class LocationForecastRepository @Inject constructor(private val locationForecastDataSource: LocationForecastDataSource) {
+/**
+ * Repository for fetching and processing weather forecast data for a specific location.
+ * Provides methods to retrieve detailed and summarized forecasts, grouped forecasts,
+ * and specific weather parameters such as pressure.
+ *
+ * @property locationForecastDataSource Data source for fetching raw forecast data.
+ */
+class LocationForecastRepository @Inject constructor(
+    private val locationForecastDataSource: LocationForecastDataSource
+) {
 
+    /**
+     * Fetches the full location forecast for the given latitude and longitude.
+     *
+     * @param lat Latitude of the location.
+     * @param lon Longitude of the location.
+     * @return [LocationForecastResponse] containing the forecast data.
+     * @throws Exception if fetching fails.
+     */
     suspend fun getLocationForecast(lat: Double, lon: Double): LocationForecastResponse {
         return try {
             locationForecastDataSource.fetchNowForecast(lat, lon)
@@ -31,6 +48,14 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
         }
     }
 
+    /**
+     * Groups forecast data into 4-hour launch windows and calculates averages for each window.
+     *
+     * @param lat Latitude of the location.
+     * @param lon Longitude of the location.
+     * @return List of [LaunchWindowForecast] objects, each representing a 4-hour window.
+     * @throws Exception if fetching or processing fails.
+     */
     suspend fun getLaunchWindowsGroupedBy4Hours(
         lat: Double, lon: Double
     ): List<LaunchWindowForecast> {
@@ -74,8 +99,7 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
                 val averageGustStrength: Int = if (gustData.isNotEmpty()) {
                     gustData.average().roundToInt()
 
-                }
-                else {
+                } else {
                     averageWindStrength
                 }
                 val averageFogFraction: Double = sortedGroupData.mapNotNull {
@@ -89,7 +113,6 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
                 val averageCloudFraction: Double = sortedGroupData.mapNotNull {
                     it.data.instant.details.cloudAreaFraction
                 }.average()
-
 
                 val groupSymbolCode =
                     sortedGroupData.firstOrNull()?.data?.next6Hours?.summary?.symbolCode
@@ -121,6 +144,14 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
         }
     }
 
+    /**
+     * Retrieves a quick view forecast for the given location, providing a summary for each time step.
+     *
+     * @param lat Latitude of the location.
+     * @param lon Longitude of the location.
+     * @return List of [QuickViewForecast] objects.
+     * @throws Exception if fetching or processing fails.
+     */
     suspend fun getQuickViewForecast(lat: Double, lon: Double): List<QuickViewForecast> {
         return try {
             Log.d("LocationForecastRepository", "Lat: $lat, Lon: $lon")
@@ -153,7 +184,15 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
         }
     }
 
-
+    /**
+     * Retrieves the air pressure at sea level for a specific time and location.
+     *
+     * @param time The [Instant] for which to retrieve the pressure.
+     * @param lat Latitude of the location.
+     * @param lon Longitude of the location.
+     * @return The air pressure at sea level in hPa, or 1013.25 if not available.
+     * @throws Exception if fetching fails.
+     */
     suspend fun getPressureAtSeaLevel(time: Instant, lat: Double, lon: Double): Double {
         return try {
             val locationForecast = getLocationForecast(lat, lon)
@@ -169,6 +208,15 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
         }
     }
 
+    /**
+     * Retrieves a detailed forecast for the next 4 hours starting from the specified time.
+     *
+     * @param time The [Instant] marking the start of the 4-hour window.
+     * @param lat Latitude of the location.
+     * @param lon Longitude of the location.
+     * @return List of [DetailedFourHourForecast] objects for each hour in the window.
+     * @throws Exception if fetching or processing fails.
+     */
     suspend fun getDetailedLaunchWindowForecast(
         time: Instant, lat: Double, lon: Double
     ): List<DetailedFourHourForecast> {
@@ -207,9 +255,3 @@ class LocationForecastRepository @Inject constructor(private val locationForecas
         }
     }
 }
-
-
-
-
-
-

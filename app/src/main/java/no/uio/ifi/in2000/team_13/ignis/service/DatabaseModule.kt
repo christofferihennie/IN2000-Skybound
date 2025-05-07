@@ -23,6 +23,9 @@ import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.defaultLocation
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.defaultWeatherConditions
 import javax.inject.Singleton
 
+/**
+ * Hilt entry point interface for accessing DAOs from the Ignis database.
+ */
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface IgnisDatabaseDaoEntryPoint {
@@ -32,10 +35,21 @@ interface IgnisDatabaseDaoEntryPoint {
     fun favoritesDao(): FavoritesDao
 }
 
+/**
+ * Dagger Hilt module for providing database and DAO dependencies.
+ * Sets up the Room database and exposes DAOs for dependency injection.
+ */
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
 
+    /**
+     * Provides a singleton instance of the Ignis Room database.
+     * Also inserts default location and weather conditions on database creation.
+     *
+     * @param appContext The application context.
+     * @return The [IgnisDatabase] instance.
+     */
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext appContext: Context): IgnisDatabase =
@@ -56,19 +70,48 @@ object DatabaseModule {
             }
         }).build()
 
-
+    /**
+     * Provides the LocationsDao from the database.
+     *
+     * @param database The [IgnisDatabase] instance.
+     * @return The [LocationsDao].
+     */
     @Provides
     fun provideLocationsDao(database: IgnisDatabase) = database.locationsDao()
 
+    /**
+     * Provides the ContactInformationDao from the database.
+     *
+     * @param database The [IgnisDatabase] instance.
+     * @return The [ContactInformationDao].
+     */
     @Provides
     fun provideContactInformationDao(database: IgnisDatabase) = database.contactInformationDao()
 
+    /**
+     * Provides the WeatherConditionsDao from the database.
+     *
+     * @param database The [IgnisDatabase] instance.
+     * @return The [WeatherConditionsDao].
+     */
     @Provides
     fun provideWeatherConditionsDao(database: IgnisDatabase) = database.weatherConditionsDao()
 
+    /**
+     * Provides the FavoritesDao from the database.
+     *
+     * @param database The [IgnisDatabase] instance.
+     * @return The [FavoritesDao].
+     */
     @Provides
     fun provideFavoritesDao(database: IgnisDatabase) = database.favoritesDao()
 
+    /**
+     * Provides the GribDataCacheDao from the database.
+     *
+     * @param database The [IgnisDatabase] instance.
+     * @return The GribDataCacheDao.
+     */
     @Provides
     fun provideGribDataCacheDao(database: IgnisDatabase) = database.gribDataCacheDao()
 }

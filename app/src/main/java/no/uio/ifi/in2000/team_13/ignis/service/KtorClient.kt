@@ -18,10 +18,20 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import javax.inject.Singleton
 
+/**
+ * Dagger Hilt module for providing a configured Ktor [HttpClient] instance.
+ * Sets up content negotiation, logging, caching, and user agent for network requests.
+ */
 @Module
 @InstallIn(SingletonComponent::class)
 object KtorClient {
 
+    /**
+     * Provides a singleton instance of [HttpClient] configured with JSON serialization,
+     * logging, HTTP caching, and a custom user agent.
+     *
+     * @return The configured [HttpClient] instance.
+     */
     @Provides
     @Singleton
     fun provideHttpClient(): HttpClient {

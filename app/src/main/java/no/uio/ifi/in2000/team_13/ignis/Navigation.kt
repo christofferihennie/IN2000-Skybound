@@ -156,8 +156,7 @@ fun Navigation() {
                         if (canNavigateBack) {
                             IconButton(onClick = { navController.popBackStack() }) {
                                 Icon(
-                                    Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = "Back"
+                                    Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back"
                                 )
                             }
                         }
@@ -203,9 +202,7 @@ fun Navigation() {
             if (showInfoDialog) {
                 val infoText = getInfoTextForScreenInformation(screenInfo)
                 InfoDialog(
-                    infoText = infoText,
-                    onDismiss = { showInfoDialog = false }
-                )
+                    infoText = infoText, onDismiss = { showInfoDialog = false })
             }
 
             NavHost(
@@ -223,8 +220,7 @@ fun Navigation() {
                     HomeScreen(
                         detailedForecastNavigation = { time: Instant ->
                             navController.navigate(ForecastDetails(time.toString()))
-                        }
-                    )
+                        })
                 }
 
 
@@ -254,16 +250,13 @@ fun Navigation() {
 
                 navigation<LaunchWindowScreens>(startDestination = LaunchWindow) {
                     composable<LaunchWindow> {
-                        LaunchScreen(
-                            detailedForecastNavigation = { time: Instant ->
-                                navController.navigate(
-                                    ForecastDetails(
-                                        time.toString()
-                                    )
+                        LaunchScreen(detailedForecastNavigation = { time: Instant ->
+                            navController.navigate(
+                                ForecastDetails(
+                                    time.toString()
                                 )
-                            },
-                            onScreenInfoChange = { screenInfo = it }
-                        )
+                            )
+                        }, onScreenInfoChange = { screenInfo = it })
                     }
                     composable<ForecastDetails> { navBackStackEntry ->
                         val forecastDetails: ForecastDetails = navBackStackEntry.toRoute()
@@ -301,11 +294,9 @@ fun Navigation() {
                                 navBackStackEntry.toRoute()
                             screenInfo = ScreenInformation.ContactInformation
                             ContactDetailsScreen(
-                                id = contactInformationDetails.id,
-                                dismiss = {
+                                id = contactInformationDetails.id, dismiss = {
                                     navController.popBackStack(ContactInformation, false)
-                                }
-                            )
+                                })
                         }
                     }
                 }

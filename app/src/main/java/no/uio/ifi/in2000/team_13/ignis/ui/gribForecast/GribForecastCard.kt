@@ -19,8 +19,7 @@ import no.uio.ifi.in2000.team_13.ignis.ui.components.WindIcon
 @Composable
 fun GribForecastCard(data: IsobaricGribForecastData, modifier: Modifier) {
     Row(
-        modifier
-            .fillMaxWidth(),
+        modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(15.dp)
     )
     {
@@ -58,7 +57,7 @@ fun WeatherRow(
                         .fillMaxHeight(),
                     contentAlignment = Alignment.Center
                 ) {
-                    WindIcon(modifier, label.toFloat(), fontSize)
+                    WindIcon(label.toFloat(), fontSize)
                 }
             } else {
                 Text(

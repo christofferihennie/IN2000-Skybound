@@ -59,9 +59,7 @@ class DetailedForecastViewModel @Inject constructor(
 
                 // Fetch the detailed forecast from the repository
                 val data = locationForecastRepository.getDetailedLaunchWindowForecast(
-                    time,
-                    coordinates?.latitude ?: 0.0,
-                    coordinates?.longitude ?: 0.0
+                    time, coordinates?.latitude ?: 0.0, coordinates?.longitude ?: 0.0
                 )
 
                 _groundUiState.update { current ->

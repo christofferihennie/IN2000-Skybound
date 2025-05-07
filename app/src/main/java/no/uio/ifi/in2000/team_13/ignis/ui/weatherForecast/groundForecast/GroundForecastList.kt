@@ -22,7 +22,7 @@ import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateEuFormat
 
 // LazyColumn for Ground weather information screen
 @Composable
-fun GroundForecastList(modifier: Modifier, map: Map<String, List<QuickViewForecast>>){
+fun GroundForecastList(modifier: Modifier, map: Map<String, List<QuickViewForecast>>) {
     LazyColumn(
         modifier
             .fillMaxSize()
@@ -33,7 +33,7 @@ fun GroundForecastList(modifier: Modifier, map: Map<String, List<QuickViewForeca
     ) {
         // Sets divider for each group
         // Need to add collapsable menu for each group
-        map.forEach { (date, forcastsForDate) ->
+        map.forEach { (_, forcastsForDate) ->
             item {
                 Spacer(modifier.height(10.dp))
                 HorizontalDivider()
