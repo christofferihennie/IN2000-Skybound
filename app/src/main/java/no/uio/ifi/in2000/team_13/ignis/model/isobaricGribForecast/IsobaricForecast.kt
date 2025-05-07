@@ -17,3 +17,10 @@ data class IsobaricGribForecastData(
     val windSpeed: Double?,
     val shearWind: Double?,
 )
+
+@Serializable
+data class IsobaricGribForecastTwoPairs(
+    val isobaricGribForecastFirst: IsobaricGribForecast?,
+    val isobaricGribForecastSecond: IsobaricGribForecast?,
+)
+

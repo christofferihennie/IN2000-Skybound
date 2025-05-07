@@ -58,6 +58,7 @@ import no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation.contactDet
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.WeatherConditionsScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.WeatherForecastScreen
 
+
 // Home screen, and sub-screens
 @Serializable
 object Home
@@ -254,8 +255,14 @@ fun Navigation() {
                     }
                     composable<ForecastDetails> { navBackStackEntry ->
                         val forecastDetails: ForecastDetails = navBackStackEntry.toRoute()
-                        screenInfo = ScreenInformation.ForecastDetails
-                        TestingDetailedForecastScreen(Instant.parse(forecastDetails.time))
+                        var isAirMode by remember { mutableStateOf(false) }
+                        screenInfo =
+                            if (!isAirMode) ScreenInformation.ForecastDetails else ScreenInformation.WeatherForecastAir
+                        TestingDetailedForecastScreen(
+                            Instant.parse(forecastDetails.time),
+                            isAirMode = isAirMode,
+                            toggleAirMode = { isAirMode = !isAirMode },
+                        )
                     }
                 }
 
