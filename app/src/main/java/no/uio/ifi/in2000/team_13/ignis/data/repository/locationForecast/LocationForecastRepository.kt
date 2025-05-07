@@ -110,8 +110,16 @@ class LocationForecastRepository @Inject constructor(
                     it.data.instant.details.dewPointTemperature
                 }.average()
 
-                val averageCloudFraction: Double = sortedGroupData.mapNotNull {
-                    it.data.instant.details.cloudAreaFraction
+                val lowCloudAreaFraction: Double = sortedGroupData.mapNotNull {
+                    it.data.instant.details.cloudAreaFractionLow
+                }.average()
+
+                val mediumCloudAreaFraction: Double = sortedGroupData.mapNotNull {
+                    it.data.instant.details.cloudAreaFractionMedium
+                }.average()
+
+                val highCloudAreaFraction: Double = sortedGroupData.mapNotNull {
+                    it.data.instant.details.cloudAreaFractionHigh
                 }.average()
 
                 val groupSymbolCode =
@@ -130,9 +138,9 @@ class LocationForecastRepository @Inject constructor(
                     symbolCode = groupSymbolCode,
                     fogFraction = averageFogFraction,
                     dewPoint = averageDewPoint,
-                    cloudFractionLow = averageCloudFraction,
-                    cloudFractionMedium = averageCloudFraction,
-                    cloudFractionHigh = averageCloudFraction
+                    cloudFractionLow = lowCloudAreaFraction,
+                    cloudFractionMedium = mediumCloudAreaFraction,
+                    cloudFractionHigh = highCloudAreaFraction
 
                 )
             }
@@ -233,6 +241,11 @@ class LocationForecastRepository @Inject constructor(
                 val nextHourData: _LocationForecastNextHoursDetails? =
                     it.data.next1Hours?.details ?: it.data.next6Hours?.details
 
+                val symbolCode: String =
+                    it.data.next6Hours?.summary?.symbolCode
+                        ?: it.data.next1Hours?.summary?.symbolCode
+                        ?: "missing_symbol"
+
                 DetailedFourHourForecast(
                     time = it.time,
                     temperature = instantData.airTemperature ?: 0.0,
@@ -240,7 +253,7 @@ class LocationForecastRepository @Inject constructor(
                     windSpeed = instantData.windSpeed ?: 0.0,
                     windSpeedOfGust = instantData.windSpeedOfGust ?: 0.0,
                     precipitationAmount = nextHourData?.precipitationAmount ?: 0.0,
-                    statusSymbol = it.data.next1Hours?.summary?.symbolCode ?: "missing_symbol",
+                    statusSymbol = symbolCode,
                     fogFraction = instantData.fogAreaFraction ?: 0.0,
                     dewPoint = instantData.dewPointTemperature ?: 0.0,
                     cloudFraction = instantData.cloudAreaFraction ?: 0.0

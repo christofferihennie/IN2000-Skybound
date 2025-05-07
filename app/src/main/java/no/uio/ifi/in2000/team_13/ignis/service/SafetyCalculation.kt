@@ -2,6 +2,8 @@ package no.uio.ifi.in2000.team_13.ignis.service
 
 import androidx.compose.ui.util.fastRoundToInt
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.WeatherConditionsRepository
+import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.WeatherConditions
+import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.exp
 import kotlin.math.max
@@ -211,9 +213,11 @@ class SafetyCalculation @Inject constructor(
         val cloudCoverageLowSafetyRating = powerScore(
             cloudCoverageLow, userSpecifiedWeatherConditions.maxCloudCoverageLowPercentage
         )
+
         val cloudCoverageMediumSafetyRating = powerScore(
             cloudCoverageMedium, userSpecifiedWeatherConditions.maxCloudCoverageMediumPercentage
         )
+
         val cloudCoverageHighSafetyRating = powerScore(
             cloudCoverageHigh, userSpecifiedWeatherConditions.maxCloudCoverageHighPercentage
         )
@@ -285,153 +289,6 @@ class SafetyCalculation @Inject constructor(
             if (validScores.isNotEmpty()) validScores.sumOf { it.weightedSafetyScore } / validScores.sumOf { it.weight }
             else 0.0
 
-        // Print debug info as a table with aligned columns
-        println("=== Safety Calculation Debug Info ===")
-        println(
-            String.format(
-                "%-16s %-10s %-6s %-8s %-8s %-8s %-8s %-8s",
-                "Parameter",
-                "Value",
-                "Unit",
-                "Min",
-                "Ideal",
-                "Max",
-                "Safety",
-                "Weighted"
-            )
-        )
-        println("---------------------------------------------------------------------------------------------")
-        println(
-            String.format(
-                "%-16s %-10.2f %-6s %-8d %-8d %-8d %-8.1f %-8.1f",
-                "Temperature",
-                temperature,
-                "°C",
-                userSpecifiedWeatherConditions.minGroundTemperature,
-                userSpecifiedWeatherConditions.idealGroundTemperature,
-                userSpecifiedWeatherConditions.maxGroundTemperature,
-                groundLevelTemperatureSafetyRating,
-                temperatureScore.weightedSafetyScore
-            )
-        )
-        println(
-            String.format(
-                "%-16s %-10.2f %-6s %-8.1f %-8.1f %-8.1f %-8.1f %-8.1f",
-                "Wind Speed",
-                windSpeed,
-                "m/s",
-                0.0,
-                0.0,
-                userSpecifiedWeatherConditions.maxGroundWindSpeed.toDouble(),
-                groundLevelWindSafetyRating,
-                windScore.weightedSafetyScore
-            )
-        )
-        println(
-            String.format(
-                "%-16s %-10.2f %-6s %-8.1f %-8.1f %-8.1f %-8.1f %-8.1f",
-                "Wind Gust",
-                windSpeedOfGust,
-                "m/s",
-                0.0,
-                0.0,
-                userSpecifiedWeatherConditions.maxAirWindSpeed.toDouble(),
-                groundLevelWindGustSafetyRating,
-                windGustScore.weightedSafetyScore
-            )
-        )
-        println(
-            String.format(
-                "%-16s %-10.2f %-6s %-8.1f %-8.1f %-8.1f %-8.1f %-8.1f",
-                "Humidity",
-                humidity,
-                "%",
-                0.0,
-                0.0,
-                userSpecifiedWeatherConditions.maxRelativeHumidity.toDouble(),
-                humiditySafetyRating,
-                humidityScore.weightedSafetyScore
-            )
-        )
-        println(
-            String.format(
-                "%-16s %-10.2f %-6s %-8.1f %-8s %-8.1f %-8.1f %-8.1f",
-                "Dew Point",
-                dewPoint,
-                "°C",
-                userSpecifiedWeatherConditions.minDewPointTemperature.toDouble(),
-                "0",
-                userSpecifiedWeatherConditions.maxDewPointTemperature.toDouble(),
-                dewPointSafetyRating,
-                dewPointScore.weightedSafetyScore
-            )
-        )
-        println(
-            String.format(
-                "%-16s %-10.2f %-6s %-8.1f %-8.1f %-8.1f %-8.1f %-8.1f",
-                "Cloud Cover Low",
-                cloudCoverageLow,
-                "%",
-                0.0,
-                0.0,
-                userSpecifiedWeatherConditions.maxCloudCoverageLowPercentage.toDouble(),
-                cloudCoverageLowSafetyRating,
-                cloudCoverageLowScore.weightedSafetyScore
-            )
-        )
-        println(
-            String.format(
-                "%-16s %-10.2f %-6s %-8.1f %-8.1f %-8.1f %-8.1f %-8.1f",
-                "Cloud Cover Medium",
-                cloudCoverageMedium,
-                "%",
-                0.0,
-                0.0,
-                userSpecifiedWeatherConditions.maxCloudCoverageMediumPercentage.toDouble(),
-                cloudCoverageMediumSafetyRating,
-                cloudCoverageMediumScore.weightedSafetyScore
-            )
-        )
-        println(
-            String.format(
-                "%-16s %-10.2f %-6s %-8.1f %-8.1f %-8.1f %-8.1f %-8.1f",
-                "Cloud Cover High",
-                cloudCoverageHigh,
-                "%",
-                0.0,
-                0.0,
-                userSpecifiedWeatherConditions.maxCloudCoverageHighPercentage.toDouble(),
-                cloudCoverageHighSafetyRating,
-                cloudCoverageHighScore.weightedSafetyScore
-            )
-        )
-        println(
-            String.format(
-                "%-16s %-10.2f %-6s %-8.1f %-8.1f %-8.1f %-8.1f %-8s",
-                "Fog Fraction",
-                fogFraction,
-                "%",
-                0.0,
-                0.0,
-                userSpecifiedWeatherConditions.maxFogCoverage.toDouble(),
-                fogSafetyRating,
-                "-"
-            )
-        )
-        println(
-            String.format(
-                "%-16s %-10.2f %-6s %-8.1f %-8.1f %-8.1f %-8.1f %-8s",
-                "Precipitation",
-                precipitationAmount,
-                "mm",
-                0.0,
-                0.0,
-                userSpecifiedWeatherConditions.maxPrecipitation.toDouble(),
-                precipitationSafetyRating,
-                "-"
-            )
-        )
-        println("---------------------------------------------------------------------------------------------")
 
         // Hard checks: if precipitation or fog conditions are not near ideal, return danger.
         if (precipitationScore.safetyScore < 90.0) return SafetyResult(
@@ -459,17 +316,46 @@ class SafetyCalculation @Inject constructor(
             else -> SafetyLevel.DANGER
         }
 
-        // Evaluate all ratings to identify the worst parameter (if any is extremely low).
-
+        // Debugging log
+        debugLog(allRatings, userSpecifiedWeatherConditions)
         println("Overall Safety Rating: $overallSafetyRating, Level: $safetyLevel, Cause: ${allRatings.filter { it.value.safetyScore <= 5.0 }}")
 
-        allRatings.forEach {
+        // Evaluate all ratings to identify the worst parameter (if any is extremely low).
+        val criticalParameters = mapOf(
+            Parameter.TEMPERATURE to temperatureScore,
+            Parameter.DEW_POINT to dewPointScore,
+            Parameter.WIND to windScore,
+            Parameter.WIND_GUST to windGustScore,
+            Parameter.FOG to fogScore,
+            Parameter.PRECIPITATION to precipitationScore
+        )
+
+        val nonCriticalParameters = mapOf(
+            Parameter.HUMIDITY to humidityScore,
+            Parameter.CLOUD_COVER_LOW to cloudCoverageLowScore,
+            Parameter.CLOUD_COVER_MEDIUM to cloudCoverageMediumScore,
+            Parameter.CLOUD_COVER_HIGH to cloudCoverageHighScore,
+        )
+
+        criticalParameters.forEach {
             if (it.value.safetyScore <= 5.0) {
                 return SafetyResult(
                     value = overallSafetyRating,
                     safetyLevel = SafetyLevel.DANGER,
                     causeOfDanger = CauseOfDanger(
                         value = it.key, safetyScore = it.value.safetyScore, degreeOfDanger = 3
+                    )
+                )
+            }
+        }
+
+        nonCriticalParameters.forEach {
+            if (it.value.safetyScore <= 10.0) {
+                return SafetyResult(
+                    value = overallSafetyRating,
+                    safetyLevel = SafetyLevel.WARNING,
+                    causeOfDanger = CauseOfDanger(
+                        value = it.key, safetyScore = it.value.safetyScore, degreeOfDanger = 1
                     )
                 )
             }
@@ -495,6 +381,117 @@ class SafetyCalculation @Inject constructor(
                 )
             )
         }
+    }
+
+    private fun debugLog(allRatings: Map<Parameter, Score>, weatherConditions: WeatherConditions) {
+        data class DebugInfo(
+            val parameter: Score,
+            val label: Map<String, String>,
+            val conditions: Map<String, Number>
+        )
+
+        val parameters = allRatings.keys.map {
+            val label = when (it) {
+                Parameter.TEMPERATURE -> mapOf<String, String>("Temperature" to "°C")
+                Parameter.WIND -> mapOf<String, String>("Wind Speed" to "m/s")
+                Parameter.WIND_GUST -> mapOf<String, String>("Wind Gust Speed" to "m/s")
+                Parameter.HUMIDITY -> mapOf<String, String>("Humidity" to "%")
+                Parameter.PRECIPITATION -> mapOf<String, String>("Precipitation" to "mm")
+                Parameter.FOG -> mapOf<String, String>("Fog" to "%")
+                Parameter.CLOUD_COVER_LOW -> mapOf<String, String>("Cloud Cover Low" to "%")
+                Parameter.CLOUD_COVER_MEDIUM -> mapOf<String, String>("Cloud Cover Medium" to "%")
+                Parameter.CLOUD_COVER_HIGH -> mapOf<String, String>("Cloud Cover High" to "%")
+                Parameter.DEW_POINT -> mapOf<String, String>("Dew Point" to "°C")
+            }
+            val conditions = when (it) {
+                Parameter.TEMPERATURE -> mapOf<String, Number>(
+                    "min" to weatherConditions.minGroundTemperature,
+                    "ideal" to weatherConditions.idealGroundTemperature,
+                    "max" to weatherConditions.maxGroundTemperature
+                )
+
+                Parameter.WIND -> mapOf<String, Number>(
+                    "min" to 0, "ideal" to 0, "max" to weatherConditions.maxGroundWindSpeed
+                )
+
+                Parameter.WIND_GUST -> mapOf<String, Number>(
+                    "min" to 0, "ideal" to 0, "max" to weatherConditions.maxAirWindSpeed
+                )
+
+                Parameter.HUMIDITY -> mapOf<String, Number>(
+                    "min" to 0, "ideal" to 0, "max" to weatherConditions.maxRelativeHumidity
+                )
+
+                Parameter.PRECIPITATION -> mapOf<String, Number>(
+                    "min" to 0, "ideal" to 0, "max" to weatherConditions.maxPrecipitation
+                )
+
+                Parameter.FOG -> mapOf<String, Number>(
+                    "min" to 0, "ideal" to 0, "max" to weatherConditions.maxFogCoverage
+                )
+
+                Parameter.CLOUD_COVER_LOW -> mapOf<String, Number>(
+                    "min" to 0,
+                    "ideal" to 0,
+                    "max" to weatherConditions.maxCloudCoverageLowPercentage
+                )
+
+                Parameter.CLOUD_COVER_MEDIUM -> mapOf<String, Number>(
+                    "min" to 0,
+                    "ideal" to 0,
+                    "max" to weatherConditions.maxCloudCoverageMediumPercentage
+                )
+
+                Parameter.CLOUD_COVER_HIGH -> mapOf<String, Number>(
+                    "min" to 0,
+                    "ideal" to 0,
+                    "max" to weatherConditions.maxCloudCoverageHighPercentage
+                )
+
+                Parameter.DEW_POINT -> mapOf<String, Number>(
+                    "min" to weatherConditions.minDewPointTemperature,
+                    "ideal" to 0,
+                    "max" to weatherConditions.maxDewPointTemperature
+                )
+            }
+
+            DebugInfo(
+                parameter = allRatings[it]!!, label = label, conditions = conditions
+            )
+        }
+        println("=== Safety Calculation Debug Info ===")
+        println(
+            String.format(
+                "%-20s %-10s %-6s %-8s %-8s %-8s %-8s %-8s",
+                "Parameter",
+                "Value",
+                "Unit",
+                "Min",
+                "Ideal",
+                "Max",
+                "Safety",
+                "Weighted"
+            )
+        )
+        println("---------------------------------------------------------------------------------------------")
+        parameters.forEach {
+            println(
+                String.format(
+                    Locale.US,
+                    "%-20s %-10.2f %-6s %-8.2f %-8.2f %-8.2f %-8.1f %-8.1f",
+                    it.label.keys.firstOrNull(),
+                    it.parameter.measurement.toDouble(),
+                    it.label.values.firstOrNull(),
+                    it.conditions["min"]?.toDouble(),
+                    it.conditions["ideal"]?.toDouble(),
+                    it.conditions["max"]?.toDouble(),
+                    it.parameter.safetyScore,
+                    it.parameter.weightedSafetyScore
+                )
+            )
+        }
+        println("---------------------------------------------------------------------------------------------")
+
     }
 }
 
