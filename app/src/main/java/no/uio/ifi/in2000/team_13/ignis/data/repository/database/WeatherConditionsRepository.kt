@@ -60,4 +60,22 @@ class WeatherConditionsRepository @Inject constructor(
      */
     private suspend fun insertDefaultValues() =
         weatherConditionsDao.insertWeatherCondition(defaultWeatherConditions)
+
+    /**
+     * Retrieves the maximum rocket height from the database, or 10_000 meters if not set.
+     *
+     * @return The maximum rocket height in meters.
+     */
+    suspend fun getMaxRocketHeight(): Int {
+        val maxHeight = weatherConditionsDao.getMaxRocketHeight()
+        return maxHeight ?: 10_000
+    }
+
+    /**
+     * Updates the maximum rocket height in the database.
+     *
+     * @param maxRocketHeight The new maximum rocket height in meters.
+     */
+    suspend fun updateMaxRocketHeight(maxRocketHeight: Int) =
+        weatherConditionsDao.updateMaxRocketHeight(maxRocketHeight)
 }

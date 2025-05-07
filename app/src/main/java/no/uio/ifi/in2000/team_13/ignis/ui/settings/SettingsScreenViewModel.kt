@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
-import no.uio.ifi.in2000.team_13.ignis.data.repository.heightSharedPreference.HeightSharedPreferenceRepository
+import no.uio.ifi.in2000.team_13.ignis.data.repository.database.WeatherConditionsRepository
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.utils.UiState
 import javax.inject.Inject
@@ -18,7 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 class SettingsScreenViewModel @Inject constructor(
     private val locationsRepository: LocationsRepository,
-    private val heightSharedPreferenceRepository: HeightSharedPreferenceRepository,
+    private val weatherConditionsRepository: WeatherConditionsRepository
 ) : ViewModel() {
 
     data class SettingsData(
@@ -115,7 +115,7 @@ class SettingsScreenViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 _uiState.update { it.copy(isLoading = true) }
-                val height = heightSharedPreferenceRepository.getHeight()
+                val height = weatherConditionsRepository.getMaxRocketHeight()
                 Log.d("SettingsScreenViewModel", "Fetched height: $height")
 
                 _uiState.update { it.copy(data = it.data?.copy(height = height)) }
@@ -131,9 +131,7 @@ class SettingsScreenViewModel @Inject constructor(
     fun setHeight(newHeight: Int) {
         viewModelScope.launch {
             try {
-                _uiState.update { it.copy(isLoading = true) }
-                heightSharedPreferenceRepository.saveHeight(newHeight)
-                _uiState.update { it.copy(data = it.data?.copy(height = newHeight)) }
+                weatherConditionsRepository.updateMaxRocketHeight(newHeight)
             } catch (e: Exception) {
                 Log.e("SettingsScreenViewModel", "Error saving height: ${e.message}")
                 _uiState.update { it.copy(error = e.message) }

@@ -14,6 +14,12 @@ interface WeatherConditionsDao {
     @Query("SELECT * FROM WeatherConditions LIMIT 1")
     suspend fun getWeatherConditions(): WeatherConditions?
 
+    @Query("SELECT max_rocket_height from WeatherConditions LIMIT 1")
+    suspend fun getMaxRocketHeight(): Int?
+
+    @Query("UPDATE WeatherConditions SET max_rocket_height = :maxRocketHeight")
+    suspend fun updateMaxRocketHeight(maxRocketHeight: Int)
+
     @Update
     suspend fun updateWeatherCondition(weatherConditions: WeatherConditions)
 }

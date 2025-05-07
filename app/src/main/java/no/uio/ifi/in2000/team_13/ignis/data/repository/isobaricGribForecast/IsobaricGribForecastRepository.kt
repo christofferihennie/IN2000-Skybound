@@ -8,6 +8,7 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.IsobaricGribForecastDataSource
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.GribDataCacheRepository
+import no.uio.ifi.in2000.team_13.ignis.data.repository.database.WeatherConditionsRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
 import no.uio.ifi.in2000.team_13.ignis.model.isobaricGribForecast.AvailableGribFileResponse
 import no.uio.ifi.in2000.team_13.ignis.model.isobaricGribForecast.AvailableGribFiles
@@ -38,7 +39,8 @@ class IsobaricGribForecastRepository @Inject constructor(
     private val locationForecastRepository: LocationForecastRepository,
     private val gribFilesStorageRepository: GribDataCacheRepository,
     private val readIsobaricGribData: ReadIsobaricGribData,
-    private val gribFilesStorage: GribFilesStorage
+    private val gribFilesStorage: GribFilesStorage,
+    private val weatherConditionsRepository: WeatherConditionsRepository
 ) {
 
     /**
@@ -121,6 +123,9 @@ class IsobaricGribForecastRepository @Inject constructor(
                 time, lat, lon
             )
 
+            val maxHeight: Int = weatherConditionsRepository.getMaxRocketHeight()
+            Log.d("IsobaricGribForecastRepository", "maxHeight: $maxHeight")
+
             IsobaricGribForecast(
                 coordinates = mapOf("lat" to lat, "lon" to lon),
                 time = time,
@@ -141,7 +146,7 @@ class IsobaricGribForecastRepository @Inject constructor(
                         windDirection = justTwoDecimals(it.windDirection ?: 0.0),
                         shearWind = justTwoDecimals(it.shearWind ?: 0.0)
                     )
-                }.sortedBy { it.height })
+                }.filter { it.height <= ((maxHeight / 1000) * 1000) + 999 }.sortedBy { it.height })
 
         } catch (e: Exception) {
             Log.d("IsobaricGribForecastRepository", "${e.message}")

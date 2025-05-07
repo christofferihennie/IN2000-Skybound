@@ -21,6 +21,7 @@ data class WeatherConditions(
     @ColumnInfo(name = "max_cloud_coverage_low_percentage") val maxCloudCoverageLowPercentage: Int,
     @ColumnInfo(name = "max_cloud_coverage_medium_percentage") val maxCloudCoverageMediumPercentage: Int,
     @ColumnInfo(name = "max_cloud_coverage_high_percentage") val maxCloudCoverageHighPercentage: Int,
+    @ColumnInfo(name = "max_rocket_height") val maxRocketHeight: Int,
 )
 
 val defaultWeatherConditions = WeatherConditions(
@@ -38,4 +39,5 @@ val defaultWeatherConditions = WeatherConditions(
     maxCloudCoverageLowPercentage = 5,
     maxCloudCoverageMediumPercentage = 15,
     maxCloudCoverageHighPercentage = 15,
+    maxRocketHeight = 10000, // 10 km
 )

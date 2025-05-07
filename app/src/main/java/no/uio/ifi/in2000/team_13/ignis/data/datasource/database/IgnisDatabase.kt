@@ -18,7 +18,7 @@ import no.uio.ifi.in2000.team_13.ignis.service.DatabaseTypeConverters
         Favorites::class,
         GribDataCache::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = false
 )
 @TypeConverters(DatabaseTypeConverters::class)
