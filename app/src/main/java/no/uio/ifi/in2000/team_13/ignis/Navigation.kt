@@ -40,7 +40,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -60,7 +59,6 @@ import no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation.ContactInf
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation.contactDetails.ContactDetailsScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.WeatherConditionsScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.WeatherForecastScreen
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 
 
 // Home screen, and sub-screens

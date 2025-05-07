@@ -34,13 +34,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
-import no.uio.ifi.in2000.team_13.ignis.ui.components.SortOption
-import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 import kotlin.time.Duration.Companion.hours
