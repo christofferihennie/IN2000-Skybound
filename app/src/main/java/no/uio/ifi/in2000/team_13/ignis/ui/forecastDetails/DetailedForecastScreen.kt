@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoodBad
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -39,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
+import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 import kotlin.time.Duration.Companion.hours
@@ -57,7 +61,6 @@ fun TestingDetailedForecastScreen(
         viewModel.groundUiState.collectAsState().value
     val airState: DetailedForecastViewModel.GribForecastUiState =
         viewModel.airUiState.collectAsState().value
-
     val detailedList = groundState.detailedFourHourForecast
     val twoPairs = airState.gribForecast
 
@@ -77,6 +80,7 @@ fun TestingDetailedForecastScreen(
     LaunchedEffect(time) {
         viewModel.getDetailedFourHourForecast(time)
         viewModel.fetchOverlappingIsobaricGribFiles()
+        viewModel.loadFavorites()
     }
 
     val loading = if (isAirMode) airState.isLoadingAir else groundState.isLoadingGround
@@ -93,10 +97,28 @@ fun TestingDetailedForecastScreen(
                 fontWeight = FontWeight.Bold
             )
             Spacer(Modifier.height(16.dp))
-            Text(
-                text = "${localDateWithMonth(time)}. From ${justLocalTime(time)} to ${
-                    groundState.detailedFourHourForecast.lastOrNull()?.time?.let { justLocalTime(it) } ?: "..."
-                }", style = MaterialTheme.typography.headlineSmall)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+
+                Text(
+                    text = "${localDateWithMonth(time)}. From ${justLocalTime(time)} to ${
+                        groundState.detailedFourHourForecast.lastOrNull()?.time?.let { justLocalTime(it) } ?: "..."
+                    }", style = MaterialTheme.typography.headlineSmall)
+                Icon(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clickable(
+                            enabled = true,
+                            onClick = {
+                                groundState.launchWindowForecast?.let { viewModel.toggleFavorite(it) }
+                            }),
+                    imageVector = if (groundState.isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
+                    tint = if (groundState.isFavorite) IgnisTheme.colors.favoriteYellow else Color.Gray,
+                    contentDescription = if (groundState.isFavorite) "Favorited" else "Mark as Favorite"
+                )
+            }
         }
         Column(
             Modifier
