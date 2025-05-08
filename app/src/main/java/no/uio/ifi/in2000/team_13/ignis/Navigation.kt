@@ -8,12 +8,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.RocketLaunch
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.RocketLaunch
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,23 +47,18 @@ import androidx.navigation.toRoute
 import kotlinx.datetime.Instant
 import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.TestingDetailedForecastScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.gribForecast.GribForecastScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.launch.LaunchScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.SettingsScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation.ContactInformationScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation.contactDetails.ContactDetailsScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.WeatherConditionsScreen
-import no.uio.ifi.in2000.team_13.ignis.ui.weatherForecast.WeatherForecastScreen
 
 
 // Home screen, and sub-screens
 @Serializable
 object Home
 
-// 72 hour forecast, and sub-screens
-@Serializable
-object WeatherForecast
 
 // Launch screen, and sub-screens
 @Serializable
@@ -73,9 +66,6 @@ object LaunchWindowScreens
 
 @Serializable
 object LaunchWindow
-
-@Serializable
-data class WeatherForecastAirDetails(val time: String)
 
 @Serializable
 data class ForecastDetails(val time: String)
@@ -108,14 +98,13 @@ val LocalSnackbarHostState = compositionLocalOf<SnackbarHostState> {
 fun Navigation() {
     val navController: NavHostController = rememberNavController()
 
-    val screens: List<Any> = listOf(Home, WeatherForecast, LaunchWindowScreens, Settings)
-    val screenLabels: List<String> = listOf("Home", "Forecast", "Launch", "Settings")
+    val screens: List<Any> = listOf(Home, LaunchWindowScreens, Settings)
+    val screenLabels: List<String> = listOf("Home", "Launch", "Settings")
     val selectedScreenIcons: List<ImageVector> = listOf(
-        Icons.Filled.Home, Icons.Filled.WbSunny, Icons.Filled.RocketLaunch, Icons.Filled.Settings
+        Icons.Filled.Home, Icons.Filled.RocketLaunch, Icons.Filled.Settings
     )
     val unselectedScreenIcons: List<ImageVector> = listOf(
         Icons.Outlined.Home,
-        Icons.Outlined.WbSunny,
         Icons.Outlined.RocketLaunch,
         Icons.Outlined.Settings
     )
@@ -129,7 +118,6 @@ fun Navigation() {
 
     val topLevelDestinations = listOf(
         Home::class.qualifiedName,
-        WeatherForecast::class.qualifiedName,
         LaunchWindow::class.qualifiedName,
         Settings::class.qualifiedName
     )
@@ -216,31 +204,6 @@ fun Navigation() {
                         detailedForecastNavigation = { time: Instant ->
                             navController.navigate(ForecastDetails(time.toString()))
                         })
-                }
-
-
-                composable<WeatherForecast> {
-                    var isAirMode by remember { mutableStateOf(false) }
-                    screenInfo =
-                        if (isAirMode) ScreenInformation.WeatherForecastAir else ScreenInformation.WeatherForecastGround
-                    WeatherForecastScreen(
-                        isAirMode = isAirMode,
-                        toggleAirMode = { isAirMode = !isAirMode },
-                        gribForecastNavigation = { time: Instant ->
-                            navController.navigate(
-                                WeatherForecastAirDetails(
-                                    time.toString()
-                                )
-                            )
-                        },
-                    )
-                }
-
-                // Need to route back to Air screen not Ground Screen
-                composable<WeatherForecastAirDetails> { navBackStackEntry ->
-                    val gribDataInformation: WeatherForecastAirDetails = navBackStackEntry.toRoute()
-                    screenInfo = ScreenInformation.WeatherForecastAirDetails
-                    GribForecastScreen(Instant.parse(gribDataInformation.time))
                 }
 
                 navigation<LaunchWindowScreens>(startDestination = LaunchWindow) {
