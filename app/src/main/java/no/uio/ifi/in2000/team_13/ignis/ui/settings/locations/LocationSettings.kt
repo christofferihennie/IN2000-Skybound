@@ -1,11 +1,8 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.settings.locations
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +20,7 @@ fun LocationSettings(
 
     Column {
         Text("Location", style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.padding(8.dp))
+        Spacer(Modifier.padding(4.dp))
         AddLocation { locationName, latitude, longitude ->
             viewModel.addLocation(locationName, latitude, longitude)
         }
@@ -36,12 +33,8 @@ fun LocationSettings(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                items(uiState.data!!.locations) {
-                    LocationCard(it, { viewModel.setActive(it) }, { viewModel.removeLocation(it) })
-                }
+            uiState.data!!.locations.forEach {
+                LocationCard(it, { viewModel.setActive(it) }, { viewModel.removeLocation(it) })
             }
         }
     }

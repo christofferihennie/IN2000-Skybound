@@ -1,13 +1,15 @@
 package no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast
 
 import android.util.Log
+import androidx.compose.ui.util.fastRoundToInt
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast.LocationForecastDataSource
+import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LaunchWindowsInformationRepository
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LocationForecastResponse
@@ -28,7 +30,8 @@ import kotlin.time.Duration.Companion.hours
  * @property locationForecastDataSource Data source for fetching raw forecast data.
  */
 class LocationForecastRepository @Inject constructor(
-    private val locationForecastDataSource: LocationForecastDataSource
+    private val locationForecastDataSource: LocationForecastDataSource,
+    private val launchWindowsInformationRepository: LaunchWindowsInformationRepository
 ) {
 
     /**
@@ -49,6 +52,87 @@ class LocationForecastRepository @Inject constructor(
     }
 
     /**
+     * Check if launch window are between the given time range.
+     *
+     * @param windowStartTime The start time of the launch window.
+     * @param timeRange The time range to check against.
+     * @return True if the launch window is between the given time range, false otherwise.
+     */
+    fun isLaunchWindowBetween(
+        windowStartTime: Instant?, windowEndTime: Instant?, timeRange: Pair<LocalTime, LocalTime>
+    ): Boolean {
+        if (windowStartTime == null || windowEndTime == null) return false
+        if (timeRange.first == timeRange.second) return true
+        println("windowStartTime: $windowStartTime, windowEndTime: $windowEndTime")
+
+        val startTime: Int =
+            windowStartTime.toLocalDateTime(TimeZone.currentSystemDefault()).time.toSecondOfDay()
+        val endTime: Int =
+            windowEndTime.toLocalDateTime(TimeZone.currentSystemDefault()).time.toSecondOfDay()
+
+        val timeRangeStart: Int = timeRange.first.toSecondOfDay()
+        val timeRangeEnd: Int = timeRange.second.toSecondOfDay()
+        val range = timeRangeStart..timeRangeEnd
+
+        println("Start time: $startTime, end time: $endTime, Range: $range")
+        val isStartTimeInRange = startTime in range
+        val isEndTimeInRange = endTime in range
+        println("Is start time in range: $isStartTimeInRange, is end time in range: $isEndTimeInRange")
+
+        return isStartTimeInRange
+    }
+
+    /**
+     * Groups a list of [_LocationForecastTimeseries] into contiguous windows based on the following rules:
+     * - A group cannot cross midnight (local time).
+     * - The total duration of a group cannot exceed 4 hours.
+     * - There cannot be a gap of more than 1 hour between consecutive forecasts in a group.
+     *
+     * @param forecasts The list of forecast timeseries to group. Must not be empty.
+     * @return A list of groups, where each group is a list of contiguous forecasts.
+     */
+    fun groupForecastIntoGroups(
+        forecasts: LocationForecastResponse
+    ): List<List<_LocationForecastTimeseries>> {
+        require(forecasts.properties.timeseries.isNotEmpty()) { "Forecasts list must not be empty." }
+
+        val sortedForecasts: List<_LocationForecastTimeseries> =
+            forecasts.properties.timeseries.sortedBy { it.time }
+
+        val result = mutableListOf<MutableList<_LocationForecastTimeseries>>()
+        var currentGroup = mutableListOf(sortedForecasts.first())
+
+        for (forecast in sortedForecasts.drop(1)) {
+            val first = currentGroup.first()
+            val last = currentGroup.last()
+
+            val totalSpan = forecast.time - first.time
+            val gap = forecast.time - last.time
+
+            val crossesMidnight =
+                first.time.toLocalDateTime(TimeZone.currentSystemDefault()).date != forecast.time.toLocalDateTime(
+                    TimeZone.currentSystemDefault()
+                ).date
+
+            val exceedsMaxDuration = totalSpan > 3.hours
+            val hasSignificantGap = gap > 1.hours
+
+            if (!crossesMidnight && !exceedsMaxDuration && !hasSignificantGap) {
+                currentGroup.add(forecast)
+            } else {
+                result.add(currentGroup)
+                currentGroup = mutableListOf(forecast)
+            }
+        }
+
+        if (currentGroup.isNotEmpty()) {
+            result.add(currentGroup)
+        }
+
+        return result
+    }
+
+    /**
      * Groups forecast data into 4-hour launch windows and calculates averages for each window.
      *
      * @param lat Latitude of the location.
@@ -60,88 +144,87 @@ class LocationForecastRepository @Inject constructor(
         lat: Double, lon: Double
     ): List<LaunchWindowForecast> {
         return try {
-            Log.d("LocationForecastRepository", "Lat: $lat, Lon: $lon")
+            val launchWindowRange: Pair<LocalTime, LocalTime> =
+                launchWindowsInformationRepository.getLaunchWindowTimeRange()
+            Log.d("LocationForecastRepository", "Launch window range: $launchWindowRange")
             val locationForecast: LocationForecastResponse = getLocationForecast(lat, lon)
 
-            val sortedData: List<_LocationForecastTimeseries> =
-                locationForecast.properties.timeseries.sortedBy { it.time }
+            val launchWindows: List<List<_LocationForecastTimeseries>> =
+                groupForecastIntoGroups(locationForecast)
 
-            sortedData.groupBy { instant ->
-                val time = instant.time
-                val hour = time.toLocalDateTime(TimeZone.UTC).hour
-                val blockStartHour = (hour / 4) * 4
-                time.toLocalDateTime(TimeZone.UTC).date.atStartOfDayIn(TimeZone.UTC) + blockStartHour.hours
-            }.map { (k, group) ->
-                val sortedGroupData: List<_LocationForecastTimeseries> = group.sortedBy { it.time }
+            launchWindows.filter {
+                isLaunchWindowBetween(
+                    it.first().time, it.last().time, launchWindowRange
+                )
+            }.map { launchWindow ->
+                val firstForecast = launchWindow.first()
 
-                val lastInstant = k.plus(4, DateTimeUnit.HOUR)
+                val lastForecastTime =
+                    if (launchWindow.last() == launchWindow.first())
+                        firstForecast.time.plus(6.hours)
+                    else launchWindow.last().time
 
-                // Window forecast data averages
-                val averageTemperature: Int =
-                    sortedGroupData.mapNotNull { it.data.instant.details.airTemperature }.average()
-                        .roundToInt()
-                val averageHumidity: Int =
-                    sortedGroupData.mapNotNull { it.data.instant.details.relativeHumidity }
-                        .average().roundToInt()
-                val averageWindStrength: Int =
-                    sortedGroupData.mapNotNull { it.data.instant.details.windSpeed }.average()
-                        .roundToInt()
-                var avgPrecipitationAmount: Double = sortedGroupData.mapNotNull {
+                val avgTemp = launchWindow.mapNotNull {
+                    it.data.instant.details.airTemperature
+                }.average().fastRoundToInt()
+
+                val avgHumidity = launchWindow.mapNotNull {
+                    it.data.instant.details.relativeHumidity
+                }.average().fastRoundToInt()
+
+                val avgWindSpeed = launchWindow.mapNotNull {
+                    it.data.instant.details.windSpeed
+                }.average().fastRoundToInt()
+
+                val avgWindSpeedOfGust = launchWindow.mapNotNull {
+                    it.data.instant.details.windSpeedOfGust
+                }.average().fastRoundToInt()
+
+                var avgPrecipitationAmount = launchWindow.mapNotNull {
                     it.data.next1Hours?.details?.precipitationAmount
                         ?: it.data.next6Hours?.details?.precipitationAmount
-                        ?: it.data.next12Hours?.details?.precipitationAmount
                 }.average()
 
-                if (!avgPrecipitationAmount.isNaN()) avgPrecipitationAmount = 0.0
+                avgPrecipitationAmount =
+                    if (avgPrecipitationAmount.isNaN()) 0.0 else avgPrecipitationAmount
 
-                val gustData: List<Double> =
-                    sortedData.mapNotNull { it.data.instant.details.windSpeedOfGust }
-                val averageGustStrength: Int = if (gustData.isNotEmpty()) {
-                    gustData.average().roundToInt()
-
-                } else {
-                    averageWindStrength
-                }
-                val averageFogFraction: Double = sortedGroupData.mapNotNull {
-                    it.data.instant.details.fogAreaFraction
-                }.average()
-
-                val averageDewPoint: Double = sortedGroupData.mapNotNull {
+                val avgDewPointTemperature = launchWindow.mapNotNull {
                     it.data.instant.details.dewPointTemperature
                 }.average()
 
-                val lowCloudAreaFraction: Double = sortedGroupData.mapNotNull {
+                val avgFogAreaFraction = launchWindow.mapNotNull {
+                    it.data.instant.details.fogAreaFraction
+                }.average()
+
+                val avgCloudAreaFractionLow = launchWindow.mapNotNull {
                     it.data.instant.details.cloudAreaFractionLow
                 }.average()
 
-                val mediumCloudAreaFraction: Double = sortedGroupData.mapNotNull {
+                val avgCloudAreaFractionMedium = launchWindow.mapNotNull {
                     it.data.instant.details.cloudAreaFractionMedium
                 }.average()
 
-                val highCloudAreaFraction: Double = sortedGroupData.mapNotNull {
+                val avgCloudAreaFractionHigh = launchWindow.mapNotNull {
                     it.data.instant.details.cloudAreaFractionHigh
                 }.average()
 
-                val groupSymbolCode =
-                    sortedGroupData.firstOrNull()?.data?.next6Hours?.summary?.symbolCode
-                        ?: sortedData.firstOrNull()?.data?.next1Hours?.summary?.symbolCode
-                        ?: "missing_symbol"
+                val groupSymbolCode = firstForecast.data.next1Hours?.summary?.symbolCode
+                    ?: firstForecast.data.next6Hours?.summary?.symbolCode ?: "missing_symbol"
 
                 LaunchWindowForecast(
-                    fromTime = k,
-                    toTime = lastInstant,
-                    temperature = averageTemperature,
-                    humidity = averageHumidity,
-                    windStrength = averageWindStrength,
-                    windGustStrength = averageGustStrength,
+                    fromTime = firstForecast.time,
+                    toTime = lastForecastTime,
+                    temperature = avgTemp,
                     precipitationAmount = avgPrecipitationAmount,
+                    windStrength = avgWindSpeed,
+                    windGustStrength = avgWindSpeedOfGust,
+                    humidity = avgHumidity,
                     symbolCode = groupSymbolCode,
-                    fogFraction = averageFogFraction,
-                    dewPoint = averageDewPoint,
-                    cloudFractionLow = lowCloudAreaFraction,
-                    cloudFractionMedium = mediumCloudAreaFraction,
-                    cloudFractionHigh = highCloudAreaFraction
-
+                    fogFraction = avgFogAreaFraction,
+                    dewPoint = avgDewPointTemperature,
+                    cloudFractionLow = avgCloudAreaFractionLow,
+                    cloudFractionMedium = avgCloudAreaFractionMedium,
+                    cloudFractionHigh = avgCloudAreaFractionHigh
                 )
             }
         } catch (e: Exception) {
@@ -241,11 +324,6 @@ class LocationForecastRepository @Inject constructor(
                 val nextHourData: _LocationForecastNextHoursDetails? =
                     it.data.next1Hours?.details ?: it.data.next6Hours?.details
 
-                val symbolCode: String =
-                    it.data.next6Hours?.summary?.symbolCode
-                        ?: it.data.next1Hours?.summary?.symbolCode
-                        ?: "missing_symbol"
-
                 DetailedFourHourForecast(
                     time = it.time,
                     temperature = instantData.airTemperature ?: 0.0,
@@ -253,7 +331,7 @@ class LocationForecastRepository @Inject constructor(
                     windSpeed = instantData.windSpeed ?: 0.0,
                     windSpeedOfGust = instantData.windSpeedOfGust ?: 0.0,
                     precipitationAmount = nextHourData?.precipitationAmount ?: 0.0,
-                    statusSymbol = symbolCode,
+                    statusSymbol = it.data.next1Hours?.summary?.symbolCode ?: "missing_symbol",
                     fogFraction = instantData.fogAreaFraction ?: 0.0,
                     dewPoint = instantData.dewPointTemperature ?: 0.0,
                     cloudFraction = instantData.cloudAreaFraction ?: 0.0
