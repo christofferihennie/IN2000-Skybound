@@ -44,4 +44,22 @@ class FavoritesRepository @Inject constructor(
             favoritesDao.insertFavorite(favorite)
         }
     }
+
+    /**
+     * Updates the `launchWindowColor` of a favorite entry based on location ID and launch window timestamp.
+     *
+     * If the favorite exists, it creates a copy with the new color and updates it in the database.
+     *
+     * @param locationId The ID of the location associated with the favorite.
+     * @param launchWindow The timestamp of the launch window.
+     * @param newColor The new color value (typically reflects updated safety category).
+     */
+    suspend fun updateFavoriteColor(locationId: Long, launchWindow: Long, newColor: String) {
+        val favorite = favoritesDao.getFavorite(locationId, launchWindow)
+        if (favorite != null) {
+            val updated = favorite.copy(launchWindowColor = newColor)
+            favoritesDao.updateFavorite(updated)
+        }
+    }
+
 }

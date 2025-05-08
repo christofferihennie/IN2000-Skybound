@@ -48,7 +48,9 @@ fun WeatherSummaryCard(
     isFavorite: Boolean,
     previousCategory: String? = null,
     currentCategory: String,
-    showWarning: Boolean = true
+    showWarning: Boolean = true,
+    onDismissWarningClick: ((LaunchWindowForecast) -> Unit)? = null
+
 
 ) {
     val showDialog = remember { mutableStateOf(false) }
@@ -61,10 +63,24 @@ fun WeatherSummaryCard(
             title = { Text("Safety Level Changed") },
             text = { Text("Previous: $previousCategory\nCurrent: $currentCategory") },
             confirmButton = {
-                TextButton(onClick = { showDialog.value = false }) {
-                    Text("OK")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    TextButton(onClick = {
+                        onDismissWarningClick?.invoke(data)
+                        showDialog.value = false
+                    }) {
+                        Text("Don't show again")
+                    }
+
+                    TextButton(onClick = { showDialog.value = false }) {
+                        Text("OK")
+                    }
                 }
-            })
+            }
+
+        )
     }
 
     val context = LocalContext.current

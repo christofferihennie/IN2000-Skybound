@@ -106,7 +106,9 @@ fun HomeScreen(
                         forecasts = forecasts,
                         onFavoriteClick = { viewModel.removeFavorite(it) },
                         detailedForecastNavigation = detailedForecastNavigation,
-                        favoriteMetadata = favoriteMetadata.value
+                        favoriteMetadata = favoriteMetadata.value,
+                        onDismissWarningClick = { viewModel.updateFavoriteColorToCurrent(it) }
+
                     )
                 }
 
