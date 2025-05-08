@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +17,7 @@ import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,7 +27,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -104,20 +103,19 @@ fun TestingDetailedForecastScreen(
 
                 Text(
                     text = "${localDateWithMonth(time)}. From ${justLocalTime(time)} to ${
-                        groundState.detailedFourHourForecast.lastOrNull()?.time?.let { justLocalTime(it) } ?: "..."
+                        groundState.detailedFourHourForecast.lastOrNull()?.time?.let {
+                            justLocalTime(it)
+                        } ?: "..."
                     }", style = MaterialTheme.typography.headlineSmall)
-                Icon(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clickable(
-                            enabled = true,
-                            onClick = {
-                                groundState.launchWindowForecast?.let { viewModel.toggleFavorite(it) }
-                            }),
-                    imageVector = if (groundState.isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
-                    tint = if (groundState.isFavorite) IgnisTheme.colors.favoriteYellow else Color.Gray,
-                    contentDescription = if (groundState.isFavorite) "Favorited" else "Mark as Favorite"
-                )
+                IconButton(
+                    onClick = { groundState.launchWindowForecast?.let { viewModel.toggleFavorite(it) } }) {
+                    Icon(
+                        modifier = Modifier.size(32.dp),
+                        imageVector = if (groundState.isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
+                        tint = if (groundState.isFavorite) IgnisTheme.colors.favoriteYellow else Color.Gray,
+                        contentDescription = if (groundState.isFavorite) "Favorited" else "Mark as Favorite"
+                    )
+                }
             }
         }
         Column(
