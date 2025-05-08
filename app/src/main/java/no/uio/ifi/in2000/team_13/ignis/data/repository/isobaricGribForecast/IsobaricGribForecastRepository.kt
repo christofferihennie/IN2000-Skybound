@@ -8,7 +8,7 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.IsobaricGribForecastDataSource
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.GribDataCacheRepository
-import no.uio.ifi.in2000.team_13.ignis.data.repository.database.WeatherConditionsRepository
+import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LaunchWindowsInformationRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
 import no.uio.ifi.in2000.team_13.ignis.model.isobaricGribForecast.AvailableGribFileResponse
 import no.uio.ifi.in2000.team_13.ignis.model.isobaricGribForecast.AvailableGribFiles
@@ -40,7 +40,7 @@ class IsobaricGribForecastRepository @Inject constructor(
     private val gribFilesStorageRepository: GribDataCacheRepository,
     private val readIsobaricGribData: ReadIsobaricGribData,
     private val gribFilesStorage: GribFilesStorage,
-    private val weatherConditionsRepository: WeatherConditionsRepository
+    private val launchWindowsInformationRepository: LaunchWindowsInformationRepository
 ) {
 
     /**
@@ -123,7 +123,7 @@ class IsobaricGribForecastRepository @Inject constructor(
                 time, lat, lon
             )
 
-            val maxHeight: Int = weatherConditionsRepository.getMaxRocketHeight()
+            val maxHeight: Int = launchWindowsInformationRepository.getMaxRocketHeight()
             Log.d("IsobaricGribForecastRepository", "maxHeight: $maxHeight")
 
             IsobaricGribForecast(

@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.Cloud
@@ -32,6 +34,7 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team_13.ignis.ContactInformation
 import no.uio.ifi.in2000.team_13.ignis.LocalSnackbarHostState
 import no.uio.ifi.in2000.team_13.ignis.WeatherConditions
+import no.uio.ifi.in2000.team_13.ignis.ui.settings.launchWindowTime.TimePickersLaunchWindow
 import no.uio.ifi.in2000.team_13.ignis.ui.settings.locations.LocationSettings
 
 @Composable
@@ -56,7 +59,11 @@ fun SettingsScreen(
     }
 
     Column(
-        Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier = Modifier
+            .padding(horizontal = 16.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Column {
             SubScreenLink(
@@ -80,6 +87,12 @@ fun SettingsScreen(
                 HeightSetting(data?.height ?: 1) {
                     viewModel.setHeight(it)
                 }
+                TimePickersLaunchWindow(
+                    initialFromTime = uiState.data!!.fromTime,
+                    initialToTime = uiState.data.toTime,
+                    onFromTimeChange = { viewModel.setFromTime(it) },
+                    onToTimeChange = { viewModel.setToTime(it) }
+                )
                 LocationSettings(viewModel)
             }
         }
