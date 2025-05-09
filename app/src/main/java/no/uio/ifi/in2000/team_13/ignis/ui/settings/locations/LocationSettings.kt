@@ -35,6 +35,7 @@ fun LocationSettings(
             )
             uiState.data!!.locations.forEach {
                 LocationCard(it, { viewModel.setActive(it) }, { viewModel.removeLocation(it) })
+                Spacer(Modifier.padding(8.dp))
             }
         }
     }

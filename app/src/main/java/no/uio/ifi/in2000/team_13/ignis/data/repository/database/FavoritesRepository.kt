@@ -24,6 +24,15 @@ class FavoritesRepository @Inject constructor(
     suspend fun getAllFavorites() = favoritesDao.getAllFavorites()
 
     /**
+     * Retrieves favorite entries by location ID from the database.
+     *
+     * @param locationId The ID of the location.
+     * @return List of [Favorites] objects associated with the specified location ID.
+     */
+    suspend fun getFavoritesByLocationId(locationId: Long) =
+        favoritesDao.getFavoritesByLocationId(locationId)
+
+    /**
      * Removes a favorite entry from the database by location ID and launch window.
      *
      * @param locationId The ID of the location.
