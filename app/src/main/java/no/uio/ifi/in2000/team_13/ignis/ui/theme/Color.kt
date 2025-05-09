@@ -10,6 +10,7 @@ val black = Color(0xFF000000)
 
 //secondary colors
 val blue_light = Color(0xFFC7DCFF)
+val blue_light_dark_mode = Color(0xFF656D80)
 
 //sorting colors
 val green_sorting = Color(0xFFDCECD4)

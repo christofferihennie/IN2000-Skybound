@@ -15,6 +15,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -104,9 +105,7 @@ fun Navigation() {
         Icons.Filled.Home, Icons.Filled.RocketLaunch, Icons.Filled.Settings
     )
     val unselectedScreenIcons: List<ImageVector> = listOf(
-        Icons.Outlined.Home,
-        Icons.Outlined.RocketLaunch,
-        Icons.Outlined.Settings
+        Icons.Outlined.Home, Icons.Outlined.RocketLaunch, Icons.Outlined.Settings
     )
 
     // Change to home, when the home screen is ready
@@ -117,9 +116,7 @@ fun Navigation() {
     var screenInfo by remember { mutableStateOf<ScreenInformation?>(null) }
 
     val topLevelDestinations = listOf(
-        Home::class.qualifiedName,
-        LaunchWindow::class.qualifiedName,
-        Settings::class.qualifiedName
+        Home::class.qualifiedName, LaunchWindow::class.qualifiedName, Settings::class.qualifiedName
     )
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestinationRoute = currentBackStackEntry?.destination?.route
@@ -138,7 +135,10 @@ fun Navigation() {
                     title = { Text("") },
                     navigationIcon = {
                         if (canNavigateBack) {
-                            IconButton(onClick = { navController.popBackStack() }) {
+                            IconButton(
+                                onClick = { navController.popBackStack() },
+                                colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+                            ) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back"
                                 )
@@ -153,7 +153,7 @@ fun Navigation() {
                     colors = TopAppBarDefaults.mediumTopAppBarColors(
                         containerColor = Color.Transparent,
                         titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                     ),
                 )
             },

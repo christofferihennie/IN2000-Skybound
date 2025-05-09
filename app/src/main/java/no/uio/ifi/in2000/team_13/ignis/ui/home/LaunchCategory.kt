@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.home
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,6 +39,7 @@ fun LaunchCategory(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
+                color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
 

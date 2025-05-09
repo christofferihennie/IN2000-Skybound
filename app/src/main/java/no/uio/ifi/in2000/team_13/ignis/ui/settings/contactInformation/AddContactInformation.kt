@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation
 
 import android.widget.Toast
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,8 +41,7 @@ import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 
 @Composable
 fun AddContactInformation(
-    viewModel: ContactInformationViewModel = hiltViewModel(),
-    dismiss: () -> Unit
+    viewModel: ContactInformationViewModel = hiltViewModel(), dismiss: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -57,8 +58,7 @@ fun AddContactInformation(
         if (uiState.error != null) {
             scope.launch {
                 snackbarHostState.showSnackbar(
-                    message = uiState.error!!,
-                    actionLabel = "OK"
+                    message = uiState.error!!, actionLabel = "OK"
                 )
             }
         }
@@ -74,14 +74,12 @@ fun AddContactInformation(
 
     Card {
         Column(
-            modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 32.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 32.dp),
             verticalArrangement = Arrangement.spacedBy(32.dp),
         ) {
             Column(Modifier.fillMaxWidth()) {
                 Text(
-                    text = "Add contact information",
-                    style = MaterialTheme.typography.headlineSmall
+                    text = "Add contact information", style = MaterialTheme.typography.headlineSmall
                 )
                 OutlinedTextField(
                     value = name,
@@ -94,8 +92,7 @@ fun AddContactInformation(
                     value = email,
                     onValueChange = { email = it },
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Email,
-                        imeAction = ImeAction.Done
+                        keyboardType = KeyboardType.Email, imeAction = ImeAction.Done
                     ),
                     label = { Text("Email") },
                     placeholder = { Text("Enter your email") },
@@ -106,8 +103,7 @@ fun AddContactInformation(
                     value = phone,
                     onValueChange = { phone = it },
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Phone,
-                        imeAction = ImeAction.Done
+                        keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done
                     ),
                     label = { Text("Phone") },
                     placeholder = { Text("Enter your phone number") },
@@ -115,7 +111,10 @@ fun AddContactInformation(
                 )
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                OutlinedButton(dismiss) {
+                OutlinedButton(
+                    dismiss,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary)
+                ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -130,8 +129,7 @@ fun AddContactInformation(
                     } else {
                         scope.launch {
                             snackbarHostState.showSnackbar(
-                                message = "Please fill in all fields",
-                                actionLabel = "OK"
+                                message = "Please fill in all fields", actionLabel = "OK"
                             )
                         }
                     }
@@ -154,7 +152,6 @@ fun AddContactInformation(
 fun AddContactInformationPreview() {
     IgnisTheme {
         AddContactInformation(
-            dismiss = {}
-        )
+            dismiss = {})
     }
 }

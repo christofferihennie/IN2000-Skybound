@@ -28,18 +28,19 @@ import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 fun LocationCard(
     data: Location, setActive: () -> Unit, delete: () -> Unit
 ) {
-
-    data class CardColors(val background: Color, val text: Color)
+    data class CardColors(val background: Color, val text: Color, val close: Color)
 
     val isActive = if (data.isActive) {
         CardColors(
             background = MaterialTheme.colorScheme.primaryContainer,
-            text = MaterialTheme.colorScheme.onSurfaceVariant
+            text = MaterialTheme.colorScheme.onPrimaryContainer,
+            close = MaterialTheme.colorScheme.onPrimaryContainer
         )
     } else {
         CardColors(
             background = MaterialTheme.colorScheme.surfaceVariant,
-            text = MaterialTheme.colorScheme.onSurfaceVariant
+            text = MaterialTheme.colorScheme.onSurfaceVariant,
+            close = MaterialTheme.colorScheme.error
         )
     }
 
@@ -82,12 +83,11 @@ fun LocationCard(
                     color = isActive.text
                 )
             }
-
             IconButton(delete) {
                 Icon(
                     Icons.Filled.Close,
                     contentDescription = "Delete location",
-                    tint = MaterialTheme.colorScheme.error
+                    tint = isActive.close,
                 )
             }
         }

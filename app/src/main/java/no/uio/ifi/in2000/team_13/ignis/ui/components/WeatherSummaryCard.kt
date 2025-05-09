@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,11 +71,17 @@ fun WeatherSummaryCard(
                         onDismissWarningClick?.invoke(data)
                         showDialog.value = false
                     }) {
-                        Text("Don't show again")
+                        Text(
+                            "Don't show again",
+                            color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
+                        )
                     }
 
                     TextButton(onClick = { showDialog.value = false }) {
-                        Text("OK")
+                        Text(
+                            "OK",
+                            color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
+                        )
                     }
                 }
             }
@@ -88,7 +95,9 @@ fun WeatherSummaryCard(
     )
 
     val forecastDetails = listOf(
-        "${data.temperature}°C", "${data.precipitationAmount}mm", "${data.windStrength}m/s",
+        "${data.temperature}°C",
+        "${data.precipitationAmount}mm",
+        "${data.windStrength}m/s",
         getCompassBearing(data.windDirection)
     )
 
