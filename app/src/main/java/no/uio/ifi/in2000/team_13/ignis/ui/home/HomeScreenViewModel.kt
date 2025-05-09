@@ -113,7 +113,7 @@ class HomeScreenViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true) }
 
             try {
-                val location = locationsRepository.getActiveLocation() ?: return@launch
+                val location = locationsRepository.getActiveLocation()
 
                 val forecasts = locationForecastRepository.getLaunchWindowsGroupedBy4Hours(
                     lat = location.latitude, lon = location.longitude
