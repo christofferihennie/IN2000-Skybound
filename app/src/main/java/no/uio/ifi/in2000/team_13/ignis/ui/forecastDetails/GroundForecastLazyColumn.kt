@@ -5,11 +5,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.HourlyForecastDetails
 import no.uio.ifi.in2000.team_13.ignis.ui.components.DetailedWeatherCard
 
 @Composable
-fun ForecastGroundList(detailedList: List<DetailedFourHourForecast>) {
+fun ForecastGroundList(detailedList: List<HourlyForecastDetails>) {
     LazyColumn(
         Modifier
             .fillMaxHeight(),

@@ -9,8 +9,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalTime
+import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LaunchWindowsInformationRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
-import no.uio.ifi.in2000.team_13.ignis.data.repository.heightSharedPreference.HeightSharedPreferenceRepository
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.utils.UiState
 import javax.inject.Inject
@@ -18,11 +19,13 @@ import javax.inject.Inject
 @HiltViewModel
 class SettingsScreenViewModel @Inject constructor(
     private val locationsRepository: LocationsRepository,
-    private val heightSharedPreferenceRepository: HeightSharedPreferenceRepository,
+    private val launchWindowsInformationRepository: LaunchWindowsInformationRepository
 ) : ViewModel() {
 
     data class SettingsData(
         val locations: List<Location> = emptyList(),
+        val fromTime: LocalTime = LocalTime(0, 0),
+        val toTime: LocalTime = LocalTime(0, 0),
         val height: Int = 0,
     )
 
@@ -33,6 +36,7 @@ class SettingsScreenViewModel @Inject constructor(
     init {
         getLocations()
         getHeight()
+        getTimeRange()
     }
 
     private fun getLocations() {
@@ -115,7 +119,7 @@ class SettingsScreenViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 _uiState.update { it.copy(isLoading = true) }
-                val height = heightSharedPreferenceRepository.getHeight()
+                val height = launchWindowsInformationRepository.getMaxRocketHeight()
                 Log.d("SettingsScreenViewModel", "Fetched height: $height")
 
                 _uiState.update { it.copy(data = it.data?.copy(height = height)) }
@@ -131,9 +135,7 @@ class SettingsScreenViewModel @Inject constructor(
     fun setHeight(newHeight: Int) {
         viewModelScope.launch {
             try {
-                _uiState.update { it.copy(isLoading = true) }
-                heightSharedPreferenceRepository.saveHeight(newHeight)
-                _uiState.update { it.copy(data = it.data?.copy(height = newHeight)) }
+                launchWindowsInformationRepository.updateMaxRocketHeight(newHeight)
             } catch (e: Exception) {
                 Log.e("SettingsScreenViewModel", "Error saving height: ${e.message}")
                 _uiState.update { it.copy(error = e.message) }
@@ -145,6 +147,54 @@ class SettingsScreenViewModel @Inject constructor(
 
     fun clearError() {
         _uiState.update { it.copy(error = null) }
+    }
+
+    fun getTimeRange() {
+        viewModelScope.launch {
+            try {
+                _uiState.update { it.copy(isLoading = true) }
+                val timeRange = launchWindowsInformationRepository.getLaunchWindowTimeRange()
+                Log.d("SettingsScreenViewModel", "Fetched time range: $timeRange")
+
+                _uiState.update {
+                    it.copy(
+                        data = it.data?.copy(
+                            fromTime = timeRange.first,
+                            toTime = timeRange.second
+                        )
+                    )
+                }
+            } catch (e: Exception) {
+                Log.e("SettingsScreenViewModel", "Error fetching time range: ${e.message}")
+                _uiState.update { it.copy(error = e.message) }
+            } finally {
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    fun setFromTime(newFromTime: LocalTime) {
+        viewModelScope.launch {
+            try {
+                _uiState.update { it.copy(data = it.data?.copy(fromTime = newFromTime)) }
+                launchWindowsInformationRepository.setFromTime(newFromTime)
+            } catch (e: Exception) {
+                Log.e("SettingsScreenViewModel", "Error saving from time: ${e.message}")
+                _uiState.update { it.copy(error = e.message) }
+            }
+        }
+    }
+
+    fun setToTime(newToTime: LocalTime) {
+        viewModelScope.launch {
+            try {
+                _uiState.update { it.copy(data = it.data?.copy(toTime = newToTime)) }
+                launchWindowsInformationRepository.setToTime(newToTime)
+            } catch (e: Exception) {
+                Log.e("SettingsScreenViewModel", "Error saving to time: ${e.message}")
+                _uiState.update { it.copy(error = e.message) }
+            }
+        }
     }
 }
 

@@ -75,7 +75,7 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.hilt.navigation.fragment)
-
+    implementation(libs.ktor.client.okhttp)
     testImplementation(libs.hilt.android.testing)
     kspTest(libs.hilt.compiler)
 

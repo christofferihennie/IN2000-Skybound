@@ -17,8 +17,10 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.ContactInformationDao
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.FavoritesDao
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.IgnisDatabase
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.LaunchWindowInformationDao
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.LocationsDao
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.WeatherConditionsDao
+import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.defaultLaunchWindowInformation
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.defaultLocation
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.defaultWeatherConditions
 import javax.inject.Singleton
@@ -33,6 +35,7 @@ interface IgnisDatabaseDaoEntryPoint {
     fun contactInformationDao(): ContactInformationDao
     fun weatherConditionsDao(): WeatherConditionsDao
     fun favoritesDao(): FavoritesDao
+    fun launchWindowInformationDao(): LaunchWindowInformationDao
 }
 
 /**
@@ -66,6 +69,8 @@ object DatabaseModule {
                     entryPoint.locationsDao().insertLocation(defaultLocation)
                     entryPoint.weatherConditionsDao()
                         .insertWeatherCondition(defaultWeatherConditions)
+                    entryPoint.launchWindowInformationDao()
+                        .insertLaunchWindowInformation(defaultLaunchWindowInformation)
                 }
             }
         }).build()
@@ -114,4 +119,14 @@ object DatabaseModule {
      */
     @Provides
     fun provideGribDataCacheDao(database: IgnisDatabase) = database.gribDataCacheDao()
+
+    /**
+     * Provides the LaunchWindowInformationDao from the database.
+     *
+     * @param database The [IgnisDatabase] instance.
+     * @return The [LaunchWindowInformationDao].
+     */
+    @Provides
+    fun provideLaunchWindowInformationDao(database: IgnisDatabase) =
+        database.launchWindowInformationDao()
 }

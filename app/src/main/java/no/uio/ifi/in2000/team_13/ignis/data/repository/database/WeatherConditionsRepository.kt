@@ -60,4 +60,5 @@ class WeatherConditionsRepository @Inject constructor(
      */
     private suspend fun insertDefaultValues() =
         weatherConditionsDao.insertWeatherCondition(defaultWeatherConditions)
+
 }

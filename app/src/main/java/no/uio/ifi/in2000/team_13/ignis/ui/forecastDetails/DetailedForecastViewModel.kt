@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.FavoritesRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
@@ -17,8 +18,7 @@ import no.uio.ifi.in2000.team_13.ignis.data.repository.isobaricGribForecast.Isob
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecastDetails
 import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.hours
@@ -35,11 +35,10 @@ class DetailedForecastViewModel @Inject constructor(
         val isLoadingGround: Boolean = false,
         val fourHours: Boolean = true,
         val errorMessage: String = "",
-        val locationName: String = "",
+        val locationName: String? = null,
         val location: Location? = null,
-        val detailedFourHourForecast: List<DetailedFourHourForecast> = emptyList(),
         val locationCoordinates: Location? = null,
-        val launchWindowForecast: LaunchWindowForecast? = null,
+        val launchWindowForecast: LaunchWindowForecastDetails? = null,
         val isFavorite: Boolean = false
     )
 
@@ -72,23 +71,15 @@ class DetailedForecastViewModel @Inject constructor(
                 // Get coordinates
                 val location = locationsRepository.getActiveLocation()
 
-                // Fetch the detailed forecast from the repository
-                val data = locationForecastRepository.getDetailedLaunchWindowForecast(
-                    time, location?.latitude ?: 0.0, location?.longitude ?: 0.0
-                )
-
-                // Get LaunchWindow for this time
-                val launchWindowForecast: LaunchWindowForecast =
-                    locationForecastRepository.getLaunchWindowsGroupedBy4Hours(
-                        lat = location?.latitude ?: 0.0,
-                        lon = location?.longitude ?: 0.0
+                // Get forecast
+                val launchWindowForecasts =
+                    locationForecastRepository.getDetailedLaunchWindowForecast(
+                        time,
+                        location?.latitude ?: 0.0,
+                        location?.longitude ?: 0.0,
                     )
-                        .first { window ->
-                            window.fromTime == time
-                        }
-                val timeStam = launchWindowForecast.fromTime.toEpochMilliseconds()
                 val favoriteSet = _favoriteTimestamps.value
-                val isFavorite = timeStam in favoriteSet
+                val isFavorite = launchWindowForecasts.fromTime.toEpochMilliseconds() in favoriteSet
 
 
                 _groundUiState.update { current ->
@@ -96,9 +87,8 @@ class DetailedForecastViewModel @Inject constructor(
                         isLoadingGround = false,
                         errorMessage = "",
                         locationName = location?.locationName ?: "Unknown",
-                        detailedFourHourForecast = data,
                         location = location,
-                        launchWindowForecast = launchWindowForecast,
+                        launchWindowForecast = launchWindowForecasts,
                         isFavorite = isFavorite
                     )
                 }
@@ -109,7 +99,6 @@ class DetailedForecastViewModel @Inject constructor(
                 isLoadingGround = false,
                 errorMessage = e.message ?: "Unknown error",
                 locationName = "Error",
-                detailedFourHourForecast = emptyList(),
                 launchWindowForecast = null
             )
         }
@@ -122,10 +111,10 @@ class DetailedForecastViewModel @Inject constructor(
 
                 val coordinates = locationsRepository.getActiveLocation()
 
-                val forecastList = groundUiState.value.detailedFourHourForecast
-
-                val startTime = forecastList.first().time
-                val endTime = forecastList.lastOrNull()?.time ?: (startTime + 4.hours)
+                val startTime =
+                    groundUiState.value.launchWindowForecast?.fromTime ?: Clock.System.now()
+                val endTime =
+                    groundUiState.value.launchWindowForecast?.toTime ?: (startTime + 4.hours)
 
                 val data = isobaricGribForecastRepository.findRelevantGrib(
                     coordinates?.latitude ?: 0.0,
@@ -150,26 +139,30 @@ class DetailedForecastViewModel @Inject constructor(
         }
     }
 
-    fun toggleFavorite(forecast: LaunchWindowForecast) {
+    fun toggleFavorite(forecastWindow: Instant) {
         viewModelScope.launch {
             val location = groundUiState.value.location ?: return@launch
-            val timestamp = forecast.fromTime.toEpochMilliseconds()
+            val launchWindowForecast = locationForecastRepository.getLaunchWindowsGroupedBy4Hours(
+                location.latitude,
+                location.longitude
+            ).first { it.fromTime == forecastWindow }
+            val timestamp = launchWindowForecast.fromTime.toEpochMilliseconds()
 
             if (_favoriteTimestamps.value.contains(timestamp)) {
                 favoritesRepository.removeFavoriteByFields(location.id, timestamp)
                 _favoriteTimestamps.update { it - timestamp }
             } else {
                 val result = safetyCalculation.calculateSafetyLevel(
-                    temperature = forecast.temperature.toDouble(),
-                    humidity = forecast.humidity.toDouble(),
-                    windSpeed = forecast.windStrength.toDouble(),
-                    windSpeedOfGust = forecast.windGustStrength.toDouble(),
-                    precipitationAmount = forecast.precipitationAmount,
-                    fogFraction = forecast.fogFraction,
-                    dewPoint = forecast.dewPoint,
-                    cloudCoverageLow = forecast.cloudFractionLow,
-                    cloudCoverageMedium = forecast.cloudFractionMedium,
-                    cloudCoverageHigh = forecast.cloudFractionHigh
+                    temperature = launchWindowForecast.temperature.toDouble(),
+                    humidity = launchWindowForecast.humidity.toDouble(),
+                    windSpeed = launchWindowForecast.windStrength.toDouble(),
+                    windSpeedOfGust = launchWindowForecast.windGustStrength.toDouble(),
+                    precipitationAmount = launchWindowForecast.precipitationAmount,
+                    fogFraction = launchWindowForecast.fogFraction,
+                    dewPoint = launchWindowForecast.dewPoint,
+                    cloudCoverageLow = launchWindowForecast.cloudFractionLow,
+                    cloudCoverageMedium = launchWindowForecast.cloudFractionMedium,
+                    cloudCoverageHigh = launchWindowForecast.cloudFractionHigh
                 )
 
                 val favorite = Favorites(
@@ -183,7 +176,7 @@ class DetailedForecastViewModel @Inject constructor(
             }
 
             _groundUiState.update { current ->
-                val timeStamp = forecast.fromTime.toEpochMilliseconds()
+                val timeStamp = launchWindowForecast.fromTime.toEpochMilliseconds()
                 current.copy(isFavorite = timeStamp in _favoriteTimestamps.value)
             }
         }

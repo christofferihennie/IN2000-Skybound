@@ -40,14 +40,20 @@ fun AddLocation(addLocation: (locationName: String, latitude: Double, longitude:
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             label = { Text("Name of launch site") },
+            singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
         OutlinedTextField(
-            value = coordinates, onValueChange = {
+            value = coordinates,
+            onValueChange = {
                 coordinates = it
-            }, keyboardOptions = KeyboardOptions(
+            },
+            keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number, imeAction = ImeAction.Done
-            ), label = { Text("Coordinates (lat, lon)") }, modifier = Modifier.fillMaxWidth()
+            ),
+            singleLine = true,
+            label = { Text("Coordinates (lat, lon)") },
+            modifier = Modifier.fillMaxWidth()
         )
         Button(onClick = {
             if (coordinates.split(",").size != 2) {
