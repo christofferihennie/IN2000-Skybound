@@ -18,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +47,10 @@ fun HomeScreen(
         Triple(ForecastCategory.WARNING, "Re-evaluate Launch", IgnisTheme.colors.warning),
         Triple(ForecastCategory.DANGER, "DO NOT LAUNCH", IgnisTheme.colors.danger)
     )
+
+    LaunchedEffect(Unit) {
+        viewModel.loadFavoritesAndForecasts()
+    }
 
     Column(
         modifier = Modifier

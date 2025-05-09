@@ -88,6 +88,10 @@ fun LaunchScreen(
         onScreenInfoChange(info)
     }
 
+    LaunchedEffect(Unit) {
+        viewModel.loadFavorites()
+    }
+
     Column(
         modifier
             .fillMaxSize()

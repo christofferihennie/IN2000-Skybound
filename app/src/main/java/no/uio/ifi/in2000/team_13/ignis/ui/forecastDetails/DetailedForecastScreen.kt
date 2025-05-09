@@ -84,6 +84,10 @@ fun TestingDetailedForecastScreen(
         viewModel.loadFavorites()
     }
 
+    LaunchedEffect(groundState.location) {
+        viewModel.loadFavorites()
+    }
+
     val loading = if (isAirMode) airState.isLoadingAir else groundState.isLoadingGround
 
     Column(

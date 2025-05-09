@@ -17,13 +17,6 @@ class FavoritesRepository @Inject constructor(
 ) {
 
     /**
-     * Retrieves all favorite entries from the database.
-     *
-     * @return List of [Favorites] objects.
-     */
-    suspend fun getAllFavorites() = favoritesDao.getAllFavorites()
-
-    /**
      * Retrieves favorite entries by location ID from the database.
      *
      * @param locationId The ID of the location.
@@ -33,14 +26,23 @@ class FavoritesRepository @Inject constructor(
         favoritesDao.getFavoritesByLocationId(locationId)
 
     /**
+     * Checks if the specified window is in the favorites list.
+     *
+     * @param locationId The ID of the location.
+     * @param launchWindow The launch window timestamp.
+     * @return True if the launch window is in the favorites list, false otherwise.
+     */
+    suspend fun isFavorite(locationId: Long, launchWindow: Long): Boolean =
+        favoritesDao.favoriteExists(locationId, launchWindow) > 0
+
+    /**
      * Removes a favorite entry from the database by location ID and launch window.
      *
      * @param locationId The ID of the location.
      * @param launchWindow The launch window timestamp.
      */
-    suspend fun removeFavoriteByFields(locationId: Long, launchWindow: Long) {
+    suspend fun removeFavoriteByFields(locationId: Long, launchWindow: Long) =
         favoritesDao.deleteByLocationAndTime(locationId, launchWindow)
-    }
 
     /**
      * Adds a favorite entry to the database if it does not already exist.
