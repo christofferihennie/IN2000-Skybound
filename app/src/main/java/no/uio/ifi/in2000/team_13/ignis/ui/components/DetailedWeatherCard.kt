@@ -29,12 +29,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.HourlyForecastDetails
 import no.uio.ifi.in2000.team_13.ignis.utils.getCompassBearing
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 
 
 @Composable
-fun DetailedWeatherCard(forecast: DetailedFourHourForecast) {
+fun DetailedWeatherCard(forecast: HourlyForecastDetails) {
     val cardColor = MaterialTheme.colorScheme.surfaceVariant
 
     val context = LocalContext.current
@@ -74,12 +75,12 @@ fun DetailedWeatherCard(forecast: DetailedFourHourForecast) {
             InfoRow("Temperature", "celsius", "${forecast.temperature}°C")
             InfoRow(
                 "Wind", "m/s",
-                "${forecast.windSpeed}(${forecast.windSpeedOfGust}) m/s ${getCompassBearing(forecast.windDirection)}"
+                "${forecast.windSpeed}(${forecast.windSpeedOfGust}) m/s ${getCompassBearing(forecast.windDirection ?: 0.0)}"
             )
             InfoRow("Dew point", "celsius", "${forecast.dewPoint}°C")
             InfoRow("Precipitation", "mm", "${forecast.precipitationAmount} mm")
             InfoRow("Cloud coverage", "%", "${forecast.cloudFraction}%")
-            InfoRow("Humidity", "%", "${forecast.humidity.toInt()}%")
+            InfoRow("Humidity", "%", "${forecast.humidity?.toInt()}%")
             InfoRow("Fog", "%", "${forecast.fogFraction}%")
         }
     }
@@ -127,7 +128,7 @@ fun InfoRow(label: String, unit: String, value: String) {
 @Composable
 fun PreviewDetailedWeatherCard() {
     DetailedWeatherCard(
-        DetailedFourHourForecast(
+        HourlyForecastDetails(
             time = Instant.parse("2023-10-01T12:00:00Z"),
             temperature = 20.0,
             humidity = 50.0,

@@ -14,6 +14,7 @@ data class HourlyForecastDetails(
     val humidity: Double?,
     val windSpeed: Double?,
     val windSpeedOfGust: Double?,
+    val windDirection: Double?,
     val precipitationAmount: Double,
     val statusSymbol: String,
     val fogFraction: Double?,

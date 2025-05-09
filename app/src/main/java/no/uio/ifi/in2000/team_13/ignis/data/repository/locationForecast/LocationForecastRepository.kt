@@ -287,6 +287,7 @@ class LocationForecastRepository @Inject constructor(
                     humidity = it.data.instant.details.relativeHumidity,
                     windSpeed = it.data.instant.details.windSpeed,
                     windSpeedOfGust = it.data.instant.details.windSpeedOfGust,
+                    windDirection = it.data.instant.details.windFromDirection,
                     precipitationAmount =
                         it.data.next1Hours?.details?.precipitationAmount
                             ?: it.data.next6Hours?.details?.precipitationAmount ?: 0.0,
