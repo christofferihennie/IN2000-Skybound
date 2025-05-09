@@ -28,9 +28,7 @@ fun LaunchCategory(
     onFavoriteClick: (LaunchWindowForecast) -> Unit,
     detailedForecastNavigation: (Instant) -> Unit,
     onDismissWarningClick: (LaunchWindowForecast) -> Unit,
-
-
-    ) {
+) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -78,8 +76,6 @@ fun titleToCategory(title: String): String = when (title) {
 @Preview(showBackground = true)
 @Composable
 fun LaunchCategoryPreview() {
-    Clock.System.now()
-
     val dummyForecasts = List(3) { i ->
         LaunchWindowForecast(
             fromTime = Clock.System.now(),
@@ -88,6 +84,7 @@ fun LaunchCategoryPreview() {
             precipitationAmount = 0.4,
             windStrength = 3 + i,
             windGustStrength = 6 + i,
+            windDirection = 90.0 * i,
             humidity = 40,
             symbolCode = "clearsky_day",
             fogFraction = 5.0,

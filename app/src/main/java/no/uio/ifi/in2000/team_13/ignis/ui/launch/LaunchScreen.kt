@@ -118,6 +118,7 @@ fun LaunchScreen(
 
             LazyColumn(
                 modifier = Modifier
+                    .padding(vertical = 8.dp)
                     .fillMaxSize()
                     .clip(RoundedCornerShape(16.dp))
                     .background(boxColor)

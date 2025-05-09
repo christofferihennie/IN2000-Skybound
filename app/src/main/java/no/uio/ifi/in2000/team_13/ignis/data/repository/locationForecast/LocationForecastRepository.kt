@@ -98,10 +98,13 @@ class LocationForecastRepository @Inject constructor(
                     sortedData.mapNotNull { it.data.instant.details.windSpeedOfGust }
                 val averageGustStrength: Int = if (gustData.isNotEmpty()) {
                     gustData.average().roundToInt()
-
                 } else {
                     averageWindStrength
                 }
+                val averageWindDirection: Double =
+                    sortedGroupData.mapNotNull { it.data.instant.details.windFromDirection }
+                        .average()
+
                 val averageFogFraction: Double = sortedGroupData.mapNotNull {
                     it.data.instant.details.fogAreaFraction
                 }.average()
@@ -134,6 +137,7 @@ class LocationForecastRepository @Inject constructor(
                     humidity = averageHumidity,
                     windStrength = averageWindStrength,
                     windGustStrength = averageGustStrength,
+                    windDirection = averageWindDirection,
                     precipitationAmount = avgPrecipitationAmount,
                     symbolCode = groupSymbolCode,
                     fogFraction = averageFogFraction,
@@ -252,6 +256,7 @@ class LocationForecastRepository @Inject constructor(
                     humidity = instantData.relativeHumidity ?: 0.0,
                     windSpeed = instantData.windSpeed ?: 0.0,
                     windSpeedOfGust = instantData.windSpeedOfGust ?: 0.0,
+                    windDirection = instantData.windFromDirection ?: 0.0,
                     precipitationAmount = nextHourData?.precipitationAmount ?: 0.0,
                     statusSymbol = symbolCode,
                     fogFraction = instantData.fogAreaFraction ?: 0.0,

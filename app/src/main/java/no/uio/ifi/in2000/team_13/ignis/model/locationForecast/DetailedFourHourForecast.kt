@@ -7,6 +7,7 @@ data class DetailedFourHourForecast(
     val temperature: Double,
     val humidity: Double,
     val windSpeed: Double,
+    val windDirection: Double,
     val windSpeedOfGust: Double,
     val precipitationAmount: Double,
     val statusSymbol: String,

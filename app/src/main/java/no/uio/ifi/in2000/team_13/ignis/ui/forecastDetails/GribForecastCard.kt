@@ -55,7 +55,7 @@ fun GribWeatherRow(
             ) {
                 if (label == "Wind Direction") {
                     WindIcon(
-                        value.toFloatOrNull() ?: 0f, fontSize
+                        value.toDoubleOrNull() ?: 0.0, fontSize
                     )
                 } else {
                     Text(

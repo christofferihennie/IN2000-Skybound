@@ -120,7 +120,6 @@ fun TestingDetailedForecastScreen(
         }
         Column(
             Modifier
-                .padding(16.dp)
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -130,7 +129,7 @@ fun TestingDetailedForecastScreen(
                 options = options,
                 widthScale = 200.dp
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             if (isAirMode) {
                 GribDropDownMenu(
@@ -232,6 +231,7 @@ fun PreviewForecastCard() {
             humidity = 50.0,
             windSpeed = 5.0,
             windSpeedOfGust = 10.0,
+            windDirection = 180.0,
             precipitationAmount = 0.0,
             statusSymbol = "lightrainshowersandthunder_polartwilight",
             fogFraction = 0.0,

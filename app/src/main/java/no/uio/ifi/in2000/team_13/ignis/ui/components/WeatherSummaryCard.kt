@@ -39,6 +39,7 @@ import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateRange
+import no.uio.ifi.in2000.team_13.ignis.utils.getCompassBearing
 
 @Composable
 fun WeatherSummaryCard(
@@ -50,8 +51,6 @@ fun WeatherSummaryCard(
     currentCategory: String,
     showWarning: Boolean = true,
     onDismissWarningClick: ((LaunchWindowForecast) -> Unit)? = null
-
-
 ) {
     val showDialog = remember { mutableStateOf(false) }
     val hasWarning =
@@ -89,7 +88,8 @@ fun WeatherSummaryCard(
     )
 
     val forecastDetails = listOf(
-        "${data.temperature}°C", "${data.precipitationAmount}mm", "${data.windStrength}m/s", "NW"
+        "${data.temperature}°C", "${data.precipitationAmount}mm", "${data.windStrength}m/s",
+        getCompassBearing(data.windDirection)
     )
 
     Card(
@@ -181,26 +181,29 @@ fun WeatherSummaryCard(
 @Preview(showBackground = true)
 @Composable
 fun DailyWeatherCardPreview() {
-    WeatherSummaryCard(
-        data = LaunchWindowForecast(
-            fromTime = Clock.System.now(),
-            toTime = Clock.System.now(),
-            temperature = 18,
-            precipitationAmount = 0.4,
-            windStrength = 3,
-            windGustStrength = 6,
-            humidity = 40,
-            symbolCode = "clearsky_day",
-            fogFraction = 15.0,
-            dewPoint = 6.0,
-            cloudFractionLow = 3.0,
-            cloudFractionMedium = 4.0,
-            cloudFractionHigh = 5.0
-        ),
-        navigateToDetails = {},
-        onFavoriteClick = {},
-        isFavorite = true,
-        previousCategory = "green",
-        currentCategory = "danger"
-    )
+    IgnisTheme {
+        WeatherSummaryCard(
+            data = LaunchWindowForecast(
+                fromTime = Clock.System.now(),
+                toTime = Clock.System.now(),
+                temperature = 18,
+                precipitationAmount = 0.4,
+                windStrength = 3,
+                windGustStrength = 6,
+                windDirection = 270.0,
+                humidity = 40,
+                symbolCode = "clearsky_day",
+                fogFraction = 15.0,
+                dewPoint = 6.0,
+                cloudFractionLow = 3.0,
+                cloudFractionMedium = 4.0,
+                cloudFractionHigh = 5.0
+            ),
+            navigateToDetails = {},
+            onFavoriteClick = {},
+            isFavorite = true,
+            previousCategory = "green",
+            currentCategory = "danger"
+        )
+    }
 }

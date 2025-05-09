@@ -22,7 +22,7 @@ import no.uio.ifi.in2000.team_13.ignis.utils.getCompassBearing
 
 
 @Composable
-fun WindIcon(degrees: Float, dpSize: TextUnit) {
+fun WindIcon(degrees: Double, dpSize: TextUnit) {
     Column(
         modifier = Modifier.wrapContentHeight(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -42,7 +42,7 @@ fun WindIcon(degrees: Float, dpSize: TextUnit) {
                 .size(dpSize.value.dp + 12.dp)
                 // built in icon needs to be adjusted by -90f and point to the direction the wind
                 // is going
-                .rotate(degrees + 90f)
+                .rotate((degrees + 90.0).toFloat())
         )
     }
 }

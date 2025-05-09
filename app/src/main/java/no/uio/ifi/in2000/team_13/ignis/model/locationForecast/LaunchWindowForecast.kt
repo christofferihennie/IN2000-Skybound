@@ -9,6 +9,7 @@ data class LaunchWindowForecast(
     val precipitationAmount: Double,
     val windStrength: Int,
     val windGustStrength: Int,
+    val windDirection: Double,
     val humidity: Int,
     val symbolCode: String,
     val fogFraction: Double,

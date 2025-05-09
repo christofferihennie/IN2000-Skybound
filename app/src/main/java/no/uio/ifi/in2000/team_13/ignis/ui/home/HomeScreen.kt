@@ -127,6 +127,7 @@ fun HomeScreenPreview() {
             precipitationAmount = 0.4,
             windStrength = 3,
             windGustStrength = 6,
+            windDirection = 180.0,
             humidity = 40,
             symbolCode = "clearsky_day",
             fogFraction = 2.0,
