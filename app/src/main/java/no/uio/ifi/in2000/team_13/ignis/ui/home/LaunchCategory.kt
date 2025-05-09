@@ -27,7 +27,10 @@ fun LaunchCategory(
     favoriteMetadata: Map<Long, String>,
     onFavoriteClick: (LaunchWindowForecast) -> Unit,
     detailedForecastNavigation: (Instant) -> Unit,
-) {
+    onDismissWarningClick: (LaunchWindowForecast) -> Unit,
+
+
+    ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -55,7 +58,8 @@ fun LaunchCategory(
                         previousCategory = previousCategory,
                         currentCategory = currentCategory,
                         navigateToDetails = detailedForecastNavigation,
-                        showWarning = true
+                        showWarning = true,
+                        onDismissWarningClick = { onDismissWarningClick(forecast) }
                     )
                 }
             }
@@ -112,7 +116,8 @@ fun LaunchCategoryPreview() {
         forecasts = dummyForecasts,
         onFavoriteClick = {},
         detailedForecastNavigation = {},
-        favoriteMetadata = dummyMetadata
+        favoriteMetadata = dummyMetadata,
+        onDismissWarningClick = {},
     )
 }
 

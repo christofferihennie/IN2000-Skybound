@@ -72,6 +72,32 @@ class HomeScreenViewModel @Inject constructor(
             })
     }
 
+    fun updateFavoriteColorToCurrent(forecast: LaunchWindowForecast) {
+        viewModelScope.launch {
+            val location = uiState.value.location ?: return@launch
+            val timestamp = forecast.fromTime.toEpochMilliseconds()
+
+            val result = safetyCalculation.calculateSafetyLevel(
+                temperature = forecast.temperature.toDouble(),
+                humidity = forecast.humidity.toDouble(),
+                windSpeed = forecast.windStrength.toDouble(),
+                windSpeedOfGust = forecast.windGustStrength.toDouble(),
+                precipitationAmount = forecast.precipitationAmount,
+                fogFraction = forecast.fogFraction,
+                dewPoint = forecast.dewPoint,
+                cloudCoverageLow = forecast.cloudFractionLow,
+                cloudCoverageMedium = forecast.cloudFractionMedium,
+                cloudCoverageHigh = forecast.cloudFractionHigh
+            )
+
+            val updatedColor = result.safetyLevel.name
+            favoritesRepository.updateFavoriteColor(location.id, timestamp, updatedColor)
+
+            loadFavoritesAndForecasts()
+        }
+    }
+
+
     fun removeFavorite(forecast: LaunchWindowForecast) {
         viewModelScope.launch {
             val location = uiState.value.location ?: return@launch
