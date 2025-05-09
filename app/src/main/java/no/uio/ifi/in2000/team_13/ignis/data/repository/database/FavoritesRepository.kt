@@ -54,12 +54,7 @@ class FavoritesRepository @Inject constructor(
      * @param launchWindow The timestamp of the launch window.
      * @param newColor The new color value (typically reflects updated safety category).
      */
-    suspend fun updateFavoriteColor(locationId: Long, launchWindow: Long, newColor: String) {
-        val favorite = favoritesDao.getFavorite(locationId, launchWindow)
-        if (favorite != null) {
-            val updated = favorite.copy(launchWindowColor = newColor)
-            favoritesDao.updateFavorite(updated)
-        }
-    }
+    suspend fun updateFavoriteColor(locationId: Long, launchWindow: Long, newColor: String) =
+        favoritesDao.updateLaunchWindowColor(locationId, launchWindow, newColor)
 
 }

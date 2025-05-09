@@ -21,9 +21,10 @@ interface FavoritesDao {
     @Query("SELECT COUNT(*) FROM favorites WHERE locationId = :locationId AND launchWindow = :launchWindow")
     suspend fun favoriteExists(locationId: Long, launchWindow: Long): Int
 
-    @Query("SELECT * FROM favorites WHERE locationId = :locationId AND launchWindow = :launchWindow LIMIT 1")
-    suspend fun getFavorite(locationId: Long, launchWindow: Long): Favorites?
-
+    @Query("UPDATE favorites SET launchWindowColor = :newLaunchWindowColor WHERE locationId = :locationId AND launchWindow = :launchWindow")
+    suspend fun updateLaunchWindowColor(
+        locationId: Long, launchWindow: Long, newLaunchWindowColor: String
+    )
 
     @Transaction
     @Query("SELECT * FROM location WHERE id = :locationId")
