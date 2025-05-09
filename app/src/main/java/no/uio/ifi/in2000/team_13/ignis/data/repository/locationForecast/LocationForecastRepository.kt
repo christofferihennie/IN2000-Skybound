@@ -2,24 +2,18 @@ package no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast
 
 import android.util.Log
 import androidx.compose.ui.util.fastRoundToInt
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast.LocationForecastDataSource
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LaunchWindowsInformationRepository
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.HourlyForecastDetails
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecastDetails
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LocationForecastResponse
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.QuickViewForecast
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast._LocationForecastInstantData
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast._LocationForecastNextHoursDetails
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast._LocationForecastNextHoursSummary
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast._LocationForecastTimeseries
 import javax.inject.Inject
-import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.hours
 
 /**
@@ -160,8 +154,7 @@ class LocationForecastRepository @Inject constructor(
                 val firstForecast = launchWindow.first()
 
                 val lastForecastTime =
-                    if (launchWindow.last() == launchWindow.first())
-                        firstForecast.time.plus(6.hours)
+                    if (launchWindow.last() == launchWindow.first()) firstForecast.time.plus(6.hours)
                     else launchWindow.last().time
 
                 val avgTemp = launchWindow.mapNotNull {
@@ -236,46 +229,6 @@ class LocationForecastRepository @Inject constructor(
     }
 
     /**
-     * Retrieves a quick view forecast for the given location, providing a summary for each time step.
-     *
-     * @param lat Latitude of the location.
-     * @param lon Longitude of the location.
-     * @return List of [QuickViewForecast] objects.
-     * @throws Exception if fetching or processing fails.
-     */
-    suspend fun getQuickViewForecast(lat: Double, lon: Double): List<QuickViewForecast> {
-        return try {
-            Log.d("LocationForecastRepository", "Lat: $lat, Lon: $lon")
-            val locationForecast: LocationForecastResponse = getLocationForecast(lat, lon)
-
-            locationForecast.properties.timeseries.sortedBy { it.time }.map {
-                Log.d("LocationForecastRepository", "Data: $it")
-                val instantData: _LocationForecastInstantData = it.data.instant.details
-                val nextHourData: _LocationForecastNextHoursDetails? =
-                    it.data.next1Hours?.details ?: it.data.next6Hours?.details
-                val nextHourSymbolCode: _LocationForecastNextHoursSummary? =
-                    it.data.next1Hours?.summary ?: it.data.next6Hours?.summary
-
-                QuickViewForecast(
-                    dateTime = it.time,
-                    temperature = instantData.airTemperature?.roundToInt() ?: 0,
-                    precipitationAmount = nextHourData?.precipitationAmount ?: 0.0,
-                    windStrength = instantData.windSpeed?.roundToInt() ?: 0,
-                    humidity = instantData.relativeHumidity?.roundToInt() ?: 0,
-                    symbolCode = nextHourSymbolCode?.symbolCode ?: "missing_symbol",
-                    windDirection = instantData.windFromDirection ?: 0.0,
-                    windGust = instantData.windSpeedOfGust ?: 0.0
-                )
-            }
-        } catch (e: Exception) {
-            Log.e(
-                "LocationForecastRepository", "Error fetching quick view forecast: ${e.message}"
-            )
-            throw e
-        }
-    }
-
-    /**
      * Retrieves the air pressure at sea level for a specific time and location.
      *
      * @param time The [Instant] for which to retrieve the pressure.
@@ -305,39 +258,46 @@ class LocationForecastRepository @Inject constructor(
      * @param time The [Instant] marking the start of the 4-hour window.
      * @param lat Latitude of the location.
      * @param lon Longitude of the location.
-     * @return List of [DetailedFourHourForecast] objects for each hour in the window.
+     * @return List of [HourlyForecastDetails] objects for each hour in the window.
      * @throws Exception if fetching or processing fails.
      */
     suspend fun getDetailedLaunchWindowForecast(
         time: Instant, lat: Double, lon: Double
-    ): List<DetailedFourHourForecast> {
+    ): LaunchWindowForecastDetails {
         return try {
             val locationForecast = getLocationForecast(lat, lon)
-            val nextHours = locationForecast.properties.timeseries.filter {
-                it.time >= time && it.time < time.plus(
-                    4, DateTimeUnit.HOUR
-                )
-            }.sortedBy { it.time }
+            val launchWindow: List<_LocationForecastTimeseries> =
+                groupForecastIntoGroups(locationForecast).first { it.first().time == time }
+            Log.d("LocationForecastRepository", "Latitude: $lat, Longitude: $lon")
+            Log.d(
+                "LocationForecastRepository",
+                "Size ${launchWindow.size}, Launch window: $launchWindow"
+            )
 
-            nextHours.map {
-                val instantData: _LocationForecastInstantData = it.data.instant.details
-                val nextHourData: _LocationForecastNextHoursDetails? =
-                    it.data.next1Hours?.details ?: it.data.next6Hours?.details
 
-                DetailedFourHourForecast(
+            launchWindow.map {
+                HourlyForecastDetails(
                     time = it.time,
-                    temperature = instantData.airTemperature ?: 0.0,
-                    humidity = instantData.relativeHumidity ?: 0.0,
-                    windSpeed = instantData.windSpeed ?: 0.0,
-                    windSpeedOfGust = instantData.windSpeedOfGust ?: 0.0,
-                    precipitationAmount = nextHourData?.precipitationAmount ?: 0.0,
-                    statusSymbol = it.data.next1Hours?.summary?.symbolCode ?: "missing_symbol",
-                    fogFraction = instantData.fogAreaFraction ?: 0.0,
-                    dewPoint = instantData.dewPointTemperature ?: 0.0,
-                    cloudFraction = instantData.cloudAreaFraction ?: 0.0
+                    temperature = it.data.instant.details.airTemperature,
+                    humidity = it.data.instant.details.relativeHumidity,
+                    windSpeed = it.data.instant.details.windSpeed,
+                    windSpeedOfGust = it.data.instant.details.windSpeedOfGust,
+                    precipitationAmount =
+                        it.data.next1Hours?.details?.precipitationAmount
+                            ?: it.data.next6Hours?.details?.precipitationAmount ?: 0.0,
+                    statusSymbol = it.data.next1Hours?.summary?.symbolCode
+                        ?: it.data.next6Hours?.summary?.symbolCode ?: "missing_symbol",
+                    fogFraction = it.data.instant.details.fogAreaFraction,
+                    dewPoint = it.data.instant.details.dewPointTemperature,
+                    cloudFraction = it.data.instant.details.cloudAreaFraction
+                )
+            }.let { details ->
+                LaunchWindowForecastDetails(
+                    fromTime = launchWindow.first().time,
+                    toTime = launchWindow.last().time,
+                    details = details
                 )
             }
-
         } catch (e: Exception) {
             Log.e(
                 "LocationForecastRepository", "Error fetching next 4 hours forecast: ${e.message}"
