@@ -11,14 +11,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Instant
-import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateEuFormat
+import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 
 @Composable
 fun LocationAndDateHeader(
     location: String?,
     fromDate: Instant?,
     toDate: Instant?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Column {
         Text(
@@ -28,8 +28,8 @@ fun LocationAndDateHeader(
         )
         Spacer(modifier.height(16.dp))
         Text(
-            "${fromDate?.let { fullLocalDateEuFormat(it) }} - ${
-                toDate?.let { fullLocalDateEuFormat(it) }
+            "${fromDate?.let { localDateWithMonth(it) }} - ${
+                toDate?.let { localDateWithMonth(it) }
             }",
             style = MaterialTheme.typography.headlineSmall
         )

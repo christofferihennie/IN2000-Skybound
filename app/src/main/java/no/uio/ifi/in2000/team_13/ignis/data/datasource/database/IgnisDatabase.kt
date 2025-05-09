@@ -6,6 +6,7 @@ import androidx.room.TypeConverters
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.ContactInformation
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.GribDataCache
+import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.LaunchWindowInformation
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.WeatherConditions
 import no.uio.ifi.in2000.team_13.ignis.service.DatabaseTypeConverters
@@ -17,8 +18,9 @@ import no.uio.ifi.in2000.team_13.ignis.service.DatabaseTypeConverters
         WeatherConditions::class,
         Favorites::class,
         GribDataCache::class,
+        LaunchWindowInformation::class
     ],
-    version = 7,
+    version = 9,
     exportSchema = false
 )
 @TypeConverters(DatabaseTypeConverters::class)
@@ -28,4 +30,5 @@ abstract class IgnisDatabase : RoomDatabase() {
     abstract fun weatherConditionsDao(): WeatherConditionsDao
     abstract fun favoritesDao(): FavoritesDao
     abstract fun gribDataCacheDao(): GribDataCacheDao
+    abstract fun launchWindowInformationDao(): LaunchWindowInformationDao
 }

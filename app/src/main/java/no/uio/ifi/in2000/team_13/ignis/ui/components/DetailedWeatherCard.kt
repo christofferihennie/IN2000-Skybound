@@ -25,12 +25,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Instant
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.HourlyForecastDetails
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 
 
 @Composable
-fun DetailedWeatherCard(forecast: DetailedFourHourForecast) {
+fun DetailedWeatherCard(forecast: HourlyForecastDetails) {
     val cardColor = MaterialTheme.colorScheme.surfaceVariant
     val dividerColor = MaterialTheme.colorScheme.outline
 
@@ -68,16 +68,17 @@ fun DetailedWeatherCard(forecast: DetailedFourHourForecast) {
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            InfoRow("Temperature (Celsius)", "${forecast.temperature}°C", dividerColor)
+            InfoRow("Temperature (Celsius)", "${forecast.temperature ?: "N/A"}°C", dividerColor)
             InfoRow(
                 "Wind (m/s)",
-                "${forecast.windSpeed}(${forecast.windSpeedOfGust}) m/s NW", dividerColor
+                "${forecast.windSpeed}${if (forecast.windSpeedOfGust != null) "(" + forecast.windSpeedOfGust + ")" else ""} m/s NW",
+                dividerColor
             )
             InfoRow("Dewpoint (Celsius)", "${forecast.dewPoint}°C", dividerColor)
             InfoRow("Precipitation (mm)", "${forecast.precipitationAmount} mm", dividerColor)
             InfoRow("Cloud coverage (%)", "${forecast.cloudFraction}%", dividerColor)
-            InfoRow("Humidity (%)", "${forecast.humidity.toInt()}%", dividerColor)
-            InfoRow("Fog (%)", "${forecast.fogFraction}%", dividerColor)
+            InfoRow("Humidity (%)", "${forecast.humidity?.toInt() ?: "N/A"}%", dividerColor)
+            InfoRow("Fog (%)", "${forecast.fogFraction ?: "N/A"}%", dividerColor)
         }
     }
 }
@@ -100,7 +101,7 @@ fun InfoRow(label: String, value: String, dividerColor: Color) {
 @Composable
 fun PreviewDetailedWeatherCard() {
     DetailedWeatherCard(
-        DetailedFourHourForecast(
+        HourlyForecastDetails(
             time = Instant.parse("2023-10-01T12:00:00Z"),
             temperature = 20.0,
             humidity = 50.0,

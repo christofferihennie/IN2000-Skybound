@@ -4,11 +4,13 @@ import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateAndTime
+import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateEuFormat
 import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateRange
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalDate
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalDayMonth
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
+import no.uio.ifi.in2000.team_13.ignis.utils.timeSpanWithMonth
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -90,5 +92,41 @@ class DateFormattingTest {
         val expectedMonthName = months[testLocalDateTime.monthNumber - 1]
         val expected = "$expectedDay. $expectedMonthName"
         assertEquals(expected, localDateWithMonth(testInstant))
+    }
+
+    @Test
+    fun testFullLocalDateEuFormat() {
+        val expectedDay = testLocalDateTime.dayOfMonth.toString().padStart(2, '0')
+        val expectedMonth = testLocalDateTime.monthNumber.toString().padStart(2, '0')
+        val expectedYear = (testLocalDateTime.year % 100).toString().padStart(2, '0')
+        val expected = "$expectedDay.$expectedMonth.$expectedYear"
+        assertEquals(expected, fullLocalDateEuFormat(testInstant))
+    }
+
+    @Test
+    fun testTimeSpanWithMonth_SameDay() {
+        // 2024-05-15T14:30:00Z in Europe/Oslo is 2024-05-15 16:30
+        val from = Instant.parse("2024-05-15T14:30:00Z")
+        val to = Instant.parse("2024-05-15T18:00:00Z")
+        // 2024-05-15T18:00:00Z in Europe/Oslo is 2024-05-15 20:00
+        // Hardcoded for Europe/Oslo (UTC+2)
+        val expected = "15. May kl. 16:30 - kl. 20:00"
+        assertEquals(expected, timeSpanWithMonth(from, to))
+    }
+
+    @Test
+    fun testTimeSpanWithMonth_DifferentDaySameMonth() {
+        val from = Instant.parse("2024-05-15T14:30:00Z") // 16:30
+        val to = Instant.parse("2024-05-16T09:15:00Z")   // 11:15
+        val expected = "15. May kl. 16:30 - 16. kl. 11:15"
+        assertEquals(expected, timeSpanWithMonth(from, to))
+    }
+
+    @Test
+    fun testTimeSpanWithMonth_DifferentMonth() {
+        val from = Instant.parse("2024-04-30T23:00:00Z") // 01.05 01:00
+        val to = Instant.parse("2024-06-01T10:00:00Z")   // 01.06 12:00
+        val expected = "1. May kl. 01:00 - 1. June kl. 12:00"
+        assertEquals(expected, timeSpanWithMonth(from, to))
     }
 }
