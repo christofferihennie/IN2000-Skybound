@@ -71,15 +71,13 @@ class LaunchScreenViewModel @Inject constructor(
 
                 val launchWindowForecast: List<LaunchWindowForecast> =
                     locationForecastRepository.getLaunchWindowsGroupedBy4Hours(
-                        lat = location?.latitude ?: 0.0,
-                        lon = location?.longitude ?: 0.0
+                        lat = location?.latitude ?: 0.0, lon = location?.longitude ?: 0.0
                     )
                 categorizeAndSort(launchWindowForecast)
 
                 _uiState.update {
                     it.copy(
-                        launchWindowForecast = launchWindowForecast,
-                        location = location
+                        launchWindowForecast = launchWindowForecast, location = location
                     )
                 }
             } catch (e: Exception) {
@@ -95,8 +93,7 @@ class LaunchScreenViewModel @Inject constructor(
             currentSortOption = option,
             sortedForecastsByCategory = _forecastState.value.forecastsByCategory.mapValues { (_, list) ->
                 sortOptions(list, option)
-            }
-        )
+            })
     }
 
     private fun categorizeAndSort(forecasts: List<LaunchWindowForecast>) {
@@ -173,7 +170,11 @@ class LaunchScreenViewModel @Inject constructor(
 
     fun loadFavorites() {
         viewModelScope.launch {
-            val allFavorites = favoritesRepository.getAllFavorites()
+            val location =
+                if (_uiState.value.location == null) locationsRepository.getActiveLocation() else _uiState.value.location!!
+
+            val allFavorites = favoritesRepository.getFavoritesByLocationId(location.id)
+
             _favoriteTimestamps.value =
                 allFavorites.flatMap { it.favorites }.map { it.launchWindow }.toSet()
             _favoriteForecastMetadata.value = allFavorites.flatMap { it.favorites }

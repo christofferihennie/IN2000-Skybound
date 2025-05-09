@@ -97,7 +97,6 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
-
     fun removeFavorite(forecast: LaunchWindowForecast) {
         viewModelScope.launch {
             val location = uiState.value.location ?: return@launch
@@ -119,7 +118,7 @@ class HomeScreenViewModel @Inject constructor(
                     lat = location.latitude, lon = location.longitude
                 )
 
-                val favorites = favoritesRepository.getAllFavorites()
+                val favorites = favoritesRepository.getFavoritesByLocationId(location.id)
 
                 _favoriteForecastMetadata.value = favorites.flatMap { it.favorites }
                     .associate { it.launchWindow to it.launchWindowColor }
