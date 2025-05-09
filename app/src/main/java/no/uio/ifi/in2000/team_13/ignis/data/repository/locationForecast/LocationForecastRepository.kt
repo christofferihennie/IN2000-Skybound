@@ -290,7 +290,7 @@ class LocationForecastRepository @Inject constructor(
                     windDirection = it.data.instant.details.windFromDirection,
                     precipitationAmount =
                         it.data.next1Hours?.details?.precipitationAmount
-                            ?: it.data.next6Hours?.details?.precipitationAmount ?: 0.0,
+                            ?: it.data.next6Hours?.details?.precipitationAmount,
                     statusSymbol = it.data.next1Hours?.summary?.symbolCode
                         ?: it.data.next6Hours?.summary?.symbolCode ?: "missing_symbol",
                     fogFraction = it.data.instant.details.fogAreaFraction,

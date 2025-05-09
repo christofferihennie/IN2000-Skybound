@@ -28,7 +28,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Instant
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.HourlyForecastDetails
 import no.uio.ifi.in2000.team_13.ignis.utils.getCompassBearing
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
@@ -74,14 +73,17 @@ fun DetailedWeatherCard(forecast: HourlyForecastDetails) {
 
             InfoRow("Temperature", "celsius", "${forecast.temperature}°C")
             InfoRow(
-                "Wind", "m/s",
-                "${forecast.windSpeed}(${forecast.windSpeedOfGust}) m/s ${getCompassBearing(forecast.windDirection ?: 0.0)}"
+                "Wind",
+                "m/s",
+                "${forecast.windSpeed}${if (forecast.windSpeedOfGust != null) "(" + forecast.windSpeedOfGust + ")" else ""}m/s ${
+                    getCompassBearing(forecast.windDirection ?: 0.0)
+                }"
             )
-            InfoRow("Dew point", "celsius", "${forecast.dewPoint}°C")
-            InfoRow("Precipitation", "mm", "${forecast.precipitationAmount} mm")
-            InfoRow("Cloud coverage", "%", "${forecast.cloudFraction}%")
-            InfoRow("Humidity", "%", "${forecast.humidity?.toInt()}%")
-            InfoRow("Fog", "%", "${forecast.fogFraction}%")
+            InfoRow("Dew point", "celsius", "${forecast.dewPoint ?: "N/A"}°C")
+            InfoRow("Precipitation", "mm", "${forecast.precipitationAmount ?: "N/A"} mm")
+            InfoRow("Cloud coverage", "%", "${forecast.cloudFraction ?: "N/A"}%")
+            InfoRow("Humidity", "%", "${forecast.humidity?.toInt() ?: "N/A"}%")
+            InfoRow("Fog", "%", "${forecast.fogFraction ?: "N/A"}%")
         }
     }
 }
