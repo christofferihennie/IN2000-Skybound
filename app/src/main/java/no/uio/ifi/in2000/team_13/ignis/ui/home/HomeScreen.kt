@@ -18,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,14 +29,14 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.ForecastCategory
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
+import no.uio.ifi.in2000.team_13.ignis.ui.components.LoadingSpinner
 import no.uio.ifi.in2000.team_13.ignis.ui.components.LocationAndDateHeader
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortMenu
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 
 @Composable
 fun HomeScreen(
-    viewModel: HomeScreenViewModel = hiltViewModel(),
-    detailedForecastNavigation: (Instant) -> Unit
+    viewModel: HomeScreenViewModel = hiltViewModel(), detailedForecastNavigation: (Instant) -> Unit
 ) {
     val forecastState = viewModel.forecastState.collectAsState()
     val state = viewModel.uiState.collectAsState()
@@ -46,6 +47,10 @@ fun HomeScreen(
         Triple(ForecastCategory.WARNING, "Re-evaluate Launch", IgnisTheme.colors.warning),
         Triple(ForecastCategory.DANGER, "DO NOT LAUNCH", IgnisTheme.colors.danger)
     )
+
+    LaunchedEffect(Unit) {
+        viewModel.loadFavoritesAndForecasts()
+    }
 
     Column(
         modifier = Modifier
@@ -59,47 +64,46 @@ fun HomeScreen(
             state.value.allForecasts.lastOrNull()?.toTime
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Start,
-        ) {
-            Text(text = "Your Favorites", style = MaterialTheme.typography.titleMedium)
-            Spacer(modifier = Modifier.width(16.dp))
-            Icon(
-                modifier = Modifier.size(24.dp, 24.dp),
-                imageVector = Icons.Default.Star,
-                contentDescription = "Favorited"
-            )
-            Spacer(modifier = Modifier.weight(1f))
-
-            SortMenu { selectedSort ->
-                viewModel.updateSortOption(selectedSort)
-            }
-
-        }
-
-        Spacer(Modifier.height(8.dp))
-
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            if (forecastState.value.sortedForecastsByCategory.isEmpty()) {
-                Text(
-                    text = "Whoops, looks like you don't have any favorites yet. Go to the Launch screen to select some, by clicking on the star icon.",
-                    style = MaterialTheme.typography.bodyLarge
+        LoadingSpinner(isLoading = state.value.isLoading) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Start,
+            ) {
+                Text(text = "Your Favorites", style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.width(16.dp))
+                Icon(
+                    modifier = Modifier.size(24.dp, 24.dp),
+                    imageVector = Icons.Default.Star,
+                    contentDescription = "Favorited"
                 )
+                Spacer(modifier = Modifier.weight(1f))
+
+                SortMenu { selectedSort ->
+                    viewModel.updateSortOption(selectedSort)
+                }
+
             }
 
-            categoryUiData
-                .mapNotNull { (category, title, color) ->
+            Spacer(Modifier.height(8.dp))
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                if (forecastState.value.sortedForecastsByCategory.isEmpty()) {
+                    Text(
+                        text = "Whoops, looks like you don't have any favorites yet. Go to the Launch screen to select some, by clicking on the star icon.",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+
+                categoryUiData.mapNotNull { (category, title, color) ->
                     val forecasts = forecastState.value.sortedForecastsByCategory[category]
                     if (!forecasts.isNullOrEmpty()) {
                         Triple(title, color, forecasts)
                     } else null
-                }
-                .forEach { (title, backgroundColor, forecasts) ->
+                }.forEach { (title, backgroundColor, forecasts) ->
                     LaunchCategory(
                         title = title,
                         backgroundColor = backgroundColor,
@@ -108,10 +112,9 @@ fun HomeScreen(
                         detailedForecastNavigation = detailedForecastNavigation,
                         favoriteMetadata = favoriteMetadata.value,
                         onDismissWarningClick = { viewModel.updateFavoriteColorToCurrent(it) }
-
                     )
                 }
-
+            }
         }
     }
 }

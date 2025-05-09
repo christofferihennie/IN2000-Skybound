@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.HourlyForecastDetails
+import no.uio.ifi.in2000.team_13.ignis.ui.components.LoadingSpinner
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 import no.uio.ifi.in2000.team_13.ignis.utils.timeSpanWithMonth
@@ -83,6 +84,10 @@ fun TestingDetailedForecastScreen(
         viewModel.loadFavorites()
     }
 
+    LaunchedEffect(groundState.location) {
+        viewModel.loadFavorites()
+    }
+
     val loading = if (isAirMode) airState.isLoadingAir else groundState.isLoadingGround
 
     Column(
@@ -97,74 +102,81 @@ fun TestingDetailedForecastScreen(
                 fontWeight = FontWeight.Bold
             )
             Spacer(Modifier.height(8.dp))
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+
+            LoadingSpinner(isLoading = groundState.isLoadingGround || airState.isLoadingAir) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    groundState.launchWindowForecast?.let { forecast ->
+                        Text(
+                            timeSpanWithMonth(
+                                forecast.fromTime,
+                                if (forecast.fromTime != forecast.toTime) forecast.toTime else forecast.fromTime.plus(
+                                    duration = 6.hours
+                                )
+                            ), style = MaterialTheme.typography.headlineSmall
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            groundState.launchWindowForecast?.let {
+                                viewModel.toggleFavorite(
+                                    it.fromTime
+                                )
+                            }
+                        }) {
+                        Icon(
+                            modifier = Modifier.size(32.dp),
+                            imageVector = if (groundState.isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
+                            tint = if (groundState.isFavorite) IgnisTheme.colors.favoriteYellow else Color.Gray,
+                            contentDescription = if (groundState.isFavorite) "Favorited" else "Mark as Favorite"
+                        )
+                    }
+
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            Column(
+                Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                groundState.launchWindowForecast?.let { forecast ->
-                    Text(
-                        timeSpanWithMonth(
-                            forecast.fromTime,
-                            if (forecast.fromTime != forecast.toTime) forecast.toTime else forecast.fromTime.plus(
-                                duration = 6.hours
-                            )
-                        ), style = MaterialTheme.typography.headlineSmall
-                    )
+                MultiChoiceSegmentedButton(
+                    selectedIndex = if (isAirMode) 1 else 0,
+                    onIndexChange = { toggleAirMode() },
+                    options = options,
+                    widthScale = 200.dp
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+
+                if (isAirMode) {
+                    GribDropDownMenu(
+                        options = gribOptions,
+                        selectedIndex = selectedGribIndex,
+                        onOptionSelected = { selectedGribIndex = it })
                 }
-                IconButton(
-                    onClick = { groundState.launchWindowForecast?.let { viewModel.toggleFavorite(it.fromTime) } }) {
-                    Icon(
-                        modifier = Modifier.size(32.dp),
-                        imageVector = if (groundState.isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
-                        tint = if (groundState.isFavorite) IgnisTheme.colors.favoriteYellow else Color.Gray,
-                        contentDescription = if (groundState.isFavorite) "Favorited" else "Mark as Favorite"
-                    )
-                }
-
             }
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
-        Column(
-            Modifier
-                .fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            MultiChoiceSegmentedButton(
-                selectedIndex = if (isAirMode) 1 else 0,
-                onIndexChange = { toggleAirMode() },
-                options = options,
-                widthScale = 200.dp
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-
-            if (isAirMode) {
-                GribDropDownMenu(
-                    options = gribOptions,
-                    selectedIndex = selectedGribIndex,
-                    onOptionSelected = { selectedGribIndex = it })
-            }
-        }
-        PullToRefreshBox(
-            onRefresh = {
-                viewModel.fetchOverlappingIsobaricGribFiles()
-            }, isRefreshing = loading
-        ) {
-            if (isAirMode) {
-                if (airState.isLoadingAir) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+            PullToRefreshBox(
+                onRefresh = {
+                    viewModel.fetchOverlappingIsobaricGribFiles()
+                }, isRefreshing = loading
+            ) {
+                if (isAirMode) {
+                    if (airState.isLoadingAir) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator()
+                        }
+                    } else if (twoPairs == null) {
+                        NoGribDataWarning()
+                    } else {
+                        if (selectedForecast != null) {
+                            GribDataForecastList(selectedForecast)
+                        }
                     }
-                } else if (twoPairs == null) {
-                    NoGribDataWarning()
                 } else {
-                    if (selectedForecast != null) {
-                        GribDataForecastList(selectedForecast)
-                    }
+                    groundState.launchWindowForecast?.let { ForecastGroundList(it.details) }
                 }
-            } else {
-                groundState.launchWindowForecast?.let { ForecastGroundList(it.details) }
             }
         }
     }

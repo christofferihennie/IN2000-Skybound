@@ -75,18 +75,18 @@ class DetailedForecastViewModel @Inject constructor(
                 val launchWindowForecasts =
                     locationForecastRepository.getDetailedLaunchWindowForecast(
                         time,
-                        location?.latitude ?: 0.0,
-                        location?.longitude ?: 0.0,
+                        location.latitude,
+                        location.longitude,
                     )
-                val favoriteSet = _favoriteTimestamps.value
-                val isFavorite = launchWindowForecasts.fromTime.toEpochMilliseconds() in favoriteSet
-
+                val isFavorite = favoritesRepository.isFavorite(
+                    location.id, launchWindowForecasts.fromTime.toEpochMilliseconds()
+                )
 
                 _groundUiState.update { current ->
                     current.copy(
                         isLoadingGround = false,
                         errorMessage = "",
-                        locationName = location?.locationName ?: "Unknown",
+                        locationName = location.locationName,
                         location = location,
                         launchWindowForecast = launchWindowForecasts,
                         isFavorite = isFavorite
@@ -117,16 +117,11 @@ class DetailedForecastViewModel @Inject constructor(
                     groundUiState.value.launchWindowForecast?.toTime ?: (startTime + 4.hours)
 
                 val data = isobaricGribForecastRepository.findRelevantGrib(
-                    coordinates?.latitude ?: 0.0,
-                    coordinates?.longitude ?: 0.0,
-                    startTime,
-                    endTime
+                    coordinates.latitude, coordinates.longitude, startTime, endTime
                 )
                 _airUiState.update { current ->
                     current.copy(
-                        errorMessage = "",
-                        gribForecast = data,
-                        isLoadingAir = false
+                        errorMessage = "", gribForecast = data, isLoadingAir = false
                     )
                 }
             } catch (e: Exception) {
@@ -143,8 +138,7 @@ class DetailedForecastViewModel @Inject constructor(
         viewModelScope.launch {
             val location = groundUiState.value.location ?: return@launch
             val launchWindowForecast = locationForecastRepository.getLaunchWindowsGroupedBy4Hours(
-                location.latitude,
-                location.longitude
+                location.latitude, location.longitude
             ).first { it.fromTime == forecastWindow }
             val timestamp = launchWindowForecast.fromTime.toEpochMilliseconds()
 
@@ -184,10 +178,15 @@ class DetailedForecastViewModel @Inject constructor(
 
     fun loadFavorites() {
         viewModelScope.launch {
-            val allFavorites = favoritesRepository.getAllFavorites()
+            val location =
+                if (_groundUiState.value.location == null) locationsRepository.getActiveLocation() else _groundUiState.value.location!!
+
+            val allFavorite = favoritesRepository.getFavoritesByLocationId(location.id)
+
             _favoriteTimestamps.value =
-                allFavorites.flatMap { it.favorites }.map { it.launchWindow }.toSet()
-            _favoriteForecastMetadata.value = allFavorites.flatMap { it.favorites }
+                allFavorite.flatMap { it.favorites }.map { it.launchWindow }.toSet()
+
+            _favoriteForecastMetadata.value = allFavorite.flatMap { it.favorites }
                 .associate { it.launchWindow to it.launchWindowColor }
         }
     }
