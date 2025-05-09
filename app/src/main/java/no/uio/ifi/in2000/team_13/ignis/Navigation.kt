@@ -220,7 +220,7 @@ fun Navigation() {
                         val forecastDetails: ForecastDetails = navBackStackEntry.toRoute()
                         var isAirMode by remember { mutableStateOf(false) }
                         screenInfo =
-                            if (!isAirMode) ScreenInformation.ForecastDetails else ScreenInformation.WeatherForecastAir
+                            if (!isAirMode) ScreenInformation.ForecastDetails else ScreenInformation.WeatherForecastAirDetails
                         TestingDetailedForecastScreen(
                             Instant.parse(forecastDetails.time),
                             isAirMode = isAirMode,

@@ -104,7 +104,7 @@ class DetailedForecastViewModel @Inject constructor(
         }
     }
 
-    fun fetchOverlappingIsobaricGribFiles() {
+    fun fetchOverlappingIsobaricGribFiles(time: Instant) {
         viewModelScope.launch {
             try {
                 _airUiState.update { it.copy(isLoadingAir = true) }
@@ -112,7 +112,7 @@ class DetailedForecastViewModel @Inject constructor(
                 val coordinates = locationsRepository.getActiveLocation()
 
                 val startTime =
-                    groundUiState.value.launchWindowForecast?.fromTime ?: Clock.System.now()
+                    groundUiState.value.launchWindowForecast?.fromTime ?: time
                 val endTime =
                     groundUiState.value.launchWindowForecast?.toTime ?: (startTime + 4.hours)
 

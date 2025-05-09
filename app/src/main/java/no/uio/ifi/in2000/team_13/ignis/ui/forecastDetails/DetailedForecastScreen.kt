@@ -72,6 +72,12 @@ fun TestingDetailedForecastScreen(
         val end = start + 3.hours
         "${justLocalTime(start)}–${justLocalTime(end)}"
     }
+    val noAirData = twoPairs
+        ?.let { pair ->
+            pair.isobaricGribForecastFirst == null &&
+                    pair.isobaricGribForecastSecond == null
+        }
+        ?: true
     val selectedForecast = if (selectedGribIndex == 0) {
         twoPairs?.isobaricGribForecastFirst?.forecast
     } else {
@@ -80,7 +86,7 @@ fun TestingDetailedForecastScreen(
 
     LaunchedEffect(time) {
         viewModel.getDetailedFourHourForecast(time)
-        viewModel.fetchOverlappingIsobaricGribFiles()
+        viewModel.fetchOverlappingIsobaricGribFiles(time)
         viewModel.loadFavorites()
     }
 
@@ -159,20 +165,14 @@ fun TestingDetailedForecastScreen(
             }
             PullToRefreshBox(
                 onRefresh = {
-                    viewModel.fetchOverlappingIsobaricGribFiles()
+                    viewModel.fetchOverlappingIsobaricGribFiles(time)
                 }, isRefreshing = loading
             ) {
                 if (isAirMode) {
-                    if (airState.isLoadingAir) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator()
-                        }
-                    } else if (twoPairs == null) {
+                    if (noAirData) {
                         NoGribDataWarning()
-                    } else {
-                        if (selectedForecast != null) {
-                            GribDataForecastList(selectedForecast)
-                        }
+                    } else if (selectedForecast != null) {
+                        GribDataForecastList(selectedForecast)
                     }
                 } else {
                     groundState.launchWindowForecast?.let { ForecastGroundList(it.details) }
@@ -185,21 +185,15 @@ fun TestingDetailedForecastScreen(
 @Composable
 fun NoGribDataWarning() {
     Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(top = 40.dp),
+        verticalArrangement = Arrangement.Top,
     ) {
-        Icon(
-            imageVector = Icons.Filled.MoodBad,
-            contentDescription = "Cloud",
-            modifier = Modifier.size(50.dp)
-        )
-        Spacer(Modifier.height(10.dp))
         Text(
-            text = "No Available Air Weather Data",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
+            text = "Sorry, we can’t show air weather data for that time range. Air forecasts are only available up to 24 hours in advance",
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Normal,
             modifier = Modifier
         )
     }
