@@ -42,8 +42,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.HourlyForecastDetails
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
-import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateEuFormat
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
+import no.uio.ifi.in2000.team_13.ignis.utils.timeSpanWithMonth
 import kotlin.time.Duration.Companion.hours
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,12 +102,16 @@ fun TestingDetailedForecastScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    "${groundState.launchWindowForecast?.fromTime?.let { fullLocalDateEuFormat(it) }} - ${
-                        groundState.launchWindowForecast?.toTime?.let { fullLocalDateEuFormat(it) }
-                    }",
-                    style = MaterialTheme.typography.headlineSmall
-                )
+                groundState.launchWindowForecast?.let { forecast ->
+                    Text(
+                        timeSpanWithMonth(
+                            forecast.fromTime,
+                            if (forecast.fromTime != forecast.toTime) forecast.toTime else forecast.fromTime.plus(
+                                duration = 6.hours
+                            )
+                        ), style = MaterialTheme.typography.headlineSmall
+                    )
+                }
                 IconButton(
                     onClick = { groundState.launchWindowForecast?.let { viewModel.toggleFavorite(it.fromTime) } }) {
                     Icon(
