@@ -47,7 +47,24 @@ class LocationsRepository @Inject constructor(
      *
      * @return The active [Location] object, or null if none is active.
      */
-    suspend fun getActiveLocation(): Location? = locationsDao.getActiveLocations().firstOrNull()
+    suspend fun getActiveLocation(): Location {
+        return try {
+            locationsDao.getActiveLocations().first()
+        } catch (e: NullPointerException) {
+            Log.w("LocationsRepository", "No active location found: ${e.message}")
+            addLocation(defaultLocation)
+            locationsDao.getActiveLocations().first()
+        } catch (e: Exception) {
+            Log.e("LocationsRepository", "Error fetching active location: ${e.message}")
+            Location(
+                locationName = "Error Location",
+                latitude = 0.0,
+                longitude = 0.0,
+                isActive = false,
+                id = 0
+            )
+        }
+    }
 
     /**
      * Sets the specified location as the active location.
