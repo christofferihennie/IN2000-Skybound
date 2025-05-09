@@ -17,8 +17,8 @@ private val compassSectors = listOf(
     CompassModel("NW", 292.5f..337.5f)
 )
 
-fun getCompassBearing(degree: Float): String {
-    val normalizeValue = ((degree % 360f) + 360f) % 360f
+fun getCompassBearing(degree: Double): String {
+    val normalizeValue = (((degree % 360f) + 360f) % 360f).toFloat()
 
     val findCorrectDegree =
         compassSectors.first { normalizeValue in it.range }

@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.home
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,9 +29,7 @@ fun LaunchCategory(
     onFavoriteClick: (LaunchWindowForecast) -> Unit,
     detailedForecastNavigation: (Instant) -> Unit,
     onDismissWarningClick: (LaunchWindowForecast) -> Unit,
-
-
-    ) {
+) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -40,6 +39,7 @@ fun LaunchCategory(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
+                color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
 
@@ -78,8 +78,6 @@ fun titleToCategory(title: String): String = when (title) {
 @Preview(showBackground = true)
 @Composable
 fun LaunchCategoryPreview() {
-    Clock.System.now()
-
     val dummyForecasts = List(3) { i ->
         LaunchWindowForecast(
             fromTime = Clock.System.now(),
@@ -88,6 +86,7 @@ fun LaunchCategoryPreview() {
             precipitationAmount = 0.4,
             windStrength = 3 + i,
             windGustStrength = 6 + i,
+            windDirection = 90.0 * i,
             humidity = 40,
             symbolCode = "clearsky_day",
             fogFraction = 5.0,

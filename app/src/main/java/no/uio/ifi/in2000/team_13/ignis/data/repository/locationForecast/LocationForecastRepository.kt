@@ -173,6 +173,10 @@ class LocationForecastRepository @Inject constructor(
                     it.data.instant.details.windSpeedOfGust
                 }.average().fastRoundToInt()
 
+                val avgWindDirection = launchWindow.mapNotNull {
+                    it.data.instant.details.windFromDirection
+                }.average()
+
                 var avgPrecipitationAmount = launchWindow.mapNotNull {
                     it.data.next1Hours?.details?.precipitationAmount
                         ?: it.data.next6Hours?.details?.precipitationAmount
@@ -211,6 +215,7 @@ class LocationForecastRepository @Inject constructor(
                     precipitationAmount = avgPrecipitationAmount,
                     windStrength = avgWindSpeed,
                     windGustStrength = avgWindSpeedOfGust,
+                    windDirection = avgWindDirection,
                     humidity = avgHumidity,
                     symbolCode = groupSymbolCode,
                     fogFraction = avgFogAreaFraction,

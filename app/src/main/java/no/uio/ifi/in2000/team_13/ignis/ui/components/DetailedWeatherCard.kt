@@ -21,18 +21,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Instant
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.HourlyForecastDetails
+import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedFourHourForecast
+import no.uio.ifi.in2000.team_13.ignis.utils.getCompassBearing
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 
 
 @Composable
-fun DetailedWeatherCard(forecast: HourlyForecastDetails) {
+fun DetailedWeatherCard(forecast: DetailedFourHourForecast) {
     val cardColor = MaterialTheme.colorScheme.surfaceVariant
-    val dividerColor = MaterialTheme.colorScheme.outline
 
     val context = LocalContext.current
     val resourceId = context.resources.getIdentifier(
@@ -45,7 +48,7 @@ fun DetailedWeatherCard(forecast: HourlyForecastDetails) {
             .fillMaxWidth()
             .padding(16.dp),
         shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = cardColor)
     ) {
         Column(Modifier.padding(16.dp)) {
@@ -68,45 +71,69 @@ fun DetailedWeatherCard(forecast: HourlyForecastDetails) {
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            InfoRow("Temperature (Celsius)", "${forecast.temperature ?: "N/A"}°C", dividerColor)
+            InfoRow("Temperature", "celsius", "${forecast.temperature}°C")
             InfoRow(
-                "Wind (m/s)",
-                "${forecast.windSpeed}${if (forecast.windSpeedOfGust != null) "(" + forecast.windSpeedOfGust + ")" else ""} m/s NW",
-                dividerColor
+                "Wind", "m/s",
+                "${forecast.windSpeed}(${forecast.windSpeedOfGust}) m/s ${getCompassBearing(forecast.windDirection)}"
             )
-            InfoRow("Dewpoint (Celsius)", "${forecast.dewPoint}°C", dividerColor)
-            InfoRow("Precipitation (mm)", "${forecast.precipitationAmount} mm", dividerColor)
-            InfoRow("Cloud coverage (%)", "${forecast.cloudFraction}%", dividerColor)
-            InfoRow("Humidity (%)", "${forecast.humidity?.toInt() ?: "N/A"}%", dividerColor)
-            InfoRow("Fog (%)", "${forecast.fogFraction ?: "N/A"}%", dividerColor)
+            InfoRow("Dew point", "celsius", "${forecast.dewPoint}°C")
+            InfoRow("Precipitation", "mm", "${forecast.precipitationAmount} mm")
+            InfoRow("Cloud coverage", "%", "${forecast.cloudFraction}%")
+            InfoRow("Humidity", "%", "${forecast.humidity.toInt()}%")
+            InfoRow("Fog", "%", "${forecast.fogFraction}%")
         }
     }
 }
 
 @Composable
-fun InfoRow(label: String, value: String, dividerColor: Color) {
+fun InfoRow(label: String, unit: String, value: String) {
+
     Row(
         Modifier
             .fillMaxWidth()
             .padding(top = 8.dp, bottom = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium)
-        Text(text = value, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.End)
+        Text(buildAnnotatedString {
+            withStyle(
+                style = SpanStyle(
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontStyle = MaterialTheme.typography.bodyMedium.fontStyle
+                ),
+            ) {
+                append(label)
+            }
+            append(" ")
+            withStyle(
+                style = SpanStyle(
+                    color = MaterialTheme.colorScheme.outline,
+                    fontStyle = MaterialTheme.typography.bodyMedium.fontStyle
+                )
+            ) {
+                append("($unit)")
+            }
+        })
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.End,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
-    HorizontalDivider(color = dividerColor)
+    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 }
 
 @Preview(showBackground = true)
 @Composable
 fun PreviewDetailedWeatherCard() {
     DetailedWeatherCard(
-        HourlyForecastDetails(
+        DetailedFourHourForecast(
             time = Instant.parse("2023-10-01T12:00:00Z"),
             temperature = 20.0,
             humidity = 50.0,
             windSpeed = 5.0,
             windSpeedOfGust = 10.0,
+            windDirection = 180.0,
             precipitationAmount = 0.0,
             statusSymbol = "lightrainshowersandthunder_polartwilight",
             fogFraction = 5.0,

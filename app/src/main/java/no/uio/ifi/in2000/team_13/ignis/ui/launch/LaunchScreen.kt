@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.launch
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,13 +52,15 @@ fun LaunchScreen(
     val favoriteForecastMetadata by viewModel.favoriteForecastMetadata.collectAsState()
     val favoriteTimestamps by viewModel.favoriteTimestamps.collectAsState()
 
-
     val categoryOptions =
         listOf(ForecastCategory.SAFE, ForecastCategory.WARNING, ForecastCategory.DANGER)
 
     val defaultIndex = remember(forecastState.sortedForecastsByCategory) {
-        listOf(ForecastCategory.SAFE, ForecastCategory.WARNING, ForecastCategory.DANGER)
-            .indexOfFirst { forecastState.sortedForecastsByCategory[it]?.isNotEmpty() == true }
+        listOf(
+            ForecastCategory.SAFE,
+            ForecastCategory.WARNING,
+            ForecastCategory.DANGER
+        ).indexOfFirst { forecastState.sortedForecastsByCategory[it]?.isNotEmpty() == true }
             .coerceAtLeast(0)
     }
     var selectedIndex by remember(defaultIndex) { mutableIntStateOf(defaultIndex) }
@@ -70,6 +73,11 @@ fun LaunchScreen(
         1 -> IgnisTheme.colors.warning
         2 -> IgnisTheme.colors.danger
         else -> Color.White
+    }
+    val title = when (selectedCategory) {
+        ForecastCategory.SAFE -> "Ready to Launch"
+        ForecastCategory.WARNING -> "Re-evaluate Launch"
+        ForecastCategory.DANGER -> "DO NOT LAUNCH"
     }
 
     LaunchedEffect(selectedIndex) {
@@ -96,13 +104,10 @@ fun LaunchScreen(
             state.value.launchWindowForecast.lastOrNull()?.toTime
         )
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
+            modifier = Modifier.fillMaxWidth()
         ) {
             MultiChoiceSegmentedButton(
-                selectedIndex = selectedIndex,
-                onIndexChange = { selectedIndex = it }
-            )
+                selectedIndex = selectedIndex, onIndexChange = { selectedIndex = it })
             Spacer(modifier = Modifier.weight(1f))
 
             SortMenu { selectedSort ->
@@ -115,15 +120,22 @@ fun LaunchScreen(
             },
             isRefreshing = state.value.isLoading,
         ) {
-
             LazyColumn(
                 modifier = Modifier
+                    .padding(vertical = 8.dp)
                     .fillMaxSize()
                     .clip(RoundedCornerShape(16.dp))
                     .background(boxColor)
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                item {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
+                    )
+                }
                 items(forecasts) { forecast ->
                     val timestamp = forecast.fromTime.toEpochMilliseconds()
                     val isFavorited = favoriteTimestamps.contains(timestamp)
@@ -148,8 +160,7 @@ fun LaunchScreen(
 
 @Composable
 fun MultiChoiceSegmentedButton(
-    selectedIndex: Int,
-    onIndexChange: (Int) -> Unit
+    selectedIndex: Int, onIndexChange: (Int) -> Unit
 ) {
     val options = listOf("Green", "Yellow", "Red")
     val boxColor = when (selectedIndex) {
@@ -166,19 +177,13 @@ fun MultiChoiceSegmentedButton(
                     0 -> RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp)
                     options.size - 1 -> RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp)
                     else -> RoundedCornerShape(0.dp)
-                },
-                onClick = { onIndexChange(index) },
-                selected = index == selectedIndex,
-                label = {
+                }, onClick = { onIndexChange(index) }, selected = index == selectedIndex, label = {
                     Text(
-                        label,
-                        fontWeight = MaterialTheme.typography.labelLarge.fontWeight
+                        label, fontWeight = MaterialTheme.typography.labelLarge.fontWeight
                     )
-                },
-                icon = {},
-                colors = SegmentedButtonDefaults.colors(
+                }, icon = {}, colors = SegmentedButtonDefaults.colors(
                     activeContainerColor = boxColor,
-                    activeContentColor = MaterialTheme.colorScheme.onSurface
+                    activeContentColor = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
                 )
             )
         }
