@@ -34,6 +34,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.ScreenInformation
 import no.uio.ifi.in2000.team_13.ignis.model.ForecastCategory
+import no.uio.ifi.in2000.team_13.ignis.ui.components.LoadingSpinner
 import no.uio.ifi.in2000.team_13.ignis.ui.components.LocationAndDateHeader
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortMenu
 import no.uio.ifi.in2000.team_13.ignis.ui.components.WeatherSummaryCard
@@ -57,9 +58,7 @@ fun LaunchScreen(
 
     val defaultIndex = remember(forecastState.sortedForecastsByCategory) {
         listOf(
-            ForecastCategory.SAFE,
-            ForecastCategory.WARNING,
-            ForecastCategory.DANGER
+            ForecastCategory.SAFE, ForecastCategory.WARNING, ForecastCategory.DANGER
         ).indexOfFirst { forecastState.sortedForecastsByCategory[it]?.isNotEmpty() == true }
             .coerceAtLeast(0)
     }
@@ -89,10 +88,6 @@ fun LaunchScreen(
         onScreenInfoChange(info)
     }
 
-    LaunchedEffect(Unit) {
-        viewModel.loadFavorites()
-    }
-
     Column(
         modifier
             .fillMaxSize()
@@ -103,56 +98,57 @@ fun LaunchScreen(
             state.value.launchWindowForecast.firstOrNull()?.fromTime,
             state.value.launchWindowForecast.lastOrNull()?.toTime
         )
-        Row(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            MultiChoiceSegmentedButton(
-                selectedIndex = selectedIndex, onIndexChange = { selectedIndex = it })
-            Spacer(modifier = Modifier.weight(1f))
-
-            SortMenu { selectedSort ->
-                viewModel.updateSortOption(selectedSort)
-            }
-        }
-        PullToRefreshBox(
-            onRefresh = {
-                viewModel.fetchQuickViewForecast()
-            },
-            isRefreshing = state.value.isLoading,
-        ) {
-            LazyColumn(
-                modifier = Modifier
-                    .padding(vertical = 8.dp)
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(boxColor)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+        LoadingSpinner(isLoading = state.value.isLoading) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
             ) {
-                item {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
-                    )
+                MultiChoiceSegmentedButton(
+                    selectedIndex = selectedIndex, onIndexChange = { selectedIndex = it })
+                Spacer(modifier = Modifier.weight(1f))
+
+                SortMenu { selectedSort ->
+                    viewModel.updateSortOption(selectedSort)
                 }
-                items(forecasts) { forecast ->
-                    val timestamp = forecast.fromTime.toEpochMilliseconds()
-                    val isFavorited = favoriteTimestamps.contains(timestamp)
-                    val previousCategory = favoriteForecastMetadata[timestamp]
+            }
+            PullToRefreshBox(
+                onRefresh = {
+                    viewModel.fetchQuickViewForecast()
+                },
+                isRefreshing = state.value.isLoading,
+            ) {
+                LazyColumn(
+                    modifier = Modifier
+                        .padding(vertical = 8.dp)
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(boxColor)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    item {
+                        Text(
+                            title,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                    items(forecasts) { forecast ->
+                        val timestamp = forecast.fromTime.toEpochMilliseconds()
+                        val isFavorited = favoriteTimestamps.contains(timestamp)
+                        val previousCategory = favoriteForecastMetadata[timestamp]
 
 
-                    WeatherSummaryCard(
-                        data = forecast,
-                        isFavorite = isFavorited,
-                        onFavoriteClick = { viewModel.toggleFavorite(forecast) },
-                        navigateToDetails = detailedForecastNavigation,
-                        previousCategory = previousCategory,
-                        currentCategory = selectedCategory.name,
-                        showWarning = false
-                    )
+                        WeatherSummaryCard(
+                            data = forecast,
+                            isFavorite = isFavorited,
+                            onFavoriteClick = { viewModel.toggleFavorite(forecast) },
+                            navigateToDetails = detailedForecastNavigation,
+                            previousCategory = previousCategory,
+                            currentCategory = selectedCategory.name,
+                            showWarning = false
+                        )
+                    }
                 }
-
             }
         }
     }

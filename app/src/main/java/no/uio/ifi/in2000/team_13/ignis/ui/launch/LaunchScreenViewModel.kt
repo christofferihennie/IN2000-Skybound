@@ -98,39 +98,47 @@ class LaunchScreenViewModel @Inject constructor(
 
     private fun categorizeAndSort(forecasts: List<LaunchWindowForecast>) {
         viewModelScope.launch {
-            val categorized = mutableMapOf<ForecastCategory, MutableList<LaunchWindowForecast>>()
-            val safetyLevelToCategory = mapOf(
-                SafetyCalculation.SafetyLevel.SAFE to ForecastCategory.SAFE,
-                SafetyCalculation.SafetyLevel.WARNING to ForecastCategory.WARNING,
-                SafetyCalculation.SafetyLevel.DANGER to ForecastCategory.DANGER
-            )
+            try {
+                _uiState.update { it.copy(isLoading = true) }
 
-            for (forecast in forecasts) {
-                val result = safetyCalculation.calculateSafetyLevel(
-                    temperature = forecast.temperature.toDouble(),
-                    humidity = forecast.humidity.toDouble(),
-                    windSpeed = forecast.windStrength.toDouble(),
-                    windSpeedOfGust = forecast.windGustStrength.toDouble(),
-                    precipitationAmount = forecast.precipitationAmount,
-                    fogFraction = forecast.fogFraction,
-                    dewPoint = forecast.dewPoint,
-                    cloudCoverageLow = forecast.cloudFractionLow,
-                    cloudCoverageMedium = forecast.cloudFractionMedium,
-                    cloudCoverageHigh = forecast.cloudFractionHigh
+                val categorized =
+                    mutableMapOf<ForecastCategory, MutableList<LaunchWindowForecast>>()
+                val safetyLevelToCategory = mapOf(
+                    SafetyCalculation.SafetyLevel.SAFE to ForecastCategory.SAFE,
+                    SafetyCalculation.SafetyLevel.WARNING to ForecastCategory.WARNING,
+                    SafetyCalculation.SafetyLevel.DANGER to ForecastCategory.DANGER
                 )
-                val category = safetyLevelToCategory[result.safetyLevel] ?: ForecastCategory.WARNING
-                categorized.getOrPut(category) { mutableListOf() }.add(forecast)
-            }
 
-            val sorted = categorized.mapValues { (_, list) ->
-                sortOptions(list, _forecastState.value.currentSortOption)
-            }
+                for (forecast in forecasts) {
+                    val result = safetyCalculation.calculateSafetyLevel(
+                        temperature = forecast.temperature.toDouble(),
+                        humidity = forecast.humidity.toDouble(),
+                        windSpeed = forecast.windStrength.toDouble(),
+                        windSpeedOfGust = forecast.windGustStrength.toDouble(),
+                        precipitationAmount = forecast.precipitationAmount,
+                        fogFraction = forecast.fogFraction,
+                        dewPoint = forecast.dewPoint,
+                        cloudCoverageLow = forecast.cloudFractionLow,
+                        cloudCoverageMedium = forecast.cloudFractionMedium,
+                        cloudCoverageHigh = forecast.cloudFractionHigh
+                    )
+                    val category =
+                        safetyLevelToCategory[result.safetyLevel] ?: ForecastCategory.WARNING
+                    categorized.getOrPut(category) { mutableListOf() }.add(forecast)
+                }
 
-            _forecastState.value = ForecastState(
-                currentSortOption = _forecastState.value.currentSortOption,
-                forecastsByCategory = categorized,
-                sortedForecastsByCategory = sorted
-            )
+                val sorted = categorized.mapValues { (_, list) ->
+                    sortOptions(list, _forecastState.value.currentSortOption)
+                }
+
+                _forecastState.value = ForecastState(
+                    currentSortOption = _forecastState.value.currentSortOption,
+                    forecastsByCategory = categorized,
+                    sortedForecastsByCategory = sorted
+                )
+            } finally {
+                _uiState.update { it.copy(isLoading = false) }
+            }
         }
     }
 
