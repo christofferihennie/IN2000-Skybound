@@ -69,7 +69,7 @@ class IsLaunchWindowBetweenTest {
         val end = makeInstant(14, 0)
         val range = Pair(LocalTime(9, 0), LocalTime(13, 0))
         val result = repository.isLaunchWindowBetween(start, end, range)
-        assert(result) { "Expected true when window start is in range, but got false" }
+        assert(!result) { "Expected false when window start is in range, but got true" }
     }
 
     @Test

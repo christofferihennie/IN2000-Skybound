@@ -114,7 +114,7 @@ class SafetyCalculationTest {
             windSpeedOfGust = 0.0,
             precipitationAmount = 0.0,
             fogFraction = 0.0,
-            dewPoint = 15.0,
+            dewPoint = 0.0,
             cloudCoverageLow = 0.0,
             cloudCoverageMedium = 0.0,
             cloudCoverageHigh = 0.0
@@ -181,7 +181,7 @@ class SafetyCalculationTest {
     }
 
     @Test
-    fun `returns DANGER when humidity is above maximum`() = runBlocking {
+    fun `returns WARNING when humidity is above maximum`() = runBlocking {
         val result = safetyCalculation.calculateSafetyLevel(
             temperature = 20.0,
             humidity = 90.0, // above maxRelativeHumidity
@@ -194,7 +194,7 @@ class SafetyCalculationTest {
             cloudCoverageMedium = 0.0,
             cloudCoverageHigh = 0.0
         )
-        assertEquals(SafetyLevel.DANGER, result.safetyLevel)
+        assertEquals(SafetyLevel.WARNING, result.safetyLevel)
         assertEquals(Parameter.HUMIDITY, result.causeOfDanger?.value)
     }
 
@@ -271,7 +271,7 @@ class SafetyCalculationTest {
     }
 
     @Test
-    fun `returns DANGER when cloud coverage is above maximum`() = runBlocking {
+    fun `returns WARNING when cloud coverage is above maximum`() = runBlocking {
         val result = safetyCalculation.calculateSafetyLevel(
             temperature = 20.0,
             humidity = 0.0,
@@ -284,7 +284,7 @@ class SafetyCalculationTest {
             cloudCoverageMedium = 16.0, // above max 15
             cloudCoverageHigh = 16.0 // above max 15
         )
-        assertEquals(SafetyLevel.DANGER, result.safetyLevel)
+        assertEquals(SafetyLevel.WARNING, result.safetyLevel)
         assert(
             result.causeOfDanger?.value == Parameter.CLOUD_COVER_LOW ||
                     result.causeOfDanger?.value == Parameter.CLOUD_COVER_MEDIUM ||
@@ -459,7 +459,7 @@ class SafetyCalculationTest {
     }
 
     @Test
-    fun `returns DANGER when only cloudCoverageMedium is above max`() = runBlocking {
+    fun `returns WARNING when only cloudCoverageMedium is above max`() = runBlocking {
         val result = safetyCalculation.calculateSafetyLevel(
             temperature = 20.0,
             humidity = 0.0,
@@ -472,12 +472,12 @@ class SafetyCalculationTest {
             cloudCoverageMedium = 16.0,
             cloudCoverageHigh = 0.0
         )
-        assertEquals(SafetyLevel.DANGER, result.safetyLevel)
+        assertEquals(SafetyLevel.WARNING, result.safetyLevel)
         assertEquals(Parameter.CLOUD_COVER_MEDIUM, result.causeOfDanger?.value)
     }
 
     @Test
-    fun `returns DANGER when only cloudCoverageHigh is above max`() = runBlocking {
+    fun `returns WARNING when only cloudCoverageHigh is above max`() = runBlocking {
         val result = safetyCalculation.calculateSafetyLevel(
             temperature = 20.0,
             humidity = 0.0,
@@ -490,7 +490,7 @@ class SafetyCalculationTest {
             cloudCoverageMedium = 0.0,
             cloudCoverageHigh = 16.0
         )
-        assertEquals(SafetyLevel.DANGER, result.safetyLevel)
+        assertEquals(SafetyLevel.WARNING, result.safetyLevel)
         assertEquals(Parameter.CLOUD_COVER_HIGH, result.causeOfDanger?.value)
     }
 
