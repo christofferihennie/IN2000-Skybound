@@ -10,8 +10,11 @@ import io.ktor.client.statement.HttpResponse
 import no.uio.ifi.in2000.team_13.ignis.model.isobaricGribForecast.AvailableGribFileResponse
 import no.uio.ifi.in2000.team_13.ignis.service.GribFilesStorage
 import no.uio.ifi.in2000.team_13.ignis.utils.FetchError
+import no.uio.ifi.in2000.team_13.ignis.utils.NoNetworkError
 import java.io.File
 import java.io.InputStream
+import java.net.ConnectException
+import java.net.UnknownHostException
 import javax.inject.Inject
 
 /**
@@ -41,20 +44,22 @@ class IsobaricGribForecastDataSource @Inject constructor(
             Log.d("IsobaricGribForecastDataSource", "Response: $parsedResponse")
 
             parsedResponse
+        } catch (e: UnknownHostException) {
+            Log.e("LocationForecastDataSource", "No internet error: ${e.message}")
+            throw NoNetworkError("Available IsobaricGrib", "No internet error: ${e.message}")
+        } catch (e: ConnectException) {
+            Log.e("LocationForecastDataSource", "No internet error: ${e.message}")
+            throw NoNetworkError("Available IsobaricGrib", "No internet error: ${e.message}")
         } catch (e: ResponseException) {
             val statusCode = e.response.status.value
             Log.e("IsobaricGribForecastDataSource", "HTTP error: $statusCode, ${e.message}")
             throw FetchError(
-                "IsobaricGribForecastDataSource",
-                statusCode,
-                "Failed to fetch: ${e.message}"
+                "IsobaricGribForecastDataSource", statusCode, "Failed to fetch: ${e.message}"
             )
         } catch (e: Exception) {
             Log.e("IsobaricGribForecastDataSource", "Unknown error: ${e.message}")
             throw FetchError(
-                "IsobaricGribForecastDataSource",
-                -1,
-                "Failed to fetch: ${e.message}"
+                "IsobaricGribForecastDataSource", -1, "Failed to fetch: ${e.message}"
             )
         }
     }
@@ -80,20 +85,22 @@ class IsobaricGribForecastDataSource @Inject constructor(
             val data: InputStream = response.body()
 
             storage.makeTempFile(data, gribData.updated, gribData.params.time)
+        } catch (e: UnknownHostException) {
+            Log.e("LocationForecastDataSource", "No internet error: ${e.message}")
+            throw NoNetworkError("IsobaricGrib", "No internet error: ${e.message}")
+        } catch (e: ConnectException) {
+            Log.e("LocationForecastDataSource", "No internet error: ${e.message}")
+            throw NoNetworkError("IsobaricGrib", "No internet error: ${e.message}")
         } catch (e: ResponseException) {
             val statusCode = e.response.status.value
             Log.e("IsobaricGribForecastDataSource", "HTTP error: $statusCode, ${e.message}")
             throw FetchError(
-                "IsobaricGribForecastDataSource",
-                statusCode,
-                "Failed to fetch: ${e.message}"
+                "IsobaricGribForecastDataSource", statusCode, "Failed to fetch: ${e.message}"
             )
         } catch (e: Exception) {
             Log.e("IsobaricGribForecastDataSource", "Unknown error: ${e.message}")
             throw FetchError(
-                "IsobaricGribForecastDataSource",
-                -1,
-                "Failed to fetch: ${e.message}"
+                "IsobaricGribForecastDataSource", -1, "Failed to fetch: ${e.message}"
             )
         }
     }

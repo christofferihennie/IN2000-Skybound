@@ -4,18 +4,16 @@ import IsobaricGribForecast
 import IsobaricGribForecastData
 import IsobaricGribForecastTwoPairs
 import android.util.Log
-import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.IsobaricGribForecastDataSource
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.GribDataCacheRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LaunchWindowsInformationRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
 import no.uio.ifi.in2000.team_13.ignis.model.isobaricGribForecast.AvailableGribFileResponse
-import no.uio.ifi.in2000.team_13.ignis.model.isobaricGribForecast.AvailableGribFiles
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast._LocationForecastTimeseries
 import no.uio.ifi.in2000.team_13.ignis.service.GribFilesStorage
 import no.uio.ifi.in2000.team_13.ignis.service.ReadIsobaricGribData
 import no.uio.ifi.in2000.team_13.ignis.service.ReadIsobaricGribData.MeteorologyData
+import no.uio.ifi.in2000.team_13.ignis.utils.NoNetworkError
 import java.io.File
 import java.util.Locale
 import javax.inject.Inject
@@ -148,9 +146,12 @@ class IsobaricGribForecastRepository @Inject constructor(
                     )
                 }.filter { it.height <= ((maxHeight / 1000) * 1000) + 999 }.sortedBy { it.height })
 
+        } catch (e: NoNetworkError) {
+            Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
+            throw e
         } catch (e: Exception) {
-            Log.d("IsobaricGribForecastRepository", "${e.message}")
-            throw Exception(e)
+            Log.w("IsobaricGribForecastRepository", "${e.message}")
+            throw e
         }
     }
 
@@ -172,67 +173,13 @@ class IsobaricGribForecastRepository @Inject constructor(
             return availableGribFiles
 
             availableGribFiles
+        } catch (e: NoNetworkError) {
+            Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
+            throw e
         } catch (e: Exception) {
-            Log.d("IsobaricGribForecastRepository getAvailableGribFileList", "${e.message}")
-            throw Exception(e)
+            Log.w("IsobaricGribForecastRepository getAvailableGribFileList", "${e.message}")
+            throw e
         }
-    }
-
-    /**
-     * Retrieves a list of available GRIB files with additional weather summary information
-     * for a quick view display.
-     *
-     * @param lat The latitude coordinate of the location
-     * @param lon The longitude coordinate of the location
-     * @return A list of AvailableGribFiles objects with weather symbol codes
-     * @throws Exception If an error occurs during data retrieval or processing
-     */
-    suspend fun getQuickViewGribFileList(
-        lat: Double, lon: Double
-    ): List<AvailableGribFiles> {
-        try {
-            val locationForecast = locationForecastRepository.getLocationForecast(lat, lon)
-            val sortedData: List<_LocationForecastTimeseries> =
-                locationForecast.properties.timeseries.sortedBy { it.time }
-
-            // Only get the grib files that have current time not past time.
-            val gribList =
-                getAvailableGribFileList().filter { it.params.time > (Clock.System.now() - 3.hours) }
-                    .sortedBy { it.params.time }
-
-            return gribList.mapIndexed { index, gribResponse ->
-
-                val start = gribResponse.params.time
-                // Gets end time by getting start time of next grib file
-                // If no end time, sets default end time
-                val end = gribList.getOrNull(index + 1)?.params?.time ?: (start + 3.hours)
-
-                val window = sortedData.filter { timeSeries ->
-                    timeSeries.time >= start && (timeSeries.time <= end)
-                }
-                // Necessary because locationForecast does not show past hour data
-                val fallbackEntry = if (window.isEmpty()) {
-                    sortedData.firstOrNull { timeSeries -> timeSeries.time > end }
-                } else {
-                    window[window.size / 2]
-                }
-                val weatherCode = fallbackEntry?.data?.next1Hours?.summary?.symbolCode
-                    ?: fallbackEntry?.data?.next6Hours?.summary?.symbolCode ?: "missing_symbol"
-
-                AvailableGribFiles(
-                    updated = gribResponse.updated,
-                    timeStart = gribResponse.params.time,
-                    uri = gribResponse.uri,
-                    timeEnd = end,
-                    symbolCode = weatherCode
-                )
-            }
-
-        } catch (e: Exception) {
-            Log.d("IsobaricGribForecastRepository getAvailableGribFileList", "${e.message}")
-            throw Exception(e)
-        }
-
     }
 
     /**
@@ -285,15 +232,17 @@ class IsobaricGribForecastRepository @Inject constructor(
                 isobaricGribForecastSecond = gribForecast.getOrNull(1),
             )
 
+        } catch (e: NoNetworkError) {
+            Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
+            throw e
         } catch (e: Exception) {
-            Log.d("IsobaricGribForecastRepository findRelevantGrib", "${e.message}")
-            throw Exception(e)
+            Log.e("IsobaricGribForecastRepository findRelevantGrib", "${e.message}")
+            throw e
         }
     }
 }
 
 private fun justTwoDecimals(data: Double): Double {
-
     val locale = Locale.getDefault()
     return String.format(locale, "%.2f", data).toDouble()
 }

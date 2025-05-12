@@ -4,8 +4,10 @@ package no.uio.ifi.in2000.team_13.ignis.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -18,6 +20,7 @@ import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortOption
+import no.uio.ifi.in2000.team_13.ignis.utils.NoNetworkError
 import no.uio.ifi.in2000.team_13.ignis.utils.sortOptions
 import javax.inject.Inject
 
@@ -29,8 +32,6 @@ class HomeScreenViewModel @Inject constructor(
     private val locationForecastRepository: LocationForecastRepository,
     private val safetyCalculation: SafetyCalculation
 ) : ViewModel() {
-
-
     data class HomeScreenUiState(
         val location: Location? = null,
         val isLoading: Boolean = false,
@@ -48,6 +49,9 @@ class HomeScreenViewModel @Inject constructor(
         val forecastsByCategory: Map<ForecastCategory, List<LaunchWindowForecast>> = emptyMap(),
         val sortedForecastsByCategory: Map<ForecastCategory, List<LaunchWindowForecast>> = emptyMap()
     )
+
+    private val _snackbarMessages = MutableSharedFlow<String>()
+    val snackbarMessages = _snackbarMessages.asSharedFlow()
 
     private val _favoriteForecastMetadata = MutableStateFlow<Map<Long, String>>(emptyMap())
     val favoriteForecastMetadata: StateFlow<Map<Long, String>> = _favoriteForecastMetadata
@@ -130,7 +134,9 @@ class HomeScreenViewModel @Inject constructor(
                 }
 
                 categorizeAndSort(forecasts, favorites)
-
+            } catch (e: NoNetworkError) {
+                _snackbarMessages.emit("Failed to fetch, no network connection")
+                _uiState.update { it.copy(errorMessage = "No network connection") }
             } catch (e: Exception) {
                 _uiState.update { it.copy(errorMessage = e.message ?: "Failed to load data") }
             } finally {

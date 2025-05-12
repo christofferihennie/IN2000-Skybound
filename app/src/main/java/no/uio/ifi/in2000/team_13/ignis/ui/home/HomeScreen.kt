@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
+import no.uio.ifi.in2000.team_13.ignis.LocalSnackbarHostState
 import no.uio.ifi.in2000.team_13.ignis.model.ForecastCategory
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.ui.components.LoadingSpinner
@@ -42,6 +44,8 @@ fun HomeScreen(
     val state = viewModel.uiState.collectAsState()
     val favoriteMetadata = viewModel.favoriteForecastMetadata.collectAsState()
 
+    val snackbarHostState = LocalSnackbarHostState.current
+
     val categoryUiData = listOf(
         Triple(ForecastCategory.SAFE, "Ready to Launch", IgnisTheme.colors.safe),
         Triple(ForecastCategory.WARNING, "Re-evaluate Launch", IgnisTheme.colors.warning),
@@ -50,6 +54,12 @@ fun HomeScreen(
 
     LaunchedEffect(Unit) {
         viewModel.loadFavoritesAndForecasts()
+        viewModel.snackbarMessages.collect { message ->
+            val noNetwork = snackbarHostState.showSnackbar(message, "Try Again")
+            if (noNetwork == SnackbarResult.ActionPerformed) {
+                viewModel.loadFavoritesAndForecasts()
+            }
+        }
     }
 
     Column(

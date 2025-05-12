@@ -5,12 +5,13 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.FavoritesRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
@@ -20,6 +21,7 @@ import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecastDetails
 import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation
+import no.uio.ifi.in2000.team_13.ignis.utils.NoNetworkError
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.hours
 
@@ -59,13 +61,17 @@ class DetailedForecastViewModel @Inject constructor(
     private val _favoriteForecastMetadata = MutableStateFlow<Map<Long, String>>(emptyMap())
     private val _favoriteTimestamps = MutableStateFlow<Set<Long>>(emptySet())
 
+    private val _snackbarMessages = MutableSharedFlow<String>()
+    val snackbarMessages = _snackbarMessages.asSharedFlow()
+
     init {
         loadFavorites()
     }
 
     fun getDetailedFourHourForecast(time: Instant) {
-        try {
-            viewModelScope.launch {
+        viewModelScope.launch {
+
+            try {
                 _groundUiState.update { it.copy(isLoadingGround = true) }
 
                 // Get coordinates
@@ -92,15 +98,18 @@ class DetailedForecastViewModel @Inject constructor(
                         isFavorite = isFavorite
                     )
                 }
+            } catch (e: NoNetworkError) {
+                _snackbarMessages.emit("Failed to fetch, No network connection.")
+                _groundUiState.update { it.copy(errorMessage = "No Network connection") }
+            } catch (e: Exception) {
+                Log.e("DetailedForecastViewModel", "Error fetching detailed) forecast:${e.message}")
+                _groundUiState.value = DetailedForecastUiState(
+                    isLoadingGround = false,
+                    errorMessage = e.message ?: "Unknown error",
+                    locationName = "Error",
+                    launchWindowForecast = null
+                )
             }
-        } catch (e: Exception) {
-            Log.e("DetailedForecastViewModel", "Error fetching detailed) forecast:${e.message}")
-            _groundUiState.value = DetailedForecastUiState(
-                isLoadingGround = false,
-                errorMessage = e.message ?: "Unknown error",
-                locationName = "Error",
-                launchWindowForecast = null
-            )
         }
     }
 
@@ -124,6 +133,9 @@ class DetailedForecastViewModel @Inject constructor(
                         errorMessage = "", gribForecast = data, isLoadingAir = false
                     )
                 }
+            } catch (e: NoNetworkError) {
+                _snackbarMessages.emit("Failed to fetch, No network connection.")
+                _airUiState.update { it.copy(errorMessage = "No network connection") }
             } catch (e: Exception) {
                 Log.e("GribForecastViewModel", "Error fetching IsobaricGribData: ${e.message}")
 
