@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowRightAlt
+import androidx.compose.material.icons.filled.South
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,18 +31,15 @@ fun WindIcon(degrees: Double, dpSize: TextUnit) {
         Text(
             text = getCompassBearing(degrees), style = TextStyle(
                 fontSize = 12.sp, lineHeight = 12.sp,
-                // remove default padding between text and Icon
                 platformStyle = PlatformTextStyle(includeFontPadding = false)
             )
         )
         Icon(
-            imageVector = Icons.Filled.ArrowRightAlt,
+            imageVector = Icons.Default.South,
             contentDescription = "Wind icon",
             modifier = Modifier
                 .size(dpSize.value.dp + 12.dp)
-                // built in icon needs to be adjusted by -90f and point to the direction the wind
-                // is going
-                .rotate((degrees + 90.0).toFloat())
+                .rotate((degrees).toFloat())
         )
     }
 }
