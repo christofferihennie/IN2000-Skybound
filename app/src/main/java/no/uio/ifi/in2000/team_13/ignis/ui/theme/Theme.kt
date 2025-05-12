@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 private val DarkColorScheme = darkColorScheme(
     primary = blue_dark,
     primaryContainer = blue_light_dark_mode,
+    inversePrimary = blue_dark,
     onPrimaryContainer = white,
     onPrimary = white,
 )
