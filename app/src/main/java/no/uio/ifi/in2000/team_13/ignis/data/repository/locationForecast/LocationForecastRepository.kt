@@ -37,13 +37,11 @@ class LocationForecastRepository @Inject constructor(
      * @return [LocationForecastResponse] containing the forecast data.
      * @throws Exception if fetching fails.
      */
-    suspend fun getLocationForecast(lat: Double, lon: Double): LocationForecastResponse {
-        return try {
-            locationForecastDataSource.fetchNowForecast(lat, lon)
-        } catch (e: Exception) {
-            Log.e("LocationForecastRepository", "Error fetching location forecast: ${e.message}")
-            throw e
-        }
+    suspend fun getLocationForecast(lat: Double, lon: Double): LocationForecastResponse = try {
+        locationForecastDataSource.fetchNowForecast(lat, lon)
+    } catch (e: Exception) {
+        Log.w("LocationForecastRepository", "Error fetching location forecast: ${e.message}")
+        throw e
     }
 
     /**
@@ -58,7 +56,6 @@ class LocationForecastRepository @Inject constructor(
     ): Boolean {
         if (windowStartTime == null || windowEndTime == null) return false
         if (timeRange.first == timeRange.second) return true
-        println("windowStartTime: $windowStartTime, windowEndTime: $windowEndTime")
 
         val startTime: Int =
             windowStartTime.toLocalDateTime(TimeZone.currentSystemDefault()).time.toSecondOfDay()
@@ -69,12 +66,7 @@ class LocationForecastRepository @Inject constructor(
         val timeRangeEnd: Int = timeRange.second.toSecondOfDay()
         val range = timeRangeStart..timeRangeEnd
 
-        println("Start time: $startTime, end time: $endTime, Range: $range")
-        val isStartTimeInRange = startTime in range
-        val isEndTimeInRange = endTime in range
-        println("Is start time in range: $isStartTimeInRange, is end time in range: $isEndTimeInRange")
-
-        return isStartTimeInRange
+        return startTime in range && endTime in range
     }
 
     /**
@@ -120,9 +112,7 @@ class LocationForecastRepository @Inject constructor(
             }
         }
 
-        if (currentGroup.isNotEmpty()) {
-            result.add(currentGroup)
-        }
+        if (currentGroup.isNotEmpty()) result.add(currentGroup)
 
         return result
     }
@@ -137,104 +127,101 @@ class LocationForecastRepository @Inject constructor(
      */
     suspend fun getLaunchWindowsGroupedBy4Hours(
         lat: Double, lon: Double
-    ): List<LaunchWindowForecast> {
-        return try {
-            val launchWindowRange: Pair<LocalTime, LocalTime> =
-                launchWindowsInformationRepository.getLaunchWindowTimeRange()
-            Log.d("LocationForecastRepository", "Launch window range: $launchWindowRange")
-            val locationForecast: LocationForecastResponse = getLocationForecast(lat, lon)
+    ): List<LaunchWindowForecast> = try {
+        val launchWindowRange: Pair<LocalTime, LocalTime> =
+            launchWindowsInformationRepository.getLaunchWindowTimeRange()
+        val locationForecast: LocationForecastResponse = getLocationForecast(lat, lon)
 
-            val launchWindows: List<List<_LocationForecastTimeseries>> =
-                groupForecastIntoGroups(locationForecast)
+        val launchWindows: List<List<_LocationForecastTimeseries>> =
+            groupForecastIntoGroups(locationForecast)
 
-            launchWindows.filter {
-                isLaunchWindowBetween(
-                    it.first().time, it.last().time, launchWindowRange
-                )
-            }.map { launchWindow ->
-                val firstForecast = launchWindow.first()
-
-                val lastForecastTime =
-                    if (launchWindow.last() == launchWindow.first()) firstForecast.time.plus(6.hours)
-                    else launchWindow.last().time
-
-                val avgTemp = launchWindow.mapNotNull {
-                    it.data.instant.details.airTemperature
-                }.average().fastRoundToInt()
-
-                val avgHumidity = launchWindow.mapNotNull {
-                    it.data.instant.details.relativeHumidity
-                }.average().fastRoundToInt()
-
-                val avgWindSpeed = launchWindow.mapNotNull {
-                    it.data.instant.details.windSpeed
-                }.average().fastRoundToInt()
-
-                val avgWindSpeedOfGust = launchWindow.mapNotNull {
-                    it.data.instant.details.windSpeedOfGust
-                }.average().fastRoundToInt()
-
-                val avgWindDirection = launchWindow.mapNotNull {
-                    it.data.instant.details.windFromDirection
-                }.average()
-
-                var avgPrecipitationAmount = launchWindow.mapNotNull {
-                    it.data.next1Hours?.details?.precipitationAmount
-                        ?: it.data.next6Hours?.details?.precipitationAmount
-                }.average()
-
-                avgPrecipitationAmount =
-                    if (avgPrecipitationAmount.isNaN()) 0.0 else avgPrecipitationAmount
-
-                val avgDewPointTemperature = launchWindow.mapNotNull {
-                    it.data.instant.details.dewPointTemperature
-                }.average()
-
-                val avgFogAreaFraction = launchWindow.mapNotNull {
-                    it.data.instant.details.fogAreaFraction
-                }.average()
-
-                val avgCloudAreaFractionLow = launchWindow.mapNotNull {
-                    it.data.instant.details.cloudAreaFractionLow
-                }.average()
-
-                val avgCloudAreaFractionMedium = launchWindow.mapNotNull {
-                    it.data.instant.details.cloudAreaFractionMedium
-                }.average()
-
-                val avgCloudAreaFractionHigh = launchWindow.mapNotNull {
-                    it.data.instant.details.cloudAreaFractionHigh
-                }.average()
-
-                val groupSymbolCode = firstForecast.data.next1Hours?.summary?.symbolCode
-                    ?: firstForecast.data.next6Hours?.summary?.symbolCode ?: "missing_symbol"
-
-                LaunchWindowForecast(
-                    fromTime = firstForecast.time,
-                    toTime = lastForecastTime,
-                    temperature = avgTemp,
-                    precipitationAmount = avgPrecipitationAmount,
-                    windStrength = avgWindSpeed,
-                    windGustStrength = avgWindSpeedOfGust,
-                    windDirection = avgWindDirection,
-                    humidity = avgHumidity,
-                    symbolCode = groupSymbolCode,
-                    fogFraction = avgFogAreaFraction,
-                    dewPoint = avgDewPointTemperature,
-                    cloudFractionLow = avgCloudAreaFractionLow,
-                    cloudFractionMedium = avgCloudAreaFractionMedium,
-                    cloudFractionHigh = avgCloudAreaFractionHigh
-                )
-            }
-        } catch (e: NoNetworkError) {
-            Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
-            throw e
-        } catch (e: Exception) {
-            Log.w(
-                "LocationForecastRepository", "Error fetching quick view forecast: ${e.message}"
+        launchWindows.filter {
+            isLaunchWindowBetween(
+                it.first().time, it.last().time, launchWindowRange
             )
-            throw e
+        }.map { launchWindow ->
+            val firstForecast = launchWindow.first()
+
+            val lastForecastTime =
+                if (launchWindow.last() == launchWindow.first()) firstForecast.time.plus(6.hours)
+                else launchWindow.last().time
+
+            val avgTemp = launchWindow.mapNotNull {
+                it.data.instant.details.airTemperature
+            }.average().fastRoundToInt()
+
+            val avgHumidity = launchWindow.mapNotNull {
+                it.data.instant.details.relativeHumidity
+            }.average().fastRoundToInt()
+
+            val avgWindSpeed = launchWindow.mapNotNull {
+                it.data.instant.details.windSpeed
+            }.average().fastRoundToInt()
+
+            val avgWindSpeedOfGust = launchWindow.mapNotNull {
+                it.data.instant.details.windSpeedOfGust
+            }.average().fastRoundToInt()
+
+            val avgWindDirection = launchWindow.mapNotNull {
+                it.data.instant.details.windFromDirection
+            }.average()
+
+            var avgPrecipitationAmount = launchWindow.mapNotNull {
+                it.data.next1Hours?.details?.precipitationAmount
+                    ?: it.data.next6Hours?.details?.precipitationAmount
+            }.average()
+
+            avgPrecipitationAmount =
+                if (avgPrecipitationAmount.isNaN()) 0.0 else avgPrecipitationAmount
+
+            val avgDewPointTemperature = launchWindow.mapNotNull {
+                it.data.instant.details.dewPointTemperature
+            }.average()
+
+            val avgFogAreaFraction = launchWindow.mapNotNull {
+                it.data.instant.details.fogAreaFraction
+            }.average()
+
+            val avgCloudAreaFractionLow = launchWindow.mapNotNull {
+                it.data.instant.details.cloudAreaFractionLow
+            }.average()
+
+            val avgCloudAreaFractionMedium = launchWindow.mapNotNull {
+                it.data.instant.details.cloudAreaFractionMedium
+            }.average()
+
+            val avgCloudAreaFractionHigh = launchWindow.mapNotNull {
+                it.data.instant.details.cloudAreaFractionHigh
+            }.average()
+
+            val groupSymbolCode = firstForecast.data.next1Hours?.summary?.symbolCode
+                ?: firstForecast.data.next6Hours?.summary?.symbolCode ?: "missing_symbol"
+
+            LaunchWindowForecast(
+                fromTime = firstForecast.time,
+                toTime = lastForecastTime,
+                temperature = avgTemp,
+                precipitationAmount = avgPrecipitationAmount,
+                windStrength = avgWindSpeed,
+                windGustStrength = avgWindSpeedOfGust,
+                windDirection = avgWindDirection,
+                humidity = avgHumidity,
+                symbolCode = groupSymbolCode,
+                fogFraction = avgFogAreaFraction,
+                dewPoint = avgDewPointTemperature,
+                cloudFractionLow = avgCloudAreaFractionLow,
+                cloudFractionMedium = avgCloudAreaFractionMedium,
+                cloudFractionHigh = avgCloudAreaFractionHigh
+            )
         }
+    } catch (e: NoNetworkError) {
+        Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
+        throw e
+    } catch (e: Exception) {
+        Log.w(
+            "LocationForecastRepository", "Error fetching quick view forecast: ${e.message}"
+        )
+        throw e
     }
 
     /**
@@ -246,22 +233,20 @@ class LocationForecastRepository @Inject constructor(
      * @return The air pressure at sea level in hPa, or 1013.25 if not available.
      * @throws Exception if fetching fails.
      */
-    suspend fun getPressureAtSeaLevel(time: Instant, lat: Double, lon: Double): Double {
-        return try {
-            val locationForecast = getLocationForecast(lat, lon)
-            val dataAtSelectedTime =
-                locationForecast.properties.timeseries.firstOrNull { it.time == time }?.data?.instant?.details
+    suspend fun getPressureAtSeaLevel(time: Instant, lat: Double, lon: Double): Double = try {
+        val locationForecast = getLocationForecast(lat, lon)
+        val dataAtSelectedTime =
+            locationForecast.properties.timeseries.firstOrNull { it.time == time }?.data?.instant?.details
 
-            dataAtSelectedTime?.airPressureAtSeaLevel ?: 1013.25
-        } catch (e: NoNetworkError) {
-            Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
-            throw e
-        } catch (e: Exception) {
-            Log.w(
-                "LocationForecastRepository", "Error fetching pressure at sea level: ${e.message}"
-            )
-            throw e
-        }
+        dataAtSelectedTime?.airPressureAtSeaLevel ?: 1013.25
+    } catch (e: NoNetworkError) {
+        Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
+        throw e
+    } catch (e: Exception) {
+        Log.w(
+            "LocationForecastRepository", "Error fetching pressure at sea level: ${e.message}"
+        )
+        throw e
     }
 
     /**
@@ -275,50 +260,42 @@ class LocationForecastRepository @Inject constructor(
      */
     suspend fun getDetailedLaunchWindowForecast(
         time: Instant, lat: Double, lon: Double
-    ): LaunchWindowForecastDetails {
-        return try {
-            val locationForecast = getLocationForecast(lat, lon)
-            val launchWindow: List<_LocationForecastTimeseries> =
-                groupForecastIntoGroups(locationForecast).first { it.first().time == time }
-            Log.d("LocationForecastRepository", "Latitude: $lat, Longitude: $lon")
-            Log.d(
-                "LocationForecastRepository",
-                "Size ${launchWindow.size}, Launch window: $launchWindow"
-            )
+    ): LaunchWindowForecastDetails = try {
+        val locationForecast = getLocationForecast(lat, lon)
+        val launchWindow: List<_LocationForecastTimeseries> =
+            groupForecastIntoGroups(locationForecast).first { it.first().time == time }
 
-
-            launchWindow.map {
-                HourlyForecastDetails(
-                    time = it.time,
-                    temperature = it.data.instant.details.airTemperature,
-                    humidity = it.data.instant.details.relativeHumidity,
-                    windSpeed = it.data.instant.details.windSpeed,
-                    windSpeedOfGust = it.data.instant.details.windSpeedOfGust,
-                    windDirection = it.data.instant.details.windFromDirection,
-                    precipitationAmount =
-                        it.data.next1Hours?.details?.precipitationAmount
-                            ?: it.data.next6Hours?.details?.precipitationAmount,
-                    statusSymbol = it.data.next1Hours?.summary?.symbolCode
-                        ?: it.data.next6Hours?.summary?.symbolCode ?: "missing_symbol",
-                    fogFraction = it.data.instant.details.fogAreaFraction,
-                    dewPoint = it.data.instant.details.dewPointTemperature,
-                    cloudFraction = it.data.instant.details.cloudAreaFraction
-                )
-            }.let { details ->
-                LaunchWindowForecastDetails(
-                    fromTime = launchWindow.first().time,
-                    toTime = launchWindow.last().time,
-                    details = details
-                )
-            }
-        } catch (e: NoNetworkError) {
-            Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
-            throw e
-        } catch (e: Exception) {
-            Log.w(
-                "LocationForecastRepository", "Error fetching next 4 hours forecast: ${e.message}"
+        launchWindow.map {
+            HourlyForecastDetails(
+                time = it.time,
+                temperature = it.data.instant.details.airTemperature,
+                humidity = it.data.instant.details.relativeHumidity,
+                windSpeed = it.data.instant.details.windSpeed,
+                windSpeedOfGust = it.data.instant.details.windSpeedOfGust,
+                windDirection = it.data.instant.details.windFromDirection,
+                precipitationAmount =
+                    it.data.next1Hours?.details?.precipitationAmount
+                        ?: it.data.next6Hours?.details?.precipitationAmount,
+                statusSymbol = it.data.next1Hours?.summary?.symbolCode
+                    ?: it.data.next6Hours?.summary?.symbolCode ?: "missing_symbol",
+                fogFraction = it.data.instant.details.fogAreaFraction,
+                dewPoint = it.data.instant.details.dewPointTemperature,
+                cloudFraction = it.data.instant.details.cloudAreaFraction
             )
-            throw e
+        }.let { details ->
+            LaunchWindowForecastDetails(
+                fromTime = launchWindow.first().time,
+                toTime = launchWindow.last().time,
+                details = details
+            )
         }
+    } catch (e: NoNetworkError) {
+        Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
+        throw e
+    } catch (e: Exception) {
+        Log.w(
+            "LocationForecastRepository", "Error fetching next 4 hours forecast: ${e.message}"
+        )
+        throw e
     }
 }

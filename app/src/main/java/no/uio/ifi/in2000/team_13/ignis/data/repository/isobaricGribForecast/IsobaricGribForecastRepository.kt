@@ -69,9 +69,8 @@ class IsobaricGribForecastRepository @Inject constructor(
         val availableGribFiles: List<AvailableGribFileResponse> =
             isobaricgribDataSource.fetchAvailableGribFiles()
 
-        if (availableGribFiles.isEmpty()) {
+        if (availableGribFiles.isEmpty())
             throw Exception("No available grib files")
-        }
 
         val chosenGribFile: AvailableGribFileResponse =
             availableGribFiles.first { it.params.time == time }
@@ -83,16 +82,15 @@ class IsobaricGribForecastRepository @Inject constructor(
         val cachedGribFile = gribFilesStorageRepository.getGribDataCacheByTimeId(time)
 
         return if (cachedGribFile != null) {
-            Log.d("IsobaricGribForecastRepository", "Using cached grib file")
             File(cachedGribFile.filePath)
         } else {
-            Log.d("IsobaricGribForecastRepository", "Downloading grib file")
             val gribFile = isobaricgribDataSource.fetchGribFileData(chosenGribFile)
 
             // Save the file to the database
             gribFilesStorageRepository.addGribDataCache(
                 time, gribFile.absolutePath, chosenGribFile.updated
             )
+
             gribFile
         }
     }
@@ -108,51 +106,48 @@ class IsobaricGribForecastRepository @Inject constructor(
      */
     suspend fun getIsobaricGribForecast(
         time: Instant, lat: Double, lon: Double
-    ): IsobaricGribForecast {
-        return try {
-            val gribFile = getGribFile(time)
+    ): IsobaricGribForecast = try {
+        val gribFile = getGribFile(time)
 
-            val meteorologyDataAtLevelByLocation: List<MeteorologyData> =
-                readIsobaricGribData.readIsobaricGribFileForecastAtLocation(
-                    gribFile, lat, lon
-                )
-
-            val airPressureAtGroundLevel = locationForecastRepository.getPressureAtSeaLevel(
-                time, lat, lon
+        val meteorologyDataAtLevelByLocation: List<MeteorologyData> =
+            readIsobaricGribData.readIsobaricGribFileForecastAtLocation(
+                gribFile, lat, lon
             )
 
-            val maxHeight: Int = launchWindowsInformationRepository.getMaxRocketHeight()
-            Log.d("IsobaricGribForecastRepository", "maxHeight: $maxHeight")
+        val airPressureAtGroundLevel = locationForecastRepository.getPressureAtSeaLevel(
+            time, lat, lon
+        )
 
-            IsobaricGribForecast(
-                coordinates = mapOf("lat" to lat, "lon" to lon),
-                time = time,
-                units = mapOf(
-                    "height" to "m",
-                    "temperature" to "C",
-                    "windSpeed" to "m/s",
-                    "windDirection" to "degrees",
-                    "shearWind" to "m/s per km"
-                ),
-                forecast = meteorologyDataAtLevelByLocation.map {
-                    IsobaricGribForecastData(
-                        height = readIsobaricGribData.estimateHeight(
-                            it.pressureLevel, it.temperature, airPressureAtGroundLevel
-                        ).roundToInt().let { ((it + 50) / 100) * 100 },
-                        temperature = justTwoDecimals(it.temperature - 273.15),
-                        windSpeed = justTwoDecimals(it.windSpeed ?: 0.0),
-                        windDirection = justTwoDecimals(it.windDirection ?: 0.0),
-                        shearWind = justTwoDecimals(it.shearWind ?: 0.0)
-                    )
-                }.filter { it.height <= ((maxHeight / 1000) * 1000) + 999 }.sortedBy { it.height })
+        val maxHeight: Int = launchWindowsInformationRepository.getMaxRocketHeight()
 
-        } catch (e: NoNetworkError) {
-            Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
-            throw e
-        } catch (e: Exception) {
-            Log.w("IsobaricGribForecastRepository", "${e.message}")
-            throw e
-        }
+        IsobaricGribForecast(
+            coordinates = mapOf("lat" to lat, "lon" to lon),
+            time = time,
+            units = mapOf(
+                "height" to "m",
+                "temperature" to "C",
+                "windSpeed" to "m/s",
+                "windDirection" to "degrees",
+                "shearWind" to "m/s per km"
+            ),
+            forecast = meteorologyDataAtLevelByLocation.map {
+                IsobaricGribForecastData(
+                    height = readIsobaricGribData.estimateHeight(
+                        it.pressureLevel, it.temperature, airPressureAtGroundLevel
+                    ).roundToInt().let { ((it + 50) / 100) * 100 },
+                    temperature = justTwoDecimals(it.temperature - 273.15),
+                    windSpeed = justTwoDecimals(it.windSpeed ?: 0.0),
+                    windDirection = justTwoDecimals(it.windDirection ?: 0.0),
+                    shearWind = justTwoDecimals(it.shearWind ?: 0.0)
+                )
+            }.filter { it.height <= ((maxHeight / 1000) * 1000) + 999 }.sortedBy { it.height })
+
+    } catch (e: NoNetworkError) {
+        Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
+        throw e
+    } catch (e: Exception) {
+        Log.w("IsobaricGribForecastRepository", "${e.message}")
+        throw e
     }
 
     /**
@@ -161,25 +156,20 @@ class IsobaricGribForecastRepository @Inject constructor(
      * @return A list of AvailableGribFileResponse objects
      * @throws Exception If GRIB files cannot be retrieved or if the list is empty
      */
-    private suspend fun getAvailableGribFileList(): List<AvailableGribFileResponse> {
-        try {
-            val availableGribFiles: List<AvailableGribFileResponse> =
-                isobaricgribDataSource.fetchAvailableGribFiles()
+    private suspend fun getAvailableGribFileList(): List<AvailableGribFileResponse> = try {
+        val availableGribFiles: List<AvailableGribFileResponse> =
+            isobaricgribDataSource.fetchAvailableGribFiles()
 
-            if (availableGribFiles.isEmpty()) {
-                throw Exception("Grib files were not able to be retrieved")
-            }
+        if (availableGribFiles.isEmpty())
+            throw Exception("Grib files were not able to be retrieved")
 
-            return availableGribFiles
-
-            availableGribFiles
-        } catch (e: NoNetworkError) {
-            Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
-            throw e
-        } catch (e: Exception) {
-            Log.w("IsobaricGribForecastRepository getAvailableGribFileList", "${e.message}")
-            throw e
-        }
+        availableGribFiles
+    } catch (e: NoNetworkError) {
+        Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
+        throw e
+    } catch (e: Exception) {
+        Log.w("IsobaricGribForecastRepository getAvailableGribFileList", "${e.message}")
+        throw e
     }
 
     /**
@@ -199,50 +189,46 @@ class IsobaricGribForecastRepository @Inject constructor(
         lon: Double,
         timeStart: Instant,
         timeEnd: Instant
-    ): IsobaricGribForecastTwoPairs {
-        return try {
+    ): IsobaricGribForecastTwoPairs = try {
+        // if check in case the theres not 4 hour time difference in time window
+        val newStartTime = if (timeEnd != timeStart + 4.hours)
+            timeEnd - 3.hours
+        else
+            timeStart
 
-            // if check in case the theres not 4 hour time difference in time window
-            val newStartTime = if (timeEnd != timeStart + 4.hours)
-                timeEnd - 3.hours
-            else
-                timeStart
+        val sorted = getAvailableGribFileList()
+            .sortedBy { it.params.time }
 
-            val sorted = getAvailableGribFileList()
-                .sortedBy { it.params.time }
+        // Finds 3 hour grib time windows that overlap in the 4 hour time window of ground data
+        val overlapping = sorted.filterIndexed { index, grib ->
+            val start = grib.params.time
+            val end = start + 3.hours
 
-            // Finds 3 hour grib time windows that overlap in the 4 hour time window of ground data
-            val overlapping = sorted.filterIndexed { index, grib ->
-                val start = grib.params.time
-                val end = start + 3.hours
-
-                // checks if it lands in time window
-                newStartTime < end && timeEnd > start
-            }
-
-            // gets grib file data for all overlapping gribs
-            val gribForecast = overlapping.map { grib ->
-                val forecast = getIsobaricGribForecast(grib.params.time, lat, lon)
-                Log.d("IsobaricGribForecast", "added a grib file to list")
-                forecast
-            }
-
-            IsobaricGribForecastTwoPairs(
-                isobaricGribForecastFirst = gribForecast.getOrNull(0),
-                isobaricGribForecastSecond = gribForecast.getOrNull(1),
-            )
-
-        } catch (e: NoNetworkError) {
-            Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
-            throw e
-        } catch (e: Exception) {
-            Log.e("IsobaricGribForecastRepository findRelevantGrib", "${e.message}")
-            throw e
+            // checks if it lands in time window
+            newStartTime < end && timeEnd > start
         }
-    }
-}
 
-private fun justTwoDecimals(data: Double): Double {
-    val locale = Locale.getDefault()
-    return String.format(locale, "%.2f", data).toDouble()
+        // gets grib file data for all overlapping grib's
+        val gribForecast = overlapping.map { grib ->
+            val forecast = getIsobaricGribForecast(grib.params.time, lat, lon)
+            forecast
+        }
+
+        IsobaricGribForecastTwoPairs(
+            isobaricGribForecastFirst = gribForecast.getOrNull(0),
+            isobaricGribForecastSecond = gribForecast.getOrNull(1),
+        )
+
+    } catch (e: NoNetworkError) {
+        Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
+        throw e
+    } catch (e: Exception) {
+        Log.w("IsobaricGribForecastRepository findRelevantGrib", "${e.message}")
+        throw e
+    }
+
+    private fun justTwoDecimals(data: Double): Double {
+        val locale = Locale.getDefault()
+        return String.format(locale, "%.2f", data).toDouble()
+    }
 }

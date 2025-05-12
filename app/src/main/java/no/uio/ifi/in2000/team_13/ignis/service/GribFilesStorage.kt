@@ -26,22 +26,19 @@ class GribFilesStorage @Inject constructor(@ApplicationContext private val conte
      * @return A File object representing the created temporary file
      * @throws Exception If an error occurs during file creation or I/O operations
      */
-    fun makeTempFile(data: InputStream, updated: Instant, time: Instant): File {
-        return try {
-            val fileName =
-                "isobaricGrib_${updated.toEpochMilliseconds()}_${time.toEpochMilliseconds()}"
+    fun makeTempFile(data: InputStream, updated: Instant, time: Instant): File = try {
+        val fileName = "isobaricGrib_${updated.toEpochMilliseconds()}_${time.toEpochMilliseconds()}"
 
-            val gribFile = File.createTempFile(fileName, ".grib2", context.cacheDir)
+        val gribFile = File.createTempFile(fileName, ".grib2", context.cacheDir)
 
-            FileOutputStream(gribFile).use { outputStream ->
-                data.copyTo(outputStream)
-            }
-
-            gribFile
-        } catch (e: Exception) {
-            Log.e("IsobaricGribForecastDataSource", e.message.toString())
-            throw Exception(e)
+        FileOutputStream(gribFile).use { outputStream ->
+            data.copyTo(outputStream)
         }
+
+        gribFile
+    } catch (e: Exception) {
+        Log.e("IsobaricGribForecastDataSource", e.message.toString())
+        throw Exception(e)
     }
 
     /**

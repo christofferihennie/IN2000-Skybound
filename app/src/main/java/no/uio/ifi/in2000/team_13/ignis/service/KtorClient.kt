@@ -34,29 +34,27 @@ object KtorClient {
      */
     @Provides
     @Singleton
-    fun provideHttpClient(): HttpClient {
-        return HttpClient(OkHttp) {
-            install(ContentNegotiation) {
-                json(Json {
-                    isLenient = true
-                    prettyPrint = true
-                    ignoreUnknownKeys = true
-                })
-            }
-            install(Logging) {
-                logger = object : Logger {
-                    override fun log(message: String) {
-                        Log.v("KtorLogger", message)
-                    }
-                }
-                level = LogLevel.ALL
-            }
-            install(HttpCache)
-            install(UserAgent) {
-                agent = "IN2000 Team 13 - chrisihe@ifi.uio.no"
-            }
-            BrowserUserAgent()
-            expectSuccess = true
+    fun provideHttpClient(): HttpClient = HttpClient(OkHttp) {
+        install(ContentNegotiation) {
+            json(Json {
+                isLenient = true
+                prettyPrint = true
+                ignoreUnknownKeys = true
+            })
         }
+        install(Logging) {
+            logger = object : Logger {
+                override fun log(message: String) {
+                    Log.v("KtorLogger", message)
+                }
+            }
+            level = LogLevel.ALL
+        }
+        install(HttpCache)
+        install(UserAgent) {
+            agent = "IN2000 Team 13 - chrisihe@ifi.uio.no"
+        }
+        BrowserUserAgent()
+        expectSuccess = true
     }
 }

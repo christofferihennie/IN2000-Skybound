@@ -146,6 +146,14 @@ fun LaunchScreen(
                             color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
                         )
                     }
+                    if (forecasts.isEmpty()) item {
+                        Text(
+                            "No launch windows match the selected category. Select another color to see available launch windows, or increase the available time.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+
                     items(forecasts) { forecast ->
                         val timestamp = forecast.fromTime.toEpochMilliseconds()
                         val isFavorited = favoriteTimestamps.contains(timestamp)

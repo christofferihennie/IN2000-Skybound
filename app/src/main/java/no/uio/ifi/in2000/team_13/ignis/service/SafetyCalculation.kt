@@ -383,6 +383,9 @@ class SafetyCalculation @Inject constructor(
         }
     }
 
+    /**
+     * Debug logging function to print detailed information about the safety calculation.
+     */
     private fun debugLog(allRatings: Map<Parameter, Score>, weatherConditions: WeatherConditions) {
         data class DebugInfo(
             val parameter: Score,
@@ -491,7 +494,6 @@ class SafetyCalculation @Inject constructor(
             )
         }
         println("---------------------------------------------------------------------------------------------")
-
     }
 }
 

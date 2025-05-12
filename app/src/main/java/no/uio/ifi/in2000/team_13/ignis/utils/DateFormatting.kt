@@ -3,11 +3,9 @@
 package no.uio.ifi.in2000.team_13.ignis.utils
 
 import kotlinx.datetime.Instant
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
-import kotlinx.datetime.format.DateTimeFormat
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.toLocalDateTime
@@ -35,33 +33,34 @@ private fun formatInstant(instant: Instant, pattern: String): String {
     return instant.toLocalDateTime().format(formatter)
 }
 
-fun fullLocalDateAndTime(instant: Instant): String = formatInstant(instant, "dd.MM - HH:mm")
-
+/**
+ * Formats a range between two [Instant]s as "dd.MM HH:mm - HH:mm", e.g. "15.04 14:00 - 16:00.
+ *
+ * @param from The starting [Instant].
+ * @param to The ending [Instant].
+ * @return The formatted date range string.
+ */
 fun fullLocalDateRange(from: Instant, to: Instant): String {
     val fromDate = formatInstant(from, "dd.MM HH:mm")
     val toDate = formatInstant(to, "HH:mm")
     return "$fromDate - $toDate"
 }
 
+/**
+ * Formats an [Instant] to a string with the pattern "HH:mm", e.g. "13:43".
+ *
+ * @param instant The [Instant] to format.
+ * @return The formatted time string.
+ */
 fun justLocalTime(instant: Instant): String = formatInstant(instant, "HH:mm")
 
-fun justLocalDate(instant: Instant): String = formatInstant(instant, "yyyy-MM-dd")
-
-
-fun justLocalDayMonth(instant: Instant): String {
-    val formatter = LocalDate.Format { byUnicodePattern("dd.MM") }
-    return instant.toLocalDateTime().date.format(formatter)
-}
-
-fun fullLocalDateEuFormat(instant: Instant): String {
-    val dayMonthYearFormatter: DateTimeFormat<LocalDate> =
-        LocalDate.Format { byUnicodePattern("dd.MM.yy") }
-    val localDate = instant.toLocalDateTime(TimeZone.currentSystemDefault()).date
-    return dayMonthYearFormatter.format(localDate)
-}
-
+/**
+ * Formats an [Instant] to a string with the day and full month name, e.g., "05. March".
+ *
+ * @param instant The [Instant] to format.
+ * @return The formatted date with month name.
+ */
 fun localDateWithMonth(instant: Instant): String {
-
     val localDate: LocalDateTime = instant.toLocalDateTime(TimeZone.currentSystemDefault())
     val day: String = localDate.dayOfMonth.toString().padStart(2, '0')
     val month: String = months[localDate.monthNumber - 1]
@@ -69,6 +68,14 @@ fun localDateWithMonth(instant: Instant): String {
     return "$day. $month"
 }
 
+/**
+ * Formats a time span between two [Instant]s, including day, month, and time.
+ * The format adapts based on whether the dates are in the same month or day.
+ *
+ * @param from The starting [Instant].
+ * @param to The ending [Instant].
+ * @return The formatted time span string.
+ */
 fun timeSpanWithMonth(from: Instant, to: Instant): String {
     val fromDateTime = from.toLocalDateTime(TimeZone.currentSystemDefault())
     val toDateTime = to.toLocalDateTime(TimeZone.currentSystemDefault())
