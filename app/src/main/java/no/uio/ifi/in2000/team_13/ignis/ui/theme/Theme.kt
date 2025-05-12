@@ -18,7 +18,6 @@ private val DarkColorScheme = darkColorScheme(
     primaryContainer = blue_light_dark_mode,
     onPrimaryContainer = white,
     onPrimary = white,
-    inverseSurface = almost_black
 )
 
 private val LightColorScheme = lightColorScheme(

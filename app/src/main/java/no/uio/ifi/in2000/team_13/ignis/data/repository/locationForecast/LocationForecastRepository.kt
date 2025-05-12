@@ -13,6 +13,7 @@ import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForeca
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecastDetails
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LocationForecastResponse
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast._LocationForecastTimeseries
+import no.uio.ifi.in2000.team_13.ignis.utils.NoNetworkError
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.hours
 
@@ -225,8 +226,11 @@ class LocationForecastRepository @Inject constructor(
                     cloudFractionHigh = avgCloudAreaFractionHigh
                 )
             }
+        } catch (e: NoNetworkError) {
+            Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
+            throw e
         } catch (e: Exception) {
-            Log.e(
+            Log.w(
                 "LocationForecastRepository", "Error fetching quick view forecast: ${e.message}"
             )
             throw e
@@ -249,8 +253,11 @@ class LocationForecastRepository @Inject constructor(
                 locationForecast.properties.timeseries.firstOrNull { it.time == time }?.data?.instant?.details
 
             dataAtSelectedTime?.airPressureAtSeaLevel ?: 1013.25
+        } catch (e: NoNetworkError) {
+            Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
+            throw e
         } catch (e: Exception) {
-            Log.e(
+            Log.w(
                 "LocationForecastRepository", "Error fetching pressure at sea level: ${e.message}"
             )
             throw e
@@ -304,8 +311,11 @@ class LocationForecastRepository @Inject constructor(
                     details = details
                 )
             }
+        } catch (e: NoNetworkError) {
+            Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
+            throw e
         } catch (e: Exception) {
-            Log.e(
+            Log.w(
                 "LocationForecastRepository", "Error fetching next 4 hours forecast: ${e.message}"
             )
             throw e

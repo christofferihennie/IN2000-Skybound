@@ -4,8 +4,10 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -18,6 +20,7 @@ import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortOption
+import no.uio.ifi.in2000.team_13.ignis.utils.NoNetworkError
 import no.uio.ifi.in2000.team_13.ignis.utils.sortOptions
 import javax.inject.Inject
 
@@ -57,6 +60,9 @@ class LaunchScreenViewModel @Inject constructor(
     private val _favoriteTimestamps = MutableStateFlow<Set<Long>>(emptySet())
     val favoriteTimestamps: StateFlow<Set<Long>> = _favoriteTimestamps
 
+    private val _snackbarMessages = MutableSharedFlow<String>()
+    val snackbarMessages = _snackbarMessages.asSharedFlow()
+
     init {
         fetchQuickViewForecast()
         loadFavorites()
@@ -80,6 +86,9 @@ class LaunchScreenViewModel @Inject constructor(
                         launchWindowForecast = launchWindowForecast, location = location
                     )
                 }
+            } catch (e: NoNetworkError) {
+                _snackbarMessages.emit("Failed to fetch, No network connection.")
+                _uiState.update { it.copy(errorMessage = "No network connection") }
             } catch (e: Exception) {
                 _uiState.update { it.copy(errorMessage = e.message ?: "Unknown error") }
             } finally {

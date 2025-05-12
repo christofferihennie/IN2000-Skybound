@@ -1,7 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,15 +10,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoodBad
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -35,17 +33,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
+import no.uio.ifi.in2000.team_13.ignis.LocalSnackbarHostState
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.HourlyForecastDetails
 import no.uio.ifi.in2000.team_13.ignis.ui.components.LoadingSpinner
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 import no.uio.ifi.in2000.team_13.ignis.utils.timeSpanWithMonth
 import kotlin.time.Duration.Companion.hours
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,8 +75,7 @@ fun TestingDetailedForecastScreen(
         ?.let { pair ->
             pair.isobaricGribForecastFirst == null &&
                     pair.isobaricGribForecastSecond == null
-        }
-        ?: true
+        } != false
     val selectedForecast = if (selectedGribIndex == 0) {
         twoPairs?.isobaricGribForecastFirst?.forecast
     } else {
@@ -92,6 +90,16 @@ fun TestingDetailedForecastScreen(
 
     LaunchedEffect(groundState.location) {
         viewModel.loadFavorites()
+    }
+
+    val snackbarHostState = LocalSnackbarHostState.current
+    LaunchedEffect(Unit) {
+        viewModel.snackbarMessages.collect { message ->
+            val noNetwork = snackbarHostState.showSnackbar(message, "Try Again")
+            if (noNetwork == SnackbarResult.ActionPerformed) {
+                viewModel.getDetailedFourHourForecast(time)
+            }
+        }
     }
 
     val loading = if (isAirMode) airState.isLoadingAir else groundState.isLoadingGround

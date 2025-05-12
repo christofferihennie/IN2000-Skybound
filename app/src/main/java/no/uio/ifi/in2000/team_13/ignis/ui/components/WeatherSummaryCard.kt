@@ -21,7 +21,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -179,9 +178,7 @@ fun WeatherSummaryCard(
                 }
 
                 Spacer(modifier = Modifier.width(16.dp))
-                IconButton(onClick = {}) {
-                    Icon(Icons.Filled.ChevronRight, contentDescription = "More info")
-                }
+                Icon(Icons.Filled.ChevronRight, contentDescription = "More info")
             }
         }
     }

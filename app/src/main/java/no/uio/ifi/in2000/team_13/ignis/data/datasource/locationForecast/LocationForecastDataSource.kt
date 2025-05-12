@@ -8,6 +8,9 @@ import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LocationForecastResponse
 import no.uio.ifi.in2000.team_13.ignis.utils.FetchError
+import no.uio.ifi.in2000.team_13.ignis.utils.NoNetworkError
+import java.net.ConnectException
+import java.net.UnknownHostException
 import javax.inject.Inject
 
 /**
@@ -39,6 +42,12 @@ class LocationForecastDataSource @Inject constructor(
                 }
             }
             return request.body()
+        } catch (e: UnknownHostException) {
+            Log.e("LocationForecastDataSource", "No internet error: ${e.message}")
+            throw NoNetworkError("Location Forecast", "No internet error: ${e.message}")
+        } catch (e: ConnectException) {
+            Log.e("LocationForecastDataSource", "No internet error: ${e.message}")
+            throw NoNetworkError("Location Forecast", "No internet error: ${e.message}")
         } catch (e: ResponseException) {
             val statusCode = e.response.status.value
             Log.e("LocationForecastDataSource", "HTTP error: $statusCode, ${e.message}")

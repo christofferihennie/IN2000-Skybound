@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -32,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
+import no.uio.ifi.in2000.team_13.ignis.LocalSnackbarHostState
 import no.uio.ifi.in2000.team_13.ignis.ScreenInformation
 import no.uio.ifi.in2000.team_13.ignis.model.ForecastCategory
 import no.uio.ifi.in2000.team_13.ignis.ui.components.LoadingSpinner
@@ -67,6 +69,8 @@ fun LaunchScreen(
     val selectedCategory = categoryOptions.getOrNull(selectedIndex) ?: ForecastCategory.SAFE
     val forecasts = forecastState.sortedForecastsByCategory[selectedCategory] ?: emptyList()
 
+    val snackbarHostState = LocalSnackbarHostState.current
+
     val boxColor = when (selectedIndex) {
         0 -> IgnisTheme.colors.safe
         1 -> IgnisTheme.colors.warning
@@ -90,6 +94,12 @@ fun LaunchScreen(
 
     LaunchedEffect(Unit) {
         viewModel.loadFavorites()
+        viewModel.snackbarMessages.collect { message ->
+            val noNetwork = snackbarHostState.showSnackbar(message, "Try Again")
+            if (noNetwork == SnackbarResult.ActionPerformed) {
+                viewModel.loadFavorites()
+            }
+        }
     }
 
     Column(
