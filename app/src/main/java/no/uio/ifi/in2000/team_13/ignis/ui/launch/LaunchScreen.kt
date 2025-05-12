@@ -108,10 +108,11 @@ fun LaunchScreen(
             .padding(horizontal = 16.dp)
     ) {
         LocationAndDateHeader(
-            state.value.location?.locationName,
-            state.value.launchWindowForecast.firstOrNull()?.fromTime,
-            state.value.launchWindowForecast.lastOrNull()?.toTime
+            location = state.value.location?.locationName,
+            fromDate = state.value.launchWindowForecast.firstOrNull()?.fromTime,
+            toDate = state.value.launchWindowForecast.lastOrNull()?.toTime
         )
+
         LoadingSpinner(isLoading = state.value.isLoading) {
             Row(
                 modifier = Modifier.fillMaxWidth()
@@ -119,7 +120,6 @@ fun LaunchScreen(
                 MultiChoiceSegmentedButton(
                     selectedIndex = selectedIndex, onIndexChange = { selectedIndex = it })
                 Spacer(modifier = Modifier.weight(1f))
-
                 SortMenu { selectedSort ->
                     viewModel.updateSortOption(selectedSort)
                 }
@@ -146,6 +146,14 @@ fun LaunchScreen(
                             color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
                         )
                     }
+                    if (forecasts.isEmpty()) item {
+                        Text(
+                            "No launch windows match the selected category. Select another color to see available launch windows, or increase the available time.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+
                     items(forecasts) { forecast ->
                         val timestamp = forecast.fromTime.toEpochMilliseconds()
                         val isFavorited = favoriteTimestamps.contains(timestamp)

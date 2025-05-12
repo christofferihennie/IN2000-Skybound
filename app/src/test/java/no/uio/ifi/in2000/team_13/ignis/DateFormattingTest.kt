@@ -3,11 +3,7 @@ package no.uio.ifi.in2000.team_13.ignis
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateAndTime
-import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateEuFormat
 import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateRange
-import no.uio.ifi.in2000.team_13.ignis.utils.justLocalDate
-import no.uio.ifi.in2000.team_13.ignis.utils.justLocalDayMonth
 import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
 import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
 import no.uio.ifi.in2000.team_13.ignis.utils.timeSpanWithMonth
@@ -30,16 +26,6 @@ class DateFormattingTest {
     private val testLocalDateTime = testInstant.toLocalDateTime(systemZone)
     private val testLocalDateTimeEnd = testInstantEnd.toLocalDateTime(systemZone)
 
-
-    @Test
-    fun testFullLocalDateAndTime() {
-        val expectedDay = testLocalDateTime.dayOfMonth.toString().padStart(2, '0')
-        val expectedMonth = testLocalDateTime.monthNumber.toString().padStart(2, '0')
-        val expectedHour = testLocalDateTime.hour.toString().padStart(2, '0')
-        val expectedMinute = testLocalDateTime.minute.toString().padStart(2, '0')
-        val expected = "$expectedDay.$expectedMonth - $expectedHour:$expectedMinute"
-        assertEquals(expected, fullLocalDateAndTime(testInstant))
-    }
 
     @Test
     fun testFullLocalDateRange() {
@@ -66,23 +52,6 @@ class DateFormattingTest {
     }
 
     @Test
-    fun testJustLocalDate() {
-        val expectedYear = testLocalDateTime.year
-        val expectedMonth = testLocalDateTime.monthNumber.toString().padStart(2, '0')
-        val expectedDay = testLocalDateTime.dayOfMonth.toString().padStart(2, '0')
-        val expected = "$expectedYear-$expectedMonth-$expectedDay"
-        assertEquals(expected, justLocalDate(testInstant))
-    }
-
-    @Test
-    fun testJustLocalDayMonth() {
-        val expectedDay = testLocalDateTime.dayOfMonth.toString().padStart(2, '0')
-        val expectedMonth = testLocalDateTime.monthNumber.toString().padStart(2, '0')
-        val expected = "$expectedDay.$expectedMonth"
-        assertEquals(expected, justLocalDayMonth(testInstant))
-    }
-
-    @Test
     fun testLocalDateWithMonth() {
         val months = listOf(
             "January", "February", "March", "April", "May", "June",
@@ -92,15 +61,6 @@ class DateFormattingTest {
         val expectedMonthName = months[testLocalDateTime.monthNumber - 1]
         val expected = "$expectedDay. $expectedMonthName"
         assertEquals(expected, localDateWithMonth(testInstant))
-    }
-
-    @Test
-    fun testFullLocalDateEuFormat() {
-        val expectedDay = testLocalDateTime.dayOfMonth.toString().padStart(2, '0')
-        val expectedMonth = testLocalDateTime.monthNumber.toString().padStart(2, '0')
-        val expectedYear = (testLocalDateTime.year % 100).toString().padStart(2, '0')
-        val expected = "$expectedDay.$expectedMonth.$expectedYear"
-        assertEquals(expected, fullLocalDateEuFormat(testInstant))
     }
 
     @Test

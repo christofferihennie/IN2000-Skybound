@@ -15,10 +15,8 @@ class LaunchWindowsInformationRepository @Inject constructor(
      *
      * @return The maximum rocket height in meters.
      */
-    suspend fun getMaxRocketHeight(): Int {
-        val maxHeight = launchWindowInformationDao.getMaxRocketHeight()
-        return maxHeight ?: 10_000
-    }
+    suspend fun getMaxRocketHeight(): Int =
+        launchWindowInformationDao.getMaxRocketHeight() ?: 10_000
 
     /**
      * Updates the maximum rocket height in the database.
@@ -43,16 +41,14 @@ class LaunchWindowsInformationRepository @Inject constructor(
         }
 
         // Convert the launch window from and to times to LocalTime
-        val fromTime =
-            LocalTime(
-                launchWindow?.launchWindowFromTime?.div(100) ?: 0,
-                launchWindow?.launchWindowFromTime?.rem(100) ?: 0
-            )
-        val toTime =
-            LocalTime(
-                launchWindow?.launchWindowToTime?.div(100) ?: 0,
-                launchWindow?.launchWindowToTime?.rem(100) ?: 0
-            )
+        val fromTime = LocalTime(
+            launchWindow?.launchWindowFromTime?.div(100) ?: 0,
+            launchWindow?.launchWindowFromTime?.rem(100) ?: 0
+        )
+        val toTime = LocalTime(
+            launchWindow?.launchWindowToTime?.div(100) ?: 0,
+            launchWindow?.launchWindowToTime?.rem(100) ?: 0
+        )
 
         return Pair<LocalTime, LocalTime>(fromTime, toTime)
     }

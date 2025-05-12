@@ -69,9 +69,9 @@ fun HomeScreen(
             .verticalScroll(rememberScrollState()),
     ) {
         LocationAndDateHeader(
-            state.value.location?.locationName,
-            state.value.allForecasts.firstOrNull()?.fromTime,
-            state.value.allForecasts.lastOrNull()?.toTime
+            location = state.value.location?.locationName,
+            fromDate = state.value.allForecasts.firstOrNull()?.fromTime,
+            toDate = state.value.allForecasts.lastOrNull()?.toTime
         )
 
         LoadingSpinner(isLoading = state.value.isLoading) {

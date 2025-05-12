@@ -43,17 +43,17 @@ class LocationForecastDataSource @Inject constructor(
             }
             return request.body()
         } catch (e: UnknownHostException) {
-            Log.e("LocationForecastDataSource", "No internet error: ${e.message}")
+            Log.w("LocationForecastDataSource", "No internet error: ${e.message}")
             throw NoNetworkError("Location Forecast", "No internet error: ${e.message}")
         } catch (e: ConnectException) {
-            Log.e("LocationForecastDataSource", "No internet error: ${e.message}")
+            Log.w("LocationForecastDataSource", "No internet error: ${e.message}")
             throw NoNetworkError("Location Forecast", "No internet error: ${e.message}")
         } catch (e: ResponseException) {
             val statusCode = e.response.status.value
-            Log.e("LocationForecastDataSource", "HTTP error: $statusCode, ${e.message}")
+            Log.w("LocationForecastDataSource", "HTTP error: $statusCode, ${e.message}")
             throw FetchError("Now cast", statusCode, "Failed to fetch: ${e.message}")
         } catch (e: Exception) {
-            Log.e("LocationForecastDataSource", "Unknown error: ${e.message}")
+            Log.w("LocationForecastDataSource", "Unknown error: ${e.message}")
             throw FetchError("Now cast", -1, "Failed to fetch: ${e.message}")
         }
     }

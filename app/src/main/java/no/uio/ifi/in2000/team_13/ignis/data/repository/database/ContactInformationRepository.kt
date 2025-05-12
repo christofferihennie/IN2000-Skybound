@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.team_13.ignis.data.repository.database
 
-import android.util.Log
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.ContactInformationDao
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.ContactInformation
 import javax.inject.Inject
@@ -48,7 +47,6 @@ class ContactInformationRepository @Inject constructor(
      */
     suspend fun getContactInformationById(id: Long): ContactInformation? {
         val queryResponse = contactInformationDao.getContactInformationById(id)
-        Log.d("ContactInformationRepository", "Query response: $queryResponse")
         return queryResponse
     }
 

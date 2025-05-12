@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -59,7 +60,6 @@ import no.uio.ifi.in2000.team_13.ignis.ui.settings.weatherConditions.WeatherCond
 // Home screen, and sub-screens
 @Serializable
 object Home
-
 
 // Launch screen, and sub-screens
 @Serializable
@@ -111,13 +111,14 @@ fun Navigation() {
     // Change to home, when the home screen is ready
     val startDestination = Home
 
-    var selectedScreen: Int by remember { mutableIntStateOf(screens.indexOf(startDestination)) }
+    var selectedScreen: Int by rememberSaveable { mutableIntStateOf(screens.indexOf(startDestination)) }
     var showInfoDialog by remember { mutableStateOf(false) }
     var screenInfo by remember { mutableStateOf<ScreenInformation?>(null) }
 
     val topLevelDestinations = listOf(
         Home::class.qualifiedName, LaunchWindow::class.qualifiedName, Settings::class.qualifiedName
     )
+
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestinationRoute = currentBackStackEntry?.destination?.route
     val canNavigateBack = currentDestinationRoute !in topLevelDestinations

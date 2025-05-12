@@ -154,7 +154,7 @@ fun WeatherSummaryCard(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Start
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Icon(
                             modifier = Modifier
@@ -165,9 +165,7 @@ fun WeatherSummaryCard(
                             tint = Color.Unspecified
                         )
 
-                        Spacer(modifier = Modifier.weight(1f))
                         forecastDetails.forEach { text ->
-                            Spacer(modifier = Modifier.weight(1f))
                             Text(
                                 text = text,
                                 style = MaterialTheme.typography.bodyMedium,

@@ -88,11 +88,10 @@ class ReadIsobaricGribData @Inject constructor() {
      */
     fun estimateHeight(
         pressureLevel: Double, temperature: Double, groundPressure: Double
-    ): Double {
-        return -(GAS_CONSTANT * temperature) / (MOLAR_MASS_OF_AIR * GRAVITATIONAL_ACCELERATION) * ln(
+    ): Double =
+        -(GAS_CONSTANT * temperature) / (MOLAR_MASS_OF_AIR * GRAVITATIONAL_ACCELERATION) * ln(
             pressureLevel / groundPressure
         )
-    }
 
     /**
      * Reads meteorological data from a GRIB file for a specific location across all available
@@ -241,8 +240,8 @@ class ReadIsobaricGribData @Inject constructor() {
      * @param grid The GeoGrid containing pressure level data.
      * @return List of pressure levels in hPa, or empty list if no pressure levels are found.
      */
-    private fun getPressureLevels(grid: GeoGrid): List<Double> {
-        return grid.coordinateSystem.verticalAxis?.let { verticalAxis ->
+    private fun getPressureLevels(grid: GeoGrid): List<Double> =
+        grid.coordinateSystem.verticalAxis?.let { verticalAxis ->
             val axisName = verticalAxis.name?.lowercase()
 
             if (axisName != null && !axisName.contains("pressure") && !axisName.contains("isobaric")) {
@@ -254,7 +253,6 @@ class ReadIsobaricGribData @Inject constructor() {
 
             (0 until verticalAxis.size).map { verticalAxis.getCoordValue(it.toInt()) / 100.0 }
         } ?: emptyList()
-    }
 
     /**
      * Retrieves a specific meteorological value at a given location and pressure level index.
@@ -266,78 +264,76 @@ class ReadIsobaricGribData @Inject constructor() {
      */
     fun getValueAtLocation(
         grid: GeoGrid, point: LatLonPoint, levelIndex: Int
-    ): Double? {
-        return try {
+    ): Double? = try {
 
-            // Check if the grid has a vertical dimension
-            val hasVertical = grid.zDimension != null
-            if (!hasVertical && levelIndex > 0)
-                null
+        // Check if the grid has a vertical dimension
+        val hasVertical = grid.zDimension != null
+        if (!hasVertical && levelIndex > 0)
+            null
 
-            val geoCS = grid.coordinateSystem
+        val geoCS = grid.coordinateSystem
 
-            // Get grid information for debugging
-            val gridBounds =
-                "Lat: [${geoCS.yHorizAxis.minValue}-${geoCS.yHorizAxis.maxValue}], " +
-                        "Lon: [${geoCS.xHorizAxis.minValue}-${geoCS.xHorizAxis.maxValue}]"
+        // Get grid information for debugging
+        val gridBounds =
+            "Lat: [${geoCS.yHorizAxis.minValue}-${geoCS.yHorizAxis.maxValue}], " +
+                    "Lon: [${geoCS.xHorizAxis.minValue}-${geoCS.xHorizAxis.maxValue}]"
+        Log.d(
+            "ReadIsobaricGribData",
+            "Grid bounds: $gridBounds, Point: ${point.latitude}, ${point.longitude}",
+        )
+
+        // Try with original coordinates
+        var dataIndex = geoCS.findXYindexFromLatLon(point.latitude, point.longitude, null)
+        Log.d("ReadIsobaricGribData", "XYIndex: ${dataIndex[0]}, ${dataIndex[1]}")
+
+
+        // If not found, try with normalized longitude
+        if (dataIndex[0] < 0 || dataIndex[1] < 0) {
+            // Normalize longitude to 0-360 range
+            val normLon = (point.longitude % 360 + 360) % 360
+            dataIndex = geoCS.findXYindexFromLatLon(normLon, point.latitude, null)
+            Log.d("ReadIsobaricGribData", "Normalized longitude: $normLon")
+        }
+
+        // If still not found, find nearest point
+        if (dataIndex[0] < 0 || dataIndex[1] < 0) {
+            Log.w(
+                "ReadIsobaricGribData",
+                "Point (x=${dataIndex[0]}, y=${dataIndex[1]}) not found in grid"
+            )
+
+            // Find nearest valid point (simplified approach)
+            val latIdx = (geoCS.yHorizAxis.size / 2).coerceAtLeast(0).toInt()
+            val lonIdx = (geoCS.xHorizAxis.size / 2).coerceAtLeast(0).toInt()
+            dataIndex = intArrayOf(lonIdx, latIdx)
             Log.d(
                 "ReadIsobaricGribData",
-                "Grid bounds: $gridBounds, Point: ${point.latitude}, ${point.longitude}",
+                "Using nearest point: x=${dataIndex[0]}, y=${dataIndex[1]}"
             )
-
-            // Try with original coordinates
-            var dataIndex = geoCS.findXYindexFromLatLon(point.latitude, point.longitude, null)
-            Log.d("ReadIsobaricGribData", "XYIndex: ${dataIndex[0]}, ${dataIndex[1]}")
-
-
-            // If not found, try with normalized longitude
-            if (dataIndex[0] < 0 || dataIndex[1] < 0) {
-                // Normalize longitude to 0-360 range
-                val normLon = (point.longitude % 360 + 360) % 360
-                dataIndex = geoCS.findXYindexFromLatLon(normLon, point.latitude, null)
-                Log.d("ReadIsobaricGribData", "Normalized longitude: $normLon")
-            }
-
-            // If still not found, find nearest point
-            if (dataIndex[0] < 0 || dataIndex[1] < 0) {
-                Log.w(
-                    "ReadIsobaricGribData",
-                    "Point (x=${dataIndex[0]}, y=${dataIndex[1]}) not found in grid"
-                )
-
-                // Find nearest valid point (simplified approach)
-                val latIdx = (geoCS.yHorizAxis.size / 2).coerceAtLeast(0).toInt()
-                val lonIdx = (geoCS.xHorizAxis.size / 2).coerceAtLeast(0).toInt()
-                dataIndex = intArrayOf(lonIdx, latIdx)
-                Log.d(
-                    "ReadIsobaricGribData",
-                    "Using nearest point: x=${dataIndex[0]}, y=${dataIndex[1]}"
-                )
-            } else {
-                Log.w(
-                    "ReadIsobaricGribData",
-                    "Found grid indices: x=${dataIndex[0]}, y=${dataIndex[1]}"
-                )
-            }
-
-            // Get vertical level
-            val vertLevel = if (hasVertical) {
-                levelIndex.coerceIn(0, grid.zDimension.length - 1)
-            } else {
-                0
-            }
-
-            val timeIndex = 0 // First time step
-            val value =
-                grid.readDataSlice(timeIndex, vertLevel, dataIndex[1], dataIndex[0]).getDouble(0)
-
-            value
-        } catch (e: Exception) {
-            Log.e(
+        } else {
+            Log.w(
                 "ReadIsobaricGribData",
-                "Error getting value from grid ${grid.name}: ${e.message}",
+                "Found grid indices: x=${dataIndex[0]}, y=${dataIndex[1]}"
             )
-            null
         }
+
+        // Get vertical level
+        val vertLevel = if (hasVertical) {
+            levelIndex.coerceIn(0, grid.zDimension.length - 1)
+        } else {
+            0
+        }
+
+        val timeIndex = 0 // First time step
+        val value =
+            grid.readDataSlice(timeIndex, vertLevel, dataIndex[1], dataIndex[0]).getDouble(0)
+
+        value
+    } catch (e: Exception) {
+        Log.e(
+            "ReadIsobaricGribData",
+            "Error getting value from grid ${grid.name}: ${e.message}",
+        )
+        null
     }
 }
