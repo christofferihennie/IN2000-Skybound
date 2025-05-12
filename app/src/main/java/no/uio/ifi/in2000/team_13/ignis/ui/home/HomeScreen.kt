@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.RocketLaunch
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarResult
@@ -75,23 +77,28 @@ fun HomeScreen(
         )
 
         LoadingSpinner(isLoading = state.value.isLoading) {
+            val hasFavorites = forecastState.value.sortedForecastsByCategory.isNotEmpty()
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(text = "Your Favorites", style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.width(16.dp))
                 Icon(
-                    modifier = Modifier.size(24.dp, 24.dp),
+                    modifier = Modifier.size(24.dp),
                     imageVector = Icons.Default.Star,
-                    contentDescription = "Favorited"
+                    contentDescription = "Favorited",
+                    tint = IgnisTheme.colors.favoriteYellow
                 )
                 Spacer(modifier = Modifier.weight(1f))
 
-                SortMenu { selectedSort ->
-                    viewModel.updateSortOption(selectedSort)
+                if (hasFavorites) {
+                    SortMenu { selectedSort ->
+                        viewModel.updateSortOption(selectedSort)
+                    }
                 }
-
             }
 
             Spacer(Modifier.height(8.dp))
@@ -101,11 +108,23 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (forecastState.value.sortedForecastsByCategory.isEmpty()) {
-                    Text(
-                        text = "Whoops, looks like you don't have any favorites yet. Go to the Launch screen to select some, by clicking on the star icon.",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
+                if (!hasFavorites) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                            .background(
+                                color = IgnisTheme.colors.lightGreyBox,
+                                shape = MaterialTheme.shapes.medium
+                            )
+                            .padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "You don't have any favorites yet.\nGo to the Launch screen to select some, by clicking on the star icon on your wanted weather cards.\uD83D\uDE80\uD83D\uDE80",
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
                 }
 
                 categoryUiData.mapNotNull { (category, title, color) ->
@@ -125,6 +144,7 @@ fun HomeScreen(
                     )
                 }
             }
+
         }
     }
 }

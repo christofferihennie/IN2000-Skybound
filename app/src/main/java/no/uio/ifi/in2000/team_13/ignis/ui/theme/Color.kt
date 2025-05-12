@@ -19,6 +19,7 @@ val red_sorting = Color(0xFFFFDCDC)
 
 //background colors
 val background = Color(0xFFF5F5F5)
+val lightGreyBox = Color(0xFFEEEEEE)
 
 //base colors
 val almost_black = Color(0xFF1C1B1F)
@@ -34,6 +35,7 @@ data class IgnisColorScheme(
     val danger: Color,
     val white: Color,
     val warningIconYellow: Color,
-    val favoriteYellow: Color
+    val favoriteYellow: Color,
+    val lightGreyBox: Color
 )
 
