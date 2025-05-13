@@ -41,7 +41,6 @@ private val LightIgnisColorScheme = IgnisColorScheme(
     white = white,
     warningIconYellow = warningIcon,
     favoriteYellow = favoriteColor,
-    lightGreyBox = lightGreyBox
 )
 
 private val DarkIgnisColorScheme = IgnisColorScheme(
@@ -51,7 +50,6 @@ private val DarkIgnisColorScheme = IgnisColorScheme(
     white = white,
     warningIconYellow = warningIcon,
     favoriteYellow = favoriteColor,
-    lightGreyBox = lightGreyBox
 )
 
 

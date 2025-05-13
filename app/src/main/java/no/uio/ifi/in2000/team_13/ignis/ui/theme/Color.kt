@@ -6,7 +6,6 @@ import androidx.compose.ui.graphics.Color
 //primary colors
 val blue_dark = Color(0xFF1C4587)
 val white = Color(0xFFFFFFFF)
-val black = Color(0xFF000000)
 
 //secondary colors
 val blue_light = Color(0xFFC7DCFF)
@@ -19,13 +18,11 @@ val red_sorting = Color(0xFFFFDCDC)
 
 //background colors
 val background = Color(0xFFF5F5F5)
-val lightGreyBox = Color(0xFFEEEEEE)
 
 //base colors
 val almost_black = Color(0xFF1C1B1F)
 
 //Component colors for cards
-
 val warningIcon = Color(0xFFFFC107)
 val favoriteColor = Color(0xFFEECE00)
 
@@ -35,7 +32,6 @@ data class IgnisColorScheme(
     val danger: Color,
     val white: Color,
     val warningIconYellow: Color,
-    val favoriteYellow: Color,
-    val lightGreyBox: Color
+    val favoriteYellow: Color
 )
 
