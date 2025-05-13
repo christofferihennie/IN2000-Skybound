@@ -6,7 +6,6 @@ import androidx.compose.ui.graphics.Color
 //primary colors
 val blue_dark = Color(0xFF1C4587)
 val white = Color(0xFFFFFFFF)
-val black = Color(0xFF000000)
 
 //secondary colors
 val blue_light = Color(0xFFC7DCFF)
@@ -24,7 +23,6 @@ val background = Color(0xFFF5F5F5)
 val almost_black = Color(0xFF1C1B1F)
 
 //Component colors for cards
-
 val warningIcon = Color(0xFFFFC107)
 val favoriteColor = Color(0xFFEECE00)
 
