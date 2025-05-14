@@ -8,33 +8,27 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 
 enum class ScreenInformation(val label: String) {
-    Home("Your favourited launch windows are displayed here, sorted based on the weather criteria you’ve defined under Settings → Weather Conditions."),
-    ForecastDetails("This is a detailed four-hour ground level weather forecast, to help you assess short-term launch viability."),
-    WeatherForecastAirDetails("This is a detailed view of the forecasted air level conditions, for your selected timeslot. One timeslot is three hours. The conditions shown are height, temperature, wind speed, shear wind and wind direction. They are sorted based on the max height you’ve defined under Settings → Max height of rocket."),
+    Home("Your favorited launch windows are displayed here, sorted based on the weather criteria you’ve set under Settings → Weather Conditions."),
+    ForecastDetails("This is a detailed four-hour ground-level weather forecast to help you assess short-term launch viability."),
+    WeatherForecastAirDetails("This is a detailed view of the forecasted upper-level conditions for your selected time slot. Each time slot is three hours. The conditions shown are altitude, temperature, wind speed, wind shear, and wind direction. They are filtered based on the maximum altitude you’ve set under Settings → Maximum Rocket Altitude."),
     LaunchWindowGreen("These time slots meet all your launch criteria. Conditions are optimal for a launch."),
     LaunchWindowYellow("These time slots partially meet your criteria. A launch may be possible, but reevaluation is advised."),
     LaunchWindowRed("These time slots do not meet your criteria. A launch is not recommended."),
-    Location("Manage and select your launch locations. Each location influences the forecast and recommendations you receive. When adding a new location, create a name of the launch site and insert its coordinates as shown in Google Maps."),
-    Settings("Configure app behaviour, appearance, and launch conditions to suit your preferences.\n\nCoordinates need to be between these ranges: \nLatitude: -55.35 to 64.25\nLongitude: -1.45 to 14.51"),
+    Settings("Configure app launch conditions to suit your preferences, and add locations.\n\nCoordinates must be within these ranges:\nLatitude: -55.35 to 64.25\nLongitude: -1.45 to 14.51"),
     WeatherConditions("Set your thresholds for weather variables. These settings are used to classify green, yellow, and red launch windows."),
-    ContactInformation("Contact your team") // Edit later
+    ContactInformation("Add contact information for your team members, including name, phone number, and email address. These contacts will be available here for quick reference when you need to reach out.")
 }
 
 @Composable
 fun InfoDialog(infoText: String, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    "OK",
-                    color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
-                )
-            }
-        },
-        title = { Text("Info") },
-        text = { Text(infoText) }
-    )
+    AlertDialog(onDismissRequest = onDismiss, confirmButton = {
+        TextButton(onClick = onDismiss) {
+            Text(
+                "OK",
+                color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
+            )
+        }
+    }, title = { Text("Info") }, text = { Text(infoText) })
 }
 
 fun getInfoTextForScreenInformation(screenInfo: ScreenInformation?): String {
