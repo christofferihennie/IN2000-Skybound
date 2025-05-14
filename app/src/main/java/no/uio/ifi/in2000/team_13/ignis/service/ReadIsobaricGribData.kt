@@ -128,7 +128,6 @@ class ReadIsobaricGribData @Inject constructor() {
                 }
 
                 pressureLevels.forEachIndexed { index, level ->
-
                     val temperatureKelvin = getValueAtLocation(tempGrid!!, point, index)
                     val windU = getValueAtLocation(windUGrid!!, point, index)
                     val windV = getValueAtLocation(windVGrid!!, point, index)

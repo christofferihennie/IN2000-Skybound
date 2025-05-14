@@ -56,6 +56,16 @@ fun AddLocation(addLocation: (locationName: String, latitude: Double, longitude:
             modifier = Modifier.fillMaxWidth()
         )
         Button(onClick = {
+            if (name.length > 21) {
+                scope.launch {
+                    snackbarHostState.showSnackbar(
+                        message = "Name is too long, max 20 characters",
+                        actionLabel = "OK"
+                    )
+                }
+                return@Button
+            }
+
             if (coordinates.split(",").size != 2) {
                 scope.launch {
                     snackbarHostState.showSnackbar(
@@ -73,6 +83,12 @@ fun AddLocation(addLocation: (locationName: String, latitude: Double, longitude:
                 )
             } catch (e: Exception) {
                 Log.e("SettingsScreen", "Error parsing coordinates: ${e.message}")
+                scope.launch {
+                    snackbarHostState.showSnackbar(
+                        message = "Coordinates out of range see information box.",
+                        actionLabel = "OK"
+                    )
+                }
             } finally {
                 name = ""
                 coordinates = ""

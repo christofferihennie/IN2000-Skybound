@@ -15,7 +15,7 @@ enum class ScreenInformation(val label: String) {
     LaunchWindowYellow("These time slots partially meet your criteria. A launch may be possible, but reevaluation is advised."),
     LaunchWindowRed("These time slots do not meet your criteria. A launch is not recommended."),
     Location("Manage and select your launch locations. Each location influences the forecast and recommendations you receive. When adding a new location, create a name of the launch site and insert its coordinates as shown in Google Maps."),
-    Settings("Configure app behaviour, appearance, and launch conditions to suit your preferences."),
+    Settings("Configure app behaviour, appearance, and launch conditions to suit your preferences.\n\nCoordinates need to be between these ranges: \nLatitude: -55.35 to 64.25\nLongitude: -1.45 to 14.51"),
     WeatherConditions("Set your thresholds for weather variables. These settings are used to classify green, yellow, and red launch windows."),
     ContactInformation("Contact your team") // Edit later
 }
