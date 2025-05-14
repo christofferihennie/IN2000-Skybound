@@ -102,6 +102,11 @@ class SettingsScreenViewModel @Inject constructor(
 
                 if ((uiState.value.data?.locations?.size ?: 0) <= 1) {
                     _uiState.update { it.copy(error = "You need at least one location") }
+                    return@launch
+                }
+                if (location.isActive) {
+                    _uiState.update { it.copy(error = "You cannot remove the active location") }
+                    return@launch
                 }
 
                 locationsRepository.removeLocation(location)
