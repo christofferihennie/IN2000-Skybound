@@ -69,8 +69,7 @@ class IsobaricGribForecastRepository @Inject constructor(
         val availableGribFiles: List<AvailableGribFileResponse> =
             isobaricgribDataSource.fetchAvailableGribFiles()
 
-        if (availableGribFiles.isEmpty())
-            throw Exception("No available grib files")
+        if (availableGribFiles.isEmpty()) throw Exception("No available grib files")
 
         val chosenGribFile: AvailableGribFileResponse =
             availableGribFiles.first { it.params.time == time }
@@ -140,8 +139,8 @@ class IsobaricGribForecastRepository @Inject constructor(
                     windDirection = justTwoDecimals(it.windDirection ?: 0.0),
                     shearWind = justTwoDecimals(it.shearWind ?: 0.0)
                 )
-            }.filter { it.height <= ((maxHeight / 1000) * 1000) + 999 }.sortedBy { it.height })
-
+            }.filter { it.height <= 10_000 && it.height <= ((maxHeight / 1000) * 1000) + 999 }
+                .sortedBy { it.height })
     } catch (e: NoNetworkError) {
         Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
         throw e
@@ -160,8 +159,7 @@ class IsobaricGribForecastRepository @Inject constructor(
         val availableGribFiles: List<AvailableGribFileResponse> =
             isobaricgribDataSource.fetchAvailableGribFiles()
 
-        if (availableGribFiles.isEmpty())
-            throw Exception("Grib files were not able to be retrieved")
+        if (availableGribFiles.isEmpty()) throw Exception("Grib files were not able to be retrieved")
 
         availableGribFiles
     } catch (e: NoNetworkError) {
@@ -185,19 +183,13 @@ class IsobaricGribForecastRepository @Inject constructor(
      * @throws Exception If an error occurs during data retrieval or processing
      */
     suspend fun findRelevantGrib(
-        lat: Double,
-        lon: Double,
-        timeStart: Instant,
-        timeEnd: Instant
+        lat: Double, lon: Double, timeStart: Instant, timeEnd: Instant
     ): IsobaricGribForecastTwoPairs = try {
         // if check in case the theres not 4 hour time difference in time window
-        val newStartTime = if (timeEnd != timeStart + 4.hours)
-            timeEnd - 3.hours
-        else
-            timeStart
+        val newStartTime = if (timeEnd != timeStart + 4.hours) timeEnd - 3.hours
+        else timeStart
 
-        val sorted = getAvailableGribFileList()
-            .sortedBy { it.params.time }
+        val sorted = getAvailableGribFileList().sortedBy { it.params.time }
 
         // Finds 3 hour grib time windows that overlap in the 4 hour time window of ground data
         val overlapping = sorted.filterIndexed { index, grib ->
