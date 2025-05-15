@@ -52,17 +52,14 @@ class ContactInformationViewModel @Inject constructor(private val contactInforma
     fun addContactInformation(name: String, email: String, phone: String) {
         viewModelScope.launch {
             try {
-                if (!email.matches(Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) || !phone.matches(
-                        Regex("^(\\+\\d{2,3})?\\d{8}$")
-                    )
-                ) {
+                val emailRegex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+                val phoneRegex = Regex("^(\\+\\d{2,3})?(\\d{3}|\\d{8})$")
+                if (!email.matches(emailRegex) || !phone.matches(phoneRegex)) {
                     Log.e(
-                        "ContactInformationViewModel",
-                        "Email ${email.matches(Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"))}"
+                        "ContactInformationViewModel", "Email ${email.matches(emailRegex)}"
                     )
                     Log.e(
-                        "ContactInformationViewModel",
-                        "Phone ${phone.matches(Regex("^(\\+\\d{2,3})?\\d{8}$"))}"
+                        "ContactInformationViewModel", "Phone ${phone.matches(phoneRegex)}"
                     )
 
                     throw Exception("Email or Phone number is not valid")
