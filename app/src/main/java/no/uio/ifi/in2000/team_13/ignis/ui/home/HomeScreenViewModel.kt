@@ -117,6 +117,7 @@ class HomeScreenViewModel @Inject constructor(
 
             try {
                 val location = locationsRepository.getActiveLocation()
+                _uiState.update { it.copy(location = location) }
 
                 val forecasts = locationForecastRepository.getLaunchWindowsGroupedBy4Hours(
                     lat = location.latitude, lon = location.longitude
@@ -127,11 +128,7 @@ class HomeScreenViewModel @Inject constructor(
                 _favoriteForecastMetadata.value = favorites.flatMap { it.favorites }
                     .associate { it.launchWindow to it.launchWindowColor }
 
-                _uiState.update {
-                    it.copy(
-                        allForecasts = forecasts, favorites = favorites, location = location
-                    )
-                }
+                _uiState.update { it.copy(allForecasts = forecasts, favorites = favorites) }
 
                 categorizeAndSort(forecasts, favorites)
             } catch (e: NoNetworkError) {

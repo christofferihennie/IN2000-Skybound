@@ -73,6 +73,7 @@ class LaunchScreenViewModel @Inject constructor(
             try {
                 _uiState.update { it.copy(isLoading = true) }
                 val location: Location? = locationsRepository.getActiveLocation()
+                _uiState.update { it.copy(location = location) }
                 Log.d("HomeScreenViewModel", "Location: $location")
 
                 val launchWindowForecast: List<LaunchWindowForecast> =
@@ -82,9 +83,7 @@ class LaunchScreenViewModel @Inject constructor(
                 categorizeAndSort(launchWindowForecast)
 
                 _uiState.update {
-                    it.copy(
-                        launchWindowForecast = launchWindowForecast, location = location
-                    )
+                    it.copy(launchWindowForecast = launchWindowForecast)
                 }
             } catch (e: NoNetworkError) {
                 _snackbarMessages.emit("Failed to fetch, No network connection.")

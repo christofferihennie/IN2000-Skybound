@@ -76,6 +76,7 @@ class DetailedForecastViewModel @Inject constructor(
 
                 // Get coordinates
                 val location = locationsRepository.getActiveLocation()
+                _groundUiState.update { it.copy(location = location) }
 
                 // Get forecast
                 val launchWindowForecasts =
@@ -93,7 +94,6 @@ class DetailedForecastViewModel @Inject constructor(
                         isLoadingGround = false,
                         errorMessage = "",
                         locationName = location.locationName,
-                        location = location,
                         launchWindowForecast = launchWindowForecasts,
                         isFavorite = isFavorite
                     )
@@ -120,8 +120,7 @@ class DetailedForecastViewModel @Inject constructor(
 
                 val coordinates = locationsRepository.getActiveLocation()
 
-                val startTime =
-                    groundUiState.value.launchWindowForecast?.fromTime ?: time
+                val startTime = groundUiState.value.launchWindowForecast?.fromTime ?: time
                 val endTime =
                     groundUiState.value.launchWindowForecast?.toTime ?: (startTime + 4.hours)
 
