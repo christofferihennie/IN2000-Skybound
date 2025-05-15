@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.settings.contactInformation.contactDetails
 
+import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.util.Log
@@ -7,6 +8,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -80,6 +83,7 @@ fun ContactDetailsScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ContentDetails(
     viewModel: ContactDetailsViewModel = hiltViewModel(), dismiss: () -> Unit
@@ -123,74 +127,79 @@ fun ContentDetails(
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            OutlinedTextField(
-                value = name.toString(),
-                onValueChange = { name = it },
-                label = { Text("Name") },
-                placeholder = { Text("Enter your name") },
-                modifier = Modifier.fillMaxWidth()
-            )
-            OutlinedTextField(
-                value = email.toString(),
-                onValueChange = { email = it },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Email, imeAction = ImeAction.Done
-                ),
-                label = { Text("Email") },
-                placeholder = { Text("Enter your email") },
-                modifier = Modifier.fillMaxWidth()
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                OutlinedTextField(
+                    value = name.toString(),
+                    onValueChange = { name = it },
+                    label = { Text("Name") },
+                    placeholder = { Text("Enter your name") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = email.toString(),
+                    onValueChange = { email = it },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email, imeAction = ImeAction.Done
+                    ),
+                    label = { Text("Email") },
+                    placeholder = { Text("Enter your email") },
+                    modifier = Modifier.fillMaxWidth()
 
-            )
-            OutlinedTextField(
-                value = phone.toString(),
-                onValueChange = { phone = it },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done
-                ),
-                label = { Text("Phone") },
-                placeholder = { Text("Enter your phone number") },
-                modifier = Modifier.fillMaxWidth()
-            )
-            Button({
-                when {
-                    ContextCompat.checkSelfPermission(
-                        context,
-                        android.Manifest.permission.CALL_PHONE
-                    ) == PackageManager.PERMISSION_GRANTED -> {
-                        val intent = Intent(Intent.ACTION_DIAL)
-                        intent.data = "tel:${phone}".toUri()
-                        context.startActivity(intent)
-                    }
-
-                    else -> {
-                        phoneCallPermissionLauncher.launch(android.Manifest.permission.CALL_PHONE)
-                    }
-                }
-            }) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.Phone, contentDescription = "Phone")
-                    Text("Call $phone")
-                }
+                )
+                OutlinedTextField(
+                    value = phone.toString(),
+                    onValueChange = { phone = it },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done
+                    ),
+                    label = { Text("Phone") },
+                    placeholder = { Text("Enter your phone number") },
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
-            Button({
-                try {
-                    val intent = Intent(Intent.ACTION_SENDTO)
-                    intent.data = "mailto:${email}".toUri()
-                    context.startActivity(intent)
-                } catch (e: Exception) {
-                    Log.e("ContactDetailsScreen", e.message.toString())
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Button({
+                    when {
+                        ContextCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.CALL_PHONE
+                        ) == PackageManager.PERMISSION_GRANTED -> {
+                            val intent = Intent(Intent.ACTION_DIAL)
+                            intent.data = "tel:${phone}".toUri()
+                            context.startActivity(intent)
+                        }
+
+                        else -> {
+                            phoneCallPermissionLauncher.launch(Manifest.permission.CALL_PHONE)
+                        }
+                    }
+                }) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.Phone, contentDescription = "Phone")
+                        Text("Call $phone")
+                    }
                 }
-            }) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.Mail, contentDescription = "Email")
-                    Text("Mail $email")
+                Button({
+                    try {
+                        val intent = Intent(Intent.ACTION_SENDTO)
+                        intent.data = "mailto:${email}".toUri()
+                        context.startActivity(intent)
+                    } catch (e: Exception) {
+                        Log.e("ContactDetailsScreen", e.message.toString())
+                    }
+                }) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.Mail, contentDescription = "Email")
+                        Text("Mail $email")
+                    }
                 }
+
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
