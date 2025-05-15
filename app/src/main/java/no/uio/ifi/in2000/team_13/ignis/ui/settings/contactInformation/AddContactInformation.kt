@@ -32,12 +32,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team_13.ignis.LocalSnackbarHostState
-import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 
 @Composable
 fun AddContactInformation(
@@ -144,14 +142,5 @@ fun AddContactInformation(
                 }
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun AddContactInformationPreview() {
-    IgnisTheme {
-        AddContactInformation(
-            dismiss = {})
     }
 }

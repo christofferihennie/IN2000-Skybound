@@ -275,18 +275,6 @@ fun TimePickerPopUp(
 
 @Composable
 @Preview(showBackground = true)
-fun TimePickersLaunchWindowPreview() {
-    IgnisTheme {
-        TimePickersLaunchWindow(
-            initialToTime = LocalTime(12, 0),
-            initialFromTime = LocalTime(10, 0),
-            onFromTimeChange = {},
-            onToTimeChange = {})
-    }
-}
-
-@Composable
-@Preview(showBackground = true)
 fun TimeButtonPreview() {
     IgnisTheme {
         TimeButton(

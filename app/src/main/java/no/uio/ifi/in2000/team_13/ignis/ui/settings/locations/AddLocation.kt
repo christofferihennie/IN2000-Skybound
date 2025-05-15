@@ -17,11 +17,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team_13.ignis.LocalSnackbarHostState
-import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 import no.uio.ifi.in2000.team_13.ignis.utils.parseCoordinates
 
 @Composable
@@ -56,10 +54,10 @@ fun AddLocation(addLocation: (locationName: String, latitude: Double, longitude:
             modifier = Modifier.fillMaxWidth()
         )
         Button(onClick = {
-            if (name.length > 21) {
+            if (name.length >= 25) {
                 scope.launch {
                     snackbarHostState.showSnackbar(
-                        message = "Name is too long, max 20 characters",
+                        message = "Name is too long, max 25 characters",
                         actionLabel = "OK"
                     )
                 }
@@ -95,16 +93,6 @@ fun AddLocation(addLocation: (locationName: String, latitude: Double, longitude:
             }
         }) {
             Text("Add location")
-        }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun AddLocationPreview() {
-    IgnisTheme {
-        AddLocation { locationName, latitude, longitude ->
-            Log.d("AddLocationPreview", "Location: $locationName, $latitude, $longitude")
         }
     }
 }
