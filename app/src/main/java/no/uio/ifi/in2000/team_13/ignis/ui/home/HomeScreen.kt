@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -105,32 +104,17 @@ fun HomeScreen(
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (!hasFavorites) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(8.dp)
-                            .background(
-                                color = MaterialTheme.colorScheme.outlineVariant,
-                                shape = MaterialTheme.shapes.medium
-                            )
-                            .padding(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "You don't have any favorites yet.\nGo to the Launch screen to select some, by clicking on the star icon on your wanted weather cards.\uD83D\uDE80\uD83D\uDE80",
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                    }
+                    Text(
+                        text = "You don't have any favorites yet.\nAdd some favorites by going to the launch screen and clicking the star icon of the launch windows you want to favorite.",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
                 }
 
                 categoryUiData.mapNotNull { (category, title, color) ->
                     val forecasts = forecastState.value.sortedForecastsByCategory[category]
-                    if (!forecasts.isNullOrEmpty()) {
-                        Triple(title, color, forecasts)
-                    } else null
+                    forecasts?.takeIf { it.isNotEmpty() }?.let { Triple(title, color, it) }
                 }.forEach { (title, backgroundColor, forecasts) ->
                     LaunchCategory(
                         title = title,
@@ -139,8 +123,7 @@ fun HomeScreen(
                         onFavoriteClick = { viewModel.removeFavorite(it) },
                         detailedForecastNavigation = detailedForecastNavigation,
                         favoriteMetadata = favoriteMetadata.value,
-                        onDismissWarningClick = { viewModel.updateFavoriteColorToCurrent(it) }
-                    )
+                        onDismissWarningClick = { viewModel.updateFavoriteColorToCurrent(it) })
                 }
             }
 

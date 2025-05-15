@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -21,11 +22,11 @@ fun LoadingSpinner(
         Box(
             modifier = modifier
                 .fillMaxSize()
-                .background(color = Color.Transparent)
+                .background(color = Color.Transparent),
+            contentAlignment = Alignment.Center
         ) {
             CircularProgressIndicator(
                 modifier = modifier
-                    .align(androidx.compose.ui.Alignment.Center)
                     .padding(16.dp),
                 color = if (isSystemInDarkTheme()) Color.White else Color.Black
             )
