@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.components
 
+import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +37,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
+import no.uio.ifi.in2000.team_13.ignis.model.launchWindow.LaunchWindowForecast
+import no.uio.ifi.in2000.team_13.ignis.model.launchWindow.LaunchWindowForecastDetails
+import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
 import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateRange
 import no.uio.ifi.in2000.team_13.ignis.utils.getCompassBearing
@@ -53,8 +56,8 @@ fun WeatherSummaryCard(
     onDismissWarningClick: ((LaunchWindowForecast) -> Unit)? = null
 ) {
     val showDialog = remember { mutableStateOf(false) }
-    val hasWarning =
-        showWarning && previousCategory != null && previousCategory != currentCategory && previousCategory != "pending"
+    val hasWarning = previousCategory != null && showWarning && previousCategory != currentCategory
+    Log.d("WeatherSummaryCard", "hasWarning: $hasWarning")
 
     if (showDialog.value) {
         AlertDialog(
@@ -94,10 +97,10 @@ fun WeatherSummaryCard(
     )
 
     val forecastDetails = listOf(
-        "${data.temperature}°C",
-        "${data.precipitationAmount}mm",
-        "${data.windStrength}m/s",
-        getCompassBearing(data.windDirection)
+        "${data.data.temperature}°C",
+        "${data.data.precipitationAmount}mm",
+        "${data.data.windStrength}m/s",
+        getCompassBearing(data.data.windDirection)
     )
 
     Card(
@@ -190,18 +193,25 @@ fun DailyWeatherCardPreview() {
             data = LaunchWindowForecast(
                 fromTime = Clock.System.now(),
                 toTime = Clock.System.now(),
-                temperature = 18,
-                precipitationAmount = 0.4,
-                windStrength = 3,
-                windGustStrength = 6,
-                windDirection = 270.0,
-                humidity = 40,
                 symbolCode = "clearsky_day",
-                fogFraction = 15.0,
-                dewPoint = 6.0,
-                cloudFractionLow = 3.0,
-                cloudFractionMedium = 4.0,
-                cloudFractionHigh = 5.0
+                safetyStatus = SafetyCalculation.SafetyResult(
+                    value = 100.0,
+                    safetyLevel = SafetyCalculation.SafetyLevel.SAFE,
+                    causeOfDanger = null
+                ),
+                data = LaunchWindowForecastDetails(
+                    temperature = 18,
+                    precipitationAmount = 0.4,
+                    windStrength = 3,
+                    windGustStrength = 6,
+                    windDirection = 270.0,
+                    humidity = 40,
+                    fogFraction = 15.0,
+                    dewPoint = 6.0,
+                    cloudFractionLow = 3.0,
+                    cloudFractionMedium = 4.0,
+                    cloudFractionHigh = 5.0
+                )
             ),
             navigateToDetails = {},
             onFavoriteClick = {},

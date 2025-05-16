@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.home
 
+import android.util.Log
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,19 +18,25 @@ import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
+import no.uio.ifi.in2000.team_13.ignis.model.launchWindow.LaunchWindowCard
+import no.uio.ifi.in2000.team_13.ignis.model.launchWindow.LaunchWindowForecast
+import no.uio.ifi.in2000.team_13.ignis.model.launchWindow.LaunchWindowForecastDetails
+import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation
 import no.uio.ifi.in2000.team_13.ignis.ui.components.WeatherSummaryCard
 
 @Composable
 fun LaunchCategory(
     title: String,
     backgroundColor: Color,
-    forecasts: List<LaunchWindowForecast>,
-    favoriteMetadata: Map<Long, String>,
+    forecastCards: List<LaunchWindowCard>,
+    favoriteMetadata: List<Favorites>,
     onFavoriteClick: (LaunchWindowForecast) -> Unit,
     detailedForecastNavigation: (Instant) -> Unit,
     onDismissWarningClick: (LaunchWindowForecast) -> Unit,
 ) {
+    val forecasts = forecastCards.map { it.launchWindow }
+    Log.d("LaunchCategory", "favoriteMetadata: $favoriteMetadata")
+
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -48,9 +55,13 @@ fun LaunchCategory(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 forecasts.forEach { forecast ->
-                    val forecastTime = forecast.fromTime.toEpochMilliseconds()
-                    val previousCategory = favoriteMetadata[forecastTime]
+                    val previousCategory =
+                        favoriteMetadata.find { Instant.fromEpochMilliseconds(it.launchWindow) == forecast.fromTime }?.launchWindowColor
                     val currentCategory = titleToCategory(title)
+                    Log.d(
+                        "LaunchCategory",
+                        "Forecast: ${forecast.fromTime}, Previous Category: $previousCategory, Current Category: $currentCategory"
+                    )
                     WeatherSummaryCard(
                         data = forecast,
                         onFavoriteClick = { onFavoriteClick(forecast) },
@@ -79,43 +90,46 @@ fun titleToCategory(title: String): String = when (title) {
 @Composable
 fun LaunchCategoryPreview() {
     val dummyForecasts = List(3) { i ->
-        LaunchWindowForecast(
-            fromTime = Clock.System.now(),
-            toTime = Clock.System.now(),
-            temperature = 18 + i,
-            precipitationAmount = 0.4,
-            windStrength = 3 + i,
-            windGustStrength = 6 + i,
-            windDirection = 90.0 * i,
-            humidity = 40,
-            symbolCode = "clearsky_day",
-            fogFraction = 5.0,
-            dewPoint = 4.0,
-            cloudFractionLow = 3.0,
-            cloudFractionMedium = 4.0,
-            cloudFractionHigh = 5.0
+        LaunchWindowCard(
+            isFavorite = i % 2 == 0,
+            launchWindow = LaunchWindowForecast(
+                fromTime = Clock.System.now(),
+                toTime = Clock.System.now(),
+                symbolCode = "clearsky_day",
+                safetyStatus = SafetyCalculation.SafetyResult(
+                    value = 100.0 + i,
+                    safetyLevel = when (i) {
+                        0 -> SafetyCalculation.SafetyLevel.SAFE
+                        1 -> SafetyCalculation.SafetyLevel.WARNING
+                        else -> SafetyCalculation.SafetyLevel.DANGER
+                    },
+                ),
+                data = LaunchWindowForecastDetails(
+                    temperature = 18 + i,
+                    precipitationAmount = 0.4,
+                    windStrength = 3 + i,
+                    windGustStrength = 6 + i,
+                    windDirection = 90.0 * i,
+                    humidity = 40,
+                    fogFraction = 5.0,
+                    dewPoint = 4.0,
+                    cloudFractionLow = 3.0,
+                    cloudFractionMedium = 4.0,
+                    cloudFractionHigh = 5.0
+                )
+            )
+
         )
     }
 
-    val dummyFavorites = dummyForecasts.map {
-        Favorites(
-            locationId = 1,
-            launchWindow = it.fromTime.toEpochMilliseconds(),
-            launchWindowColor = "SAFE"
-        )
-    }
-
-    val dummyMetadata = dummyFavorites.associate {
-        it.launchWindow to it.launchWindowColor
-    }
 
     LaunchCategory(
         title = "Ready to Launch",
         backgroundColor = Color(0xFFDCECD4),
-        forecasts = dummyForecasts,
+        forecastCards = dummyForecasts,
         onFavoriteClick = {},
         detailedForecastNavigation = {},
-        favoriteMetadata = dummyMetadata,
+        favoriteMetadata = emptyList(),
         onDismissWarningClick = {},
     )
 }
