@@ -1,24 +1,22 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.launch
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.FavoritesRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
-import no.uio.ifi.in2000.team_13.ignis.model.ForecastCategory
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
-import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation
+import no.uio.ifi.in2000.team_13.ignis.model.launchWindow.LaunchWindowCard
+import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation.SafetyLevel
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortOption
 import no.uio.ifi.in2000.team_13.ignis.utils.NoNetworkError
 import no.uio.ifi.in2000.team_13.ignis.utils.sortOptions
@@ -30,171 +28,173 @@ class LaunchScreenViewModel @Inject constructor(
     private val locationForecastRepository: LocationForecastRepository,
     private val locationsRepository: LocationsRepository,
     private val favoritesRepository: FavoritesRepository,
-    private val safetyCalculation: SafetyCalculation
 ) : ViewModel() {
-    data class LaunchScreenUiState(
+
+    data class LaunchWindowUiState(
         val isLoading: Boolean = false,
         val errorMessage: String = "",
-        val launchWindowForecast: List<LaunchWindowForecast> = emptyList(),
-        val location: Location? = null,
-        val forecastsReady: List<LaunchWindowForecast> = emptyList(),
-        val forecastsMaybe: List<LaunchWindowForecast> = emptyList(),
-        val forecastsDanger: List<LaunchWindowForecast> = emptyList()
+        val fromTime: Instant? = null,
+        val toTime: Instant? = null,
+        val launchWindows: Map<SafetyLevel, MutableList<LaunchWindowCard>> = mapOf(
+            SafetyLevel.SAFE to mutableListOf(),
+            SafetyLevel.WARNING to mutableListOf(),
+            SafetyLevel.DANGER to mutableListOf()
+        )
     )
 
-    data class ForecastState(
-        val currentSortOption: SortOption = SortOption.DATE,
-        val forecastsByCategory: Map<ForecastCategory, List<LaunchWindowForecast>> = emptyMap(),
-        val sortedForecastsByCategory: Map<ForecastCategory, List<LaunchWindowForecast>> = emptyMap()
+    private val _selectedSafetyLevel = MutableStateFlow(SafetyLevel.SAFE)
+    val selectedSafetyLevel = _selectedSafetyLevel.asStateFlow()
+
+    private val _launchWindowUiState = MutableStateFlow<LaunchWindowUiState>(LaunchWindowUiState())
+    val launchWindowUiState = _launchWindowUiState.asStateFlow()
+
+    private val _location = MutableStateFlow<Location>(
+        Location(
+            id = 0,
+            locationName = "Loading",
+            latitude = 0.0,
+            longitude = 0.0,
+            isActive = false,
+        )
     )
-
-    private val _forecastState = MutableStateFlow(ForecastState())
-    val forecastState: StateFlow<ForecastState> = _forecastState
-
-    private val _uiState = MutableStateFlow(LaunchScreenUiState())
-    val uiState: StateFlow<LaunchScreenUiState> = _uiState.asStateFlow()
-
-    private val _favoriteForecastMetadata = MutableStateFlow<Map<Long, String>>(emptyMap())
-    val favoriteForecastMetadata: StateFlow<Map<Long, String>> = _favoriteForecastMetadata
-
-    private val _favoriteTimestamps = MutableStateFlow<Set<Long>>(emptySet())
-    val favoriteTimestamps: StateFlow<Set<Long>> = _favoriteTimestamps
+    val location = _location.asStateFlow()
 
     private val _snackbarMessages = MutableSharedFlow<String>()
     val snackbarMessages = _snackbarMessages.asSharedFlow()
 
     init {
-        fetchQuickViewForecast()
-        loadFavorites()
+        fetchLaunchWindowsRange()
+        fetchLaunchWindows()
     }
 
-    fun fetchQuickViewForecast() {
-        viewModelScope.launch {
-            try {
-                _uiState.update { it.copy(isLoading = true) }
-                val location: Location? = locationsRepository.getActiveLocation()
-                _uiState.update { it.copy(location = location) }
-                Log.d("HomeScreenViewModel", "Location: $location")
+    /**
+     * Fetches the range of launch windows and updates the UI state.
+     */
+    fun fetchLaunchWindowsRange() = viewModelScope.launch {
+        try {
+            _launchWindowUiState.update { it.copy(isLoading = false) }
+            val location = locationsRepository.getActiveLocation()
+            _location.value = location
 
-                val launchWindowForecast: List<LaunchWindowForecast> =
-                    locationForecastRepository.getLaunchWindowsGroupedBy4Hours(
-                        lat = location?.latitude ?: 0.0, lon = location?.longitude ?: 0.0
-                    )
-                categorizeAndSort(launchWindowForecast)
-
-                _uiState.update {
-                    it.copy(launchWindowForecast = launchWindowForecast)
-                }
-            } catch (e: NoNetworkError) {
-                _snackbarMessages.emit("Failed to fetch, No network connection.")
-                _uiState.update { it.copy(errorMessage = "No network connection") }
-            } catch (e: Exception) {
-                _uiState.update { it.copy(errorMessage = e.message ?: "Unknown error") }
-            } finally {
-                _uiState.update { it.copy(isLoading = false) }
+            val launchWindowRange = locationForecastRepository.fetchLaunchWindowRange()
+            _launchWindowUiState.update {
+                it.copy(
+                    fromTime = launchWindowRange.first, toTime = launchWindowRange.second
+                )
             }
+        } catch (_: NoNetworkError) {
+            _snackbarMessages.emit("No network connection. Please try again later.")
+        } catch (e: Exception) {
+            _snackbarMessages.emit("Error fetching launch windows: ${e.message}")
+        } finally {
+            _launchWindowUiState.update { it.copy(isLoading = false) }
         }
     }
 
-    fun updateSortOption(option: SortOption) {
-        _forecastState.value = _forecastState.value.copy(
-            currentSortOption = option,
-            sortedForecastsByCategory = _forecastState.value.forecastsByCategory.mapValues { (_, list) ->
-                sortOptions(list, option)
-            })
-    }
 
-    private fun categorizeAndSort(forecasts: List<LaunchWindowForecast>) {
-        viewModelScope.launch {
-            try {
-                _uiState.update { it.copy(isLoading = true) }
+    /**
+     * Fetches launch windows and updates the UI state.
+     */
+    fun fetchLaunchWindows() = viewModelScope.launch {
+        try {
+            val location = locationsRepository.getActiveLocation()
+            _location.value = location
 
-                val categorized =
-                    mutableMapOf<ForecastCategory, MutableList<LaunchWindowForecast>>()
-                val safetyLevelToCategory = mapOf(
-                    SafetyCalculation.SafetyLevel.SAFE to ForecastCategory.SAFE,
-                    SafetyCalculation.SafetyLevel.WARNING to ForecastCategory.WARNING,
-                    SafetyCalculation.SafetyLevel.DANGER to ForecastCategory.DANGER
+            // Clear previous launch windows before streaming new ones
+            _launchWindowUiState.update {
+                it.copy(
+                    launchWindows = mapOf(
+                        SafetyLevel.SAFE to mutableListOf(),
+                        SafetyLevel.WARNING to mutableListOf(),
+                        SafetyLevel.DANGER to mutableListOf()
+                    ), isLoading = true
                 )
-
-                for (forecast in forecasts) {
-                    val result = safetyCalculation.calculateSafetyLevel(
-                        temperature = forecast.temperature.toDouble(),
-                        humidity = forecast.humidity.toDouble(),
-                        windSpeed = forecast.windStrength.toDouble(),
-                        windSpeedOfGust = forecast.windGustStrength.toDouble(),
-                        precipitationAmount = forecast.precipitationAmount,
-                        fogFraction = forecast.fogFraction,
-                        dewPoint = forecast.dewPoint,
-                        cloudCoverageLow = forecast.cloudFractionLow,
-                        cloudCoverageMedium = forecast.cloudFractionMedium,
-                        cloudCoverageHigh = forecast.cloudFractionHigh
-                    )
-                    val category =
-                        safetyLevelToCategory[result.safetyLevel] ?: ForecastCategory.WARNING
-                    categorized.getOrPut(category) { mutableListOf() }.add(forecast)
-                }
-
-                val sorted = categorized.mapValues { (_, list) ->
-                    sortOptions(list, _forecastState.value.currentSortOption)
-                }
-
-                _forecastState.value = ForecastState(
-                    currentSortOption = _forecastState.value.currentSortOption,
-                    forecastsByCategory = categorized,
-                    sortedForecastsByCategory = sorted
-                )
-            } finally {
-                _uiState.update { it.copy(isLoading = false) }
             }
+
+            val launchWindows = locationForecastRepository.fetchLaunchWindows()
+
+            launchWindows.collect { launchWindow ->
+                val launchWindowCard = LaunchWindowCard(
+                    launchWindow = launchWindow,
+                    isFavorite = favoritesRepository.isFavorite(location.id, launchWindow.fromTime)
+                )
+
+                _launchWindowUiState.update { currentState ->
+                    val updatedMap = currentState.launchWindows.mapValues { (level, list) ->
+                        if (level == launchWindow.safetyStatus.safetyLevel) {
+                            list.toMutableList().apply { add(launchWindowCard) }
+                        } else {
+                            list.toMutableList()
+                        }
+                    }
+                    currentState.copy(launchWindows = updatedMap)
+                }
+            }
+
+            _selectedSafetyLevel.value =
+                _launchWindowUiState.value.launchWindows.entries.firstOrNull { it.value.isNotEmpty() }?.key
+                    ?: SafetyLevel.SAFE
+        } catch (_: NoNetworkError) {
+            _snackbarMessages.emit("No network connection. Please try again later.")
+        } catch (e: Exception) {
+            _snackbarMessages.emit("Error fetching launch windows: ${e.message}")
+        } finally {
+            _launchWindowUiState.update { it.copy(isLoading = false) }
         }
     }
 
-    fun toggleFavorite(forecast: LaunchWindowForecast) {
-        viewModelScope.launch {
-            val location = uiState.value.location ?: return@launch
-            val timestamp = forecast.fromTime.toEpochMilliseconds()
-
-            if (_favoriteTimestamps.value.contains(timestamp)) {
-                favoritesRepository.removeFavoriteByFields(location.id, timestamp)
-            } else {
-                val result = safetyCalculation.calculateSafetyLevel(
-                    temperature = forecast.temperature.toDouble(),
-                    humidity = forecast.humidity.toDouble(),
-                    windSpeed = forecast.windStrength.toDouble(),
-                    windSpeedOfGust = forecast.windGustStrength.toDouble(),
-                    precipitationAmount = forecast.precipitationAmount,
-                    fogFraction = forecast.fogFraction,
-                    dewPoint = forecast.dewPoint,
-                    cloudCoverageLow = forecast.cloudFractionLow,
-                    cloudCoverageMedium = forecast.cloudFractionMedium,
-                    cloudCoverageHigh = forecast.cloudFractionHigh
-                )
-
-                val favorite = Favorites(
-                    locationId = location.id,
-                    launchWindow = timestamp,
-                    launchWindowColor = result.safetyLevel.name
-                )
-
-                favoritesRepository.addFavoriteIfNotExists(favorite)
+    /**
+     * Toggles the favorite status of a launch window card.
+     *
+     * @param launchWindowCard The [LaunchWindowCard] to toggle favorite status for.
+     */
+    fun toggleFavorite(
+        launchWindowCard: LaunchWindowCard,
+    ) = viewModelScope.launch {
+        if (launchWindowCard.isFavorite) {
+            _launchWindowUiState.update { state ->
+                val updatedMap = state.launchWindows.mapValues { (_, list) ->
+                    list.map { card ->
+                        if (card == launchWindowCard) card.copy(isFavorite = false) else card
+                    }.toMutableList()
+                }
+                state.copy(launchWindows = updatedMap)
             }
-
-            loadFavorites()
+            favoritesRepository.removeFavoriteByFields(
+                _location.value.id, launchWindowCard.launchWindow.fromTime
+            )
+        } else {
+            _launchWindowUiState.update { state ->
+                val updatedMap = state.launchWindows.mapValues { (_, list) ->
+                    list.map { card ->
+                        if (card == launchWindowCard) card.copy(isFavorite = true) else card
+                    }.toMutableList()
+                }
+                state.copy(launchWindows = updatedMap)
+            }
+            favoritesRepository.addFavoriteIfNotExists(
+                Favorites(
+                    locationId = _location.value.id,
+                    launchWindow = launchWindowCard.launchWindow.fromTime.toEpochMilliseconds(),
+                    launchWindowColor = launchWindowCard.launchWindow.safetyStatus.safetyLevel.toString()
+                )
+            )
         }
     }
 
-    fun loadFavorites() {
-        viewModelScope.launch {
-            val location =
-                if (_uiState.value.location == null) locationsRepository.getActiveLocation() else _uiState.value.location!!
-
-            val allFavorites = favoritesRepository.getFavoritesByLocationId(location.id)
-
-            _favoriteTimestamps.value =
-                allFavorites.flatMap { it.favorites }.map { it.launchWindow }.toSet()
-            _favoriteForecastMetadata.value = allFavorites.flatMap { it.favorites }
-                .associate { it.launchWindow to it.launchWindowColor }
+    /**
+     * Updates the sorting of launch windows based on the selected [SortOption].
+     *
+     * @param newSortingOption The new sorting option to apply.
+     */
+    fun updateSortingOfLaunchWindows(newSortingOption: SortOption) {
+        _launchWindowUiState.update { currentState ->
+            val sortedLaunchWindows =
+                sortOptions(currentState.launchWindows.flatMap { it.value }, newSortingOption)
+            val groupedLaunchWindows =
+                sortedLaunchWindows.groupBy { it.launchWindow.safetyStatus.safetyLevel }
+                    .mapValues { it.value.toMutableList() }
+            currentState.copy(launchWindows = groupedLaunchWindows)
         }
     }
 }

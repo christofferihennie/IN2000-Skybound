@@ -24,7 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -35,12 +35,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.LocalSnackbarHostState
 import no.uio.ifi.in2000.team_13.ignis.ScreenInformation
-import no.uio.ifi.in2000.team_13.ignis.model.ForecastCategory
+import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation.SafetyLevel
 import no.uio.ifi.in2000.team_13.ignis.ui.components.LoadingSpinner
 import no.uio.ifi.in2000.team_13.ignis.ui.components.LocationAndDateHeader
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortMenu
 import no.uio.ifi.in2000.team_13.ignis.ui.components.WeatherSummaryCard
-import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
+import no.uio.ifi.in2000.team_13.ignis.utils.getSafetyLevelColor
+import no.uio.ifi.in2000.team_13.ignis.utils.getSafetyLevelTitle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,54 +51,40 @@ fun LaunchScreen(
     detailedForecastNavigation: (Instant) -> Unit,
     onScreenInfoChange: (ScreenInformation) -> Unit
 ) {
-    val state = viewModel.uiState.collectAsState()
-    val forecastState by viewModel.forecastState.collectAsState()
-    val favoriteForecastMetadata by viewModel.favoriteForecastMetadata.collectAsState()
-    val favoriteTimestamps by viewModel.favoriteTimestamps.collectAsState()
+    val state = viewModel.launchWindowUiState.collectAsState().value
+    val location = viewModel.location.collectAsState().value
+    val defaultSafetyLevel = viewModel.selectedSafetyLevel.collectAsState().value
 
-    val categoryOptions =
-        listOf(ForecastCategory.SAFE, ForecastCategory.WARNING, ForecastCategory.DANGER)
-
-    val defaultIndex = remember(forecastState.sortedForecastsByCategory) {
-        listOf(
-            ForecastCategory.SAFE, ForecastCategory.WARNING, ForecastCategory.DANGER
-        ).indexOfFirst { forecastState.sortedForecastsByCategory[it]?.isNotEmpty() == true }
-            .coerceAtLeast(0)
-    }
-    var selectedIndex by remember(defaultIndex) { mutableIntStateOf(defaultIndex) }
-
-    val selectedCategory = categoryOptions.getOrNull(selectedIndex) ?: ForecastCategory.SAFE
-    val forecasts = forecastState.sortedForecastsByCategory[selectedCategory] ?: emptyList()
+    val categoryOption = SafetyLevel.entries
+    var selectedCategory by remember(defaultSafetyLevel) { mutableStateOf(defaultSafetyLevel) }
 
     val snackbarHostState = LocalSnackbarHostState.current
 
-    val boxColor = when (selectedIndex) {
-        0 -> IgnisTheme.colors.safe
-        1 -> IgnisTheme.colors.warning
-        2 -> IgnisTheme.colors.danger
-        else -> Color.White
-    }
-    val title = when (selectedCategory) {
-        ForecastCategory.SAFE -> "Ready to Launch"
-        ForecastCategory.WARNING -> "Re-evaluate Launch"
-        ForecastCategory.DANGER -> "DO NOT LAUNCH"
+    val title = getSafetyLevelTitle(selectedCategory)
+
+    val color = getSafetyLevelColor(selectedCategory)
+
+    val selectedLaunchWindows = when (selectedCategory) {
+        SafetyLevel.SAFE -> state.launchWindows[SafetyLevel.SAFE]
+        SafetyLevel.WARNING -> state.launchWindows[SafetyLevel.WARNING]
+        SafetyLevel.DANGER -> state.launchWindows[SafetyLevel.DANGER]
     }
 
-    LaunchedEffect(selectedIndex) {
-        val info = when (selectedCategory) {
-            ForecastCategory.SAFE -> ScreenInformation.LaunchWindowGreen
-            ForecastCategory.WARNING -> ScreenInformation.LaunchWindowYellow
-            ForecastCategory.DANGER -> ScreenInformation.LaunchWindowRed
-        }
-        onScreenInfoChange(info)
+    LaunchedEffect(selectedCategory) {
+        onScreenInfoChange(
+            when (selectedCategory) {
+                SafetyLevel.SAFE -> ScreenInformation.LaunchWindowGreen
+                SafetyLevel.WARNING -> ScreenInformation.LaunchWindowYellow
+                SafetyLevel.DANGER -> ScreenInformation.LaunchWindowRed
+            }
+        )
     }
 
     LaunchedEffect(Unit) {
-        viewModel.loadFavorites()
         viewModel.snackbarMessages.collect { message ->
             val noNetwork = snackbarHostState.showSnackbar(message, "Try Again")
             if (noNetwork == SnackbarResult.ActionPerformed) {
-                viewModel.loadFavorites()
+                viewModel.fetchLaunchWindows()
             }
         }
     }
@@ -108,34 +95,35 @@ fun LaunchScreen(
             .padding(horizontal = 16.dp)
     ) {
         LocationAndDateHeader(
-            location = state.value.location?.locationName,
-            fromDate = state.value.launchWindowForecast.firstOrNull()?.fromTime,
-            toDate = state.value.launchWindowForecast.lastOrNull()?.toTime
+            location = location.locationName,
+            fromDate = state.fromTime,
+            toDate = state.toTime,
         )
 
-        LoadingSpinner(isLoading = state.value.isLoading) {
+        LoadingSpinner(isLoading = state.isLoading) {
             Row(
                 modifier = Modifier.fillMaxWidth()
             ) {
-                MultiChoiceSegmentedButton(
-                    selectedIndex = selectedIndex, onIndexChange = { selectedIndex = it })
+                MultiChoiceSegmentedButton(selectedCategory, color) {
+                    selectedCategory = categoryOption[it]
+                }
                 Spacer(modifier = Modifier.weight(1f))
                 SortMenu { selectedSort ->
-                    viewModel.updateSortOption(selectedSort)
+                    viewModel.updateSortingOfLaunchWindows(selectedSort)
                 }
             }
             PullToRefreshBox(
                 onRefresh = {
-                    viewModel.fetchQuickViewForecast()
+                    viewModel.fetchLaunchWindows()
                 },
-                isRefreshing = state.value.isLoading,
+                isRefreshing = state.isLoading,
             ) {
                 LazyColumn(
                     modifier = Modifier
                         .padding(vertical = 8.dp)
                         .fillMaxSize()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(boxColor)
+                        .background(color)
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
@@ -145,29 +133,23 @@ fun LaunchScreen(
                             style = MaterialTheme.typography.titleMedium,
                             color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
                         )
+                        if (selectedLaunchWindows == null || selectedLaunchWindows.isEmpty()) {
+                            Text(
+                                "No launch windows match the selected category. Select another color to see available launch windows, or increase the available time.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(top = 8.dp)
+                            )
+                        }
                     }
-                    if (forecasts.isEmpty()) item {
-                        Text(
-                            "No launch windows match the selected category. Select another color to see available launch windows, or increase the available time.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-
-                    items(forecasts) { forecast ->
-                        val timestamp = forecast.fromTime.toEpochMilliseconds()
-                        val isFavorited = favoriteTimestamps.contains(timestamp)
-                        val previousCategory = favoriteForecastMetadata[timestamp]
-
-
+                    items(selectedLaunchWindows ?: emptyList()) { launchWindow ->
                         WeatherSummaryCard(
-                            data = forecast,
-                            isFavorite = isFavorited,
-                            onFavoriteClick = { viewModel.toggleFavorite(forecast) },
+                            data = launchWindow.launchWindow,
                             navigateToDetails = detailedForecastNavigation,
-                            previousCategory = previousCategory,
-                            currentCategory = selectedCategory.name,
-                            showWarning = false
+                            onFavoriteClick = { viewModel.toggleFavorite(launchWindow) },
+                            isFavorite = launchWindow.isFavorite,
+                            currentCategory = launchWindow.launchWindow.safetyStatus.safetyLevel.toString(),
+                            showWarning = false,
                         )
                     }
                 }
@@ -178,14 +160,13 @@ fun LaunchScreen(
 
 @Composable
 fun MultiChoiceSegmentedButton(
-    selectedIndex: Int, onIndexChange: (Int) -> Unit
+    selectedCategory: SafetyLevel, selectedColor: Color, onIndexChange: (Int) -> Unit
 ) {
     val options = listOf("Green", "Yellow", "Red")
-    val boxColor = when (selectedIndex) {
-        0 -> IgnisTheme.colors.safe
-        1 -> IgnisTheme.colors.warning
-        2 -> IgnisTheme.colors.danger
-        else -> Color.White
+    val selectedIndex = when (selectedCategory) {
+        SafetyLevel.SAFE -> 0
+        SafetyLevel.WARNING -> 1
+        SafetyLevel.DANGER -> 2
     }
 
     SingleChoiceSegmentedButtonRow {
@@ -195,12 +176,12 @@ fun MultiChoiceSegmentedButton(
                     0 -> RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp)
                     options.size - 1 -> RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp)
                     else -> RoundedCornerShape(0.dp)
-                }, onClick = { onIndexChange(index) }, selected = index == selectedIndex, label = {
+                }, onClick = { onIndexChange(index) }, selected = selectedIndex == index, label = {
                     Text(
                         label, fontWeight = MaterialTheme.typography.labelLarge.fontWeight
                     )
                 }, icon = {}, colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = boxColor,
+                    activeContainerColor = selectedColor,
                     activeContentColor = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
                 )
             )
