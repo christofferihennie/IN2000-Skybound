@@ -43,7 +43,7 @@ class SafetyCalculation @Inject constructor(
      * @property causeOfDanger The parameter causing danger, if applicable.
      */
     data class SafetyResult(
-        val value: Double, val safetyLevel: SafetyLevel, val causeOfDanger: CauseOfDanger?
+        val value: Double, val safetyLevel: SafetyLevel, val causeOfDanger: CauseOfDanger? = null
     )
 
     /**

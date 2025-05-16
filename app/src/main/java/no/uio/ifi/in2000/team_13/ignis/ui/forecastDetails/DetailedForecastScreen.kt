@@ -54,55 +54,35 @@ fun TestingDetailedForecastScreen(
     isAirMode: Boolean,
     toggleAirMode: () -> Unit,
 ) {
-    val options = listOf("Ground", "Air")
-    var selectedGribIndex by remember { mutableIntStateOf(0) }
-
-    val groundState: DetailedForecastViewModel.DetailedForecastUiState =
-        viewModel.groundUiState.collectAsState().value
-    val airState: DetailedForecastViewModel.GribForecastUiState =
-        viewModel.airUiState.collectAsState().value
-
-    val twoPairs = airState.gribForecast
-
-    val gribOptions: List<String> = listOfNotNull(
-        twoPairs?.isobaricGribForecastFirst, twoPairs?.isobaricGribForecastSecond
-    ).map { forecast ->
-        val start = forecast.time
-        val end = start + 3.hours
-        "${justLocalTime(start)}–${justLocalTime(end)}"
-    }
-    val noAirData = twoPairs
-        ?.let { pair ->
-            pair.isobaricGribForecastFirst == null &&
-                    pair.isobaricGribForecastSecond == null
-        } != false
-    val selectedForecast = if (selectedGribIndex == 0) {
-        twoPairs?.isobaricGribForecastFirst?.forecast
-    } else {
-        twoPairs?.isobaricGribForecastSecond?.forecast
-    }
+    val groundLocationForeCastUiState =
+        viewModel.groundLocationForeCastUiState.collectAsState().value
+    val isobaricGribForecastUiState = viewModel.isobaricGribForecastUiState.collectAsState().value
+    val location = viewModel.location.collectAsState().value
 
     LaunchedEffect(time) {
-        viewModel.getDetailedFourHourForecast(time)
-        viewModel.fetchOverlappingIsobaricGribFiles(time)
-        viewModel.loadFavorites()
-    }
-
-    LaunchedEffect(groundState.location) {
-        viewModel.loadFavorites()
+        viewModel.getDetailedLocationForecast(time)
+        viewModel.getAvailableRelevantGribFiles(
+            groundLocationForeCastUiState.data?.fromTime ?: time,
+            groundLocationForeCastUiState.data?.toTime ?: (time + 4.hours)
+        )
     }
 
     val snackbarHostState = LocalSnackbarHostState.current
+
     LaunchedEffect(Unit) {
         viewModel.snackbarMessages.collect { message ->
             val noNetwork = snackbarHostState.showSnackbar(message, "Try Again")
             if (noNetwork == SnackbarResult.ActionPerformed) {
-                viewModel.getDetailedFourHourForecast(time)
+                viewModel.getDetailedLocationForecast(time)
+                viewModel.getAvailableRelevantGribFiles(
+                    groundLocationForeCastUiState.data?.fromTime ?: time,
+                    groundLocationForeCastUiState.data?.toTime ?: (time + 4.hours)
+                )
             }
         }
     }
 
-    val loading = if (isAirMode) airState.isLoadingAir else groundState.isLoadingGround
+    var selectedGribFile by remember { mutableIntStateOf(0) }
 
     Column(
         Modifier
@@ -111,101 +91,95 @@ fun TestingDetailedForecastScreen(
     ) {
         Column {
             Text(
-                groundState.locationName ?: "Loading",
+                location.locationName,
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(12.dp))
 
-            LoadingSpinner(isLoading = groundState.isLoadingGround || airState.isLoadingAir) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    groundState.launchWindowForecast?.let { forecast ->
-                        Text(
-                            timeSpanWithMonth(
-                                forecast.fromTime,
-                                if (forecast.fromTime != forecast.toTime) forecast.toTime else forecast.fromTime.plus(
-                                    duration = 6.hours
-                                )
-                            ), style = MaterialTheme.typography.headlineSmall
-                        )
-                    }
-                    IconButton(
-                        onClick = {
-                            groundState.launchWindowForecast?.let {
-                                viewModel.toggleFavorite(
-                                    it.fromTime
-                                )
-                            }
-                        }) {
-                        Icon(
-                            modifier = Modifier.size(32.dp),
-                            imageVector = if (groundState.isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
-                            tint = if (groundState.isFavorite) IgnisTheme.colors.favoriteYellow else Color.Gray,
-                            contentDescription = if (groundState.isFavorite) "Favorited" else "Mark as Favorite"
-                        )
-                    }
-
-                }
-                Spacer(modifier = Modifier.height(16.dp))
-            }
-
-            Column(
-                Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                MultiChoiceSegmentedButton(
-                    selectedIndex = if (isAirMode) 1 else 0,
-                    onIndexChange = { toggleAirMode() },
-                    options = options,
-                    widthScale = 200.dp
+                groundLocationForeCastUiState.data?.let {
+                    Text(
+                        timeSpanWithMonth(it.fromTime, it.toTime),
+                        style = MaterialTheme.typography.headlineSmall
+                    )
+                }
+                IconButton(
+                    onClick = {}) {
+                    Icon(
+                        modifier = Modifier.size(32.dp),
+                        imageVector = if (groundLocationForeCastUiState.data?.isFavorite == true) Icons.Default.Star else Icons.Default.StarBorder,
+                        tint = if (groundLocationForeCastUiState.data?.isFavorite == true) IgnisTheme.colors.favoriteYellow else Color.Gray,
+                        contentDescription = if (groundLocationForeCastUiState.data?.isFavorite == true) "Favorited" else "Mark as Favorite"
+                    )
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            SingleChoiceSegmentedButton(
+                selectedIndex = if (isAirMode) 1 else 0,
+                onIndexChange = { toggleAirMode() },
+                options = listOf("Ground", "Air"),
+                widthScale = 200.dp,
+                optionsEnables = listOf(
+                    true, isobaricGribForecastUiState.gribFiles.isNotEmpty()
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-
-                if (isAirMode) {
-                    GribDropDownMenu(
-                        options = gribOptions,
-                        selectedIndex = selectedGribIndex,
-                        onOptionSelected = { selectedGribIndex = it })
+            )
+        }
+        when (isAirMode) {
+            true -> {
+                LoadingSpinner(isLoading = isobaricGribForecastUiState.isLoading) {
+                    PullToRefreshBox(onRefresh = {
+                        viewModel.getAvailableRelevantGribFiles(
+                            groundLocationForeCastUiState.data?.fromTime ?: time,
+                            groundLocationForeCastUiState.data?.toTime ?: (time + 4.hours)
+                        )
+                    }, isRefreshing = isobaricGribForecastUiState.isLoading) {
+                        Column(
+                            modifier = Modifier.padding(bottom = 16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            GribDropDownMenu(
+                                options = isobaricGribForecastUiState.availableGribFiles.map {
+                                    "${
+                                        justLocalTime(
+                                            it
+                                        )
+                                    }–${justLocalTime(it + 3.hours)}"
+                                },
+                                onOptionSelected = { selectedGribFile = it },
+                                selectedIndex = selectedGribFile,
+                            )
+                            GribDataForecastList(
+                                isobaricGribForecastUiState.gribFiles[selectedGribFile].forecast
+                            )
+                        }
+                    }
                 }
             }
-            PullToRefreshBox(
-                onRefresh = {
-                    viewModel.fetchOverlappingIsobaricGribFiles(time)
-                }, isRefreshing = loading
-            ) {
-                if (isAirMode) {
-                    if (noAirData) {
-                        NoGribDataWarning()
-                    } else if (selectedForecast != null) {
-                        GribDataForecastList(selectedForecast)
+
+            false -> {
+                LoadingSpinner(isLoading = groundLocationForeCastUiState.isLoading) {
+                    PullToRefreshBox(onRefresh = {
+                        viewModel.getDetailedLocationForecast(time)
+                    }, isRefreshing = groundLocationForeCastUiState.isLoading) {
+                        groundLocationForeCastUiState.data?.let { ForecastGroundList(it.details) }
                     }
-                } else {
-                    groundState.launchWindowForecast?.let { ForecastGroundList(it.details) }
                 }
             }
         }
     }
-}
-
-@Composable
-fun NoGribDataWarning() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 40.dp),
-        verticalArrangement = Arrangement.Top,
-    ) {
-        Text(
-            text = "Sorry, we can’t show air weather data for that time range. Air forecasts are only available up to 24 hours in advance",
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Normal,
-            modifier = Modifier
-        )
-    }
-
 }
 
 @Composable

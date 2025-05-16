@@ -29,35 +29,34 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.LocalSnackbarHostState
-import no.uio.ifi.in2000.team_13.ignis.model.ForecastCategory
-import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LaunchWindowForecast
+import no.uio.ifi.in2000.team_13.ignis.model.launchWindow.LaunchWindowForecast
+import no.uio.ifi.in2000.team_13.ignis.model.launchWindow.LaunchWindowForecastDetails
+import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation
 import no.uio.ifi.in2000.team_13.ignis.ui.components.LoadingSpinner
 import no.uio.ifi.in2000.team_13.ignis.ui.components.LocationAndDateHeader
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortMenu
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
+import no.uio.ifi.in2000.team_13.ignis.utils.getSafetyLevelColor
+import no.uio.ifi.in2000.team_13.ignis.utils.getSafetyLevelTitle
 
 @Composable
 fun HomeScreen(
     viewModel: HomeScreenViewModel = hiltViewModel(), detailedForecastNavigation: (Instant) -> Unit
 ) {
-    val forecastState = viewModel.forecastState.collectAsState()
-    val state = viewModel.uiState.collectAsState()
-    val favoriteMetadata = viewModel.favoriteForecastMetadata.collectAsState()
+    val state = viewModel.homeUiState.collectAsState().value
+    val location = viewModel.location.collectAsState().value
 
     val snackbarHostState = LocalSnackbarHostState.current
 
-    val categoryUiData = listOf(
-        Triple(ForecastCategory.SAFE, "Ready to Launch", IgnisTheme.colors.safe),
-        Triple(ForecastCategory.WARNING, "Re-evaluate Launch", IgnisTheme.colors.warning),
-        Triple(ForecastCategory.DANGER, "DO NOT LAUNCH", IgnisTheme.colors.danger)
-    )
+    val hasFavorites = state.launchWindows.any {
+        it.value.isNotEmpty()
+    }
 
     LaunchedEffect(Unit) {
-        viewModel.loadFavoritesAndForecasts()
         viewModel.snackbarMessages.collect { message ->
             val noNetwork = snackbarHostState.showSnackbar(message, "Try Again")
             if (noNetwork == SnackbarResult.ActionPerformed) {
-                viewModel.loadFavoritesAndForecasts()
+                viewModel.fetchLaunchWindows()
             }
         }
     }
@@ -69,14 +68,12 @@ fun HomeScreen(
             .verticalScroll(rememberScrollState()),
     ) {
         LocationAndDateHeader(
-            location = state.value.location?.locationName,
-            fromDate = state.value.allForecasts.firstOrNull()?.fromTime,
-            toDate = state.value.allForecasts.lastOrNull()?.toTime
+            location = location.locationName,
+            fromDate = state.fromTime,
+            toDate = state.toTime,
         )
 
-        LoadingSpinner(isLoading = state.value.isLoading) {
-            val hasFavorites = forecastState.value.sortedForecastsByCategory.isNotEmpty()
-
+        LoadingSpinner(isLoading = state.isLoading) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Start,
@@ -91,11 +88,10 @@ fun HomeScreen(
                     tint = IgnisTheme.colors.favoriteYellow
                 )
                 Spacer(modifier = Modifier.weight(1f))
-
-                if (hasFavorites) {
-                    SortMenu { selectedSort ->
-                        viewModel.updateSortOption(selectedSort)
-                    }
+                if (hasFavorites) SortMenu { selectedSort ->
+                    viewModel.updateSortingOfLaunchWindows(
+                        selectedSort
+                    )
                 }
             }
 
@@ -105,28 +101,28 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (!hasFavorites) {
+                if (!hasFavorites)
                     Text(
                         text = "You don't have any favorites yet.\nAdd some favorites by going to the launch screen and clicking the star icon of the launch windows you want to favorite.",
                         style = MaterialTheme.typography.bodyLarge
                     )
-                }
 
-                categoryUiData.mapNotNull { (category, title, color) ->
-                    val forecasts = forecastState.value.sortedForecastsByCategory[category]
-                    forecasts?.takeIf { it.isNotEmpty() }?.let { Triple(title, color, it) }
-                }.forEach { (title, backgroundColor, forecasts) ->
+
+                state.launchWindows.forEach { (safetyLevel, launchWindow) ->
+                    if (launchWindow.isEmpty()) return@forEach
                     LaunchCategory(
-                        title = title,
-                        backgroundColor = backgroundColor,
-                        forecasts = forecasts,
+                        title = getSafetyLevelTitle(safetyLevel),
+                        backgroundColor = getSafetyLevelColor(safetyLevel),
+                        forecastCards = launchWindow.toList(),
                         onFavoriteClick = { viewModel.removeFavorite(it) },
                         detailedForecastNavigation = detailedForecastNavigation,
-                        favoriteMetadata = favoriteMetadata.value,
-                        onDismissWarningClick = { viewModel.updateFavoriteColorToCurrent(it) })
+                        favoriteMetadata = state.favorites,
+                        onDismissWarningClick = {
+                            viewModel.updateFavoriteSafetyLevel(it)
+                        },
+                    )
                 }
             }
-
         }
     }
 }
@@ -134,25 +130,34 @@ fun HomeScreen(
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
-    List(3) {
+    List(3) { i ->
         LaunchWindowForecast(
             fromTime = Clock.System.now(),
             toTime = Clock.System.now(),
-            temperature = 18,
-            precipitationAmount = 0.4,
-            windStrength = 3,
-            windGustStrength = 6,
-            windDirection = 180.0,
-            humidity = 40,
             symbolCode = "clearsky_day",
-            fogFraction = 2.0,
-            dewPoint = 3.0,
-            cloudFractionLow = 3.0,
-            cloudFractionMedium = 4.0,
-            cloudFractionHigh = 5.0
+            safetyStatus = SafetyCalculation.SafetyResult(
+                value = 100.0 + i,
+                safetyLevel = when (i) {
+                    0 -> SafetyCalculation.SafetyLevel.SAFE
+                    1 -> SafetyCalculation.SafetyLevel.WARNING
+                    else -> SafetyCalculation.SafetyLevel.DANGER
+                },
+            ),
+            data = LaunchWindowForecastDetails(
+                temperature = 18 + i,
+                precipitationAmount = 0.4,
+                windStrength = 3 + i,
+                windGustStrength = 6 + i,
+                windDirection = 90.0 * i,
+                humidity = 40,
+                fogFraction = 5.0,
+                dewPoint = 4.0,
+                cloudFractionLow = 3.0,
+                cloudFractionMedium = 4.0,
+                cloudFractionHigh = 5.0
+            )
         )
     }
-
 }
 
 

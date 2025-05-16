@@ -1,7 +1,9 @@
 package no.uio.ifi.in2000.team_13.ignis.data.repository.database
 
+import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.database.FavoritesDao
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
+import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.FavoritesWithLocation
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -22,7 +24,7 @@ class FavoritesRepository @Inject constructor(
      * @param locationId The ID of the location.
      * @return List of [Favorites] objects associated with the specified location ID.
      */
-    suspend fun getFavoritesByLocationId(locationId: Long) =
+    suspend fun getFavoritesByLocationId(locationId: Long): FavoritesWithLocation =
         favoritesDao.getFavoritesByLocationId(locationId)
 
     /**
@@ -32,7 +34,7 @@ class FavoritesRepository @Inject constructor(
      * @param launchWindow The launch window timestamp.
      * @return True if the launch window is in the favorites list, false otherwise.
      */
-    suspend fun isFavorite(locationId: Long, launchWindow: Long): Boolean =
+    suspend fun isFavorite(locationId: Long, launchWindow: Instant): Boolean =
         favoritesDao.favoriteExists(locationId, launchWindow) > 0
 
     /**
@@ -41,7 +43,7 @@ class FavoritesRepository @Inject constructor(
      * @param locationId The ID of the location.
      * @param launchWindow The launch window timestamp.
      */
-    suspend fun removeFavoriteByFields(locationId: Long, launchWindow: Long) =
+    suspend fun removeFavoriteByFields(locationId: Long, launchWindow: Instant) =
         favoritesDao.deleteByLocationAndTime(locationId, launchWindow)
 
     /**
@@ -50,7 +52,9 @@ class FavoritesRepository @Inject constructor(
      * @param favorite The [Favorites] object to add.
      */
     suspend fun addFavoriteIfNotExists(favorite: Favorites) {
-        val exists = favoritesDao.favoriteExists(favorite.locationId, favorite.launchWindow) > 0
+        val exists = favoritesDao.favoriteExists(
+            favorite.locationId, Instant.fromEpochMilliseconds(favorite.launchWindow)
+        ) > 0
         if (!exists) {
             favoritesDao.insertFavorite(favorite)
         }
@@ -65,7 +69,7 @@ class FavoritesRepository @Inject constructor(
      * @param launchWindow The timestamp of the launch window.
      * @param newColor The new color value (typically reflects updated safety category).
      */
-    suspend fun updateFavoriteColor(locationId: Long, launchWindow: Long, newColor: String) =
+    suspend fun updateFavoriteColor(locationId: Long, launchWindow: Instant, newColor: String) =
         favoritesDao.updateLaunchWindowColor(locationId, launchWindow, newColor)
 
 }

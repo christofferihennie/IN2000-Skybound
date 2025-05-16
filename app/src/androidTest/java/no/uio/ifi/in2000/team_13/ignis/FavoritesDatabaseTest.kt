@@ -121,8 +121,7 @@ class FavoritesDatabaseTest {
         val updatedFavorite = getFavorite.copy(launchWindowColor = "red")
         favoritesDao.updateFavorite(updatedFavorite)
 
-        val updatedGetFavorite =
-            favoritesDao.getFavoritesByLocationId(locationId)[0].favorites[0]
+        val updatedGetFavorite = favoritesDao.getFavoritesByLocationId(locationId).favorites[0]
         assert(updatedGetFavorite.launchWindowColor == "red") {
             "Launch window color should be red"
         }
@@ -151,7 +150,7 @@ class FavoritesDatabaseTest {
         favoritesDao.insertFavorite(favorite)
 
         val getFavoritesByLocationId =
-            favoritesDao.getFavoritesByLocationId(locationId)[0].favorites
+            favoritesDao.getFavoritesByLocationId(locationId).favorites
         assert(getFavoritesByLocationId.isNotEmpty()) { "Favorites list should not be empty" }
     }
 }
