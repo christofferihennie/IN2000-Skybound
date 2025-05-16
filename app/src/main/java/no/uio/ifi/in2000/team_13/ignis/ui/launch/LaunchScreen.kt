@@ -34,10 +34,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.LocalSnackbarHostState
-import no.uio.ifi.in2000.team_13.ignis.ScreenInformation
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast.SafetyCalculation.SafetyLevel
 import no.uio.ifi.in2000.team_13.ignis.ui.components.LoadingSpinner
 import no.uio.ifi.in2000.team_13.ignis.ui.components.LocationAndDateHeader
+import no.uio.ifi.in2000.team_13.ignis.ui.components.ScreenInformation
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortMenu
 import no.uio.ifi.in2000.team_13.ignis.ui.components.WeatherSummaryCard
 import no.uio.ifi.in2000.team_13.ignis.ui.utils.getSafetyLevelColor

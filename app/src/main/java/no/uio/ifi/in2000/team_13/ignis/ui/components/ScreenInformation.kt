@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.ignis
+package no.uio.ifi.in2000.team_13.ignis.ui.components
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.AlertDialog

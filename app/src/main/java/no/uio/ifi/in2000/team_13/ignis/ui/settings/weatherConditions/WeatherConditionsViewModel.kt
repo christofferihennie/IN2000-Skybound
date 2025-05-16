@@ -29,6 +29,9 @@ class WeatherConditionsViewModel @Inject constructor(
         getWeatherConditions()
     }
 
+    /**
+     * Fetches the current weather conditions from the repository and updates the UI state.
+     */
     private fun getWeatherConditions() {
         viewModelScope.launch {
             try {
@@ -46,6 +49,11 @@ class WeatherConditionsViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Updates the weather conditions in the repository and updates the UI state.
+     *
+     * @param weatherConditions The new weather conditions to be saved.
+     */
     fun updateWeatherConditions(weatherConditions: WeatherConditions) {
         viewModelScope.launch {
             try {
@@ -61,6 +69,9 @@ class WeatherConditionsViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Resets the weather conditions to default values in the repository and updates the UI state.
+     */
     fun resetWeatherConditions() {
         viewModelScope.launch {
             try {

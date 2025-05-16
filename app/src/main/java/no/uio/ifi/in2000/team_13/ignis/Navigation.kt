@@ -48,6 +48,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import kotlinx.datetime.Instant
 import kotlinx.serialization.Serializable
+import no.uio.ifi.in2000.team_13.ignis.ui.components.InfoDialog
+import no.uio.ifi.in2000.team_13.ignis.ui.components.ScreenInformation
+import no.uio.ifi.in2000.team_13.ignis.ui.components.getInfoTextForScreenInformation
 import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.TestingDetailedForecastScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.home.HomeScreen
 import no.uio.ifi.in2000.team_13.ignis.ui.launch.LaunchScreen

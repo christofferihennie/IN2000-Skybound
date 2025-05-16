@@ -39,6 +39,9 @@ class SettingsScreenViewModel @Inject constructor(
         getTimeRange()
     }
 
+    /**
+     * Fetches all locations from the repository and updates the UI state.
+     */
     private fun getLocations() {
         viewModelScope.launch {
             try {
@@ -59,6 +62,13 @@ class SettingsScreenViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Adds a new location to the repository and refreshes the locations list.
+     *
+     * @param locationName The name of the new location.
+     * @param latitude The latitude of the new location.
+     * @param longitude The longitude of the new location.
+     */
     fun addLocation(locationName: String, latitude: Double, longitude: Double) {
         viewModelScope.launch {
             try {
@@ -80,6 +90,11 @@ class SettingsScreenViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Sets the specified location as the active location.
+     *
+     * @param newActiveLocation The location to set as active.
+     */
     fun setActive(newActiveLocation: Location) {
         viewModelScope.launch {
             try {
@@ -95,6 +110,11 @@ class SettingsScreenViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Removes a location from the repository if it is not the only or active location.
+     *
+     * @param location The location to remove.
+     */
     fun removeLocation(location: Location) {
         viewModelScope.launch {
             try {
@@ -120,6 +140,9 @@ class SettingsScreenViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Fetches the maximum rocket height from the repository and updates the UI state.
+     */
     private fun getHeight() {
         viewModelScope.launch {
             try {
@@ -137,6 +160,11 @@ class SettingsScreenViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Updates the maximum rocket height in the repository.
+     *
+     * @param newHeight The new maximum rocket height.
+     */
     fun setHeight(newHeight: Int) {
         viewModelScope.launch {
             try {
@@ -150,10 +178,16 @@ class SettingsScreenViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Clears the current error message from the UI state.
+     */
     fun clearError() {
         _uiState.update { it.copy(error = null) }
     }
 
+    /**
+     * Fetches the launch window time range from the repository and updates the UI state.
+     */
     fun getTimeRange() {
         viewModelScope.launch {
             try {
@@ -178,6 +212,11 @@ class SettingsScreenViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Sets the start time of the launch window and updates the repository.
+     *
+     * @param newFromTime The new start time for the launch window.
+     */
     fun setFromTime(newFromTime: LocalTime) {
         viewModelScope.launch {
             try {
@@ -190,6 +229,11 @@ class SettingsScreenViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Sets the end time of the launch window and updates the repository.
+     *
+     * @param newToTime The new end time for the launch window.
+     */
     fun setToTime(newToTime: LocalTime) {
         viewModelScope.launch {
             try {
@@ -202,9 +246,3 @@ class SettingsScreenViewModel @Inject constructor(
         }
     }
 }
-
-
-
-
-
-

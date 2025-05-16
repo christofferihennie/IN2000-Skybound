@@ -16,12 +16,12 @@ import no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast.SafetyCa
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.FavoritesRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
+import no.uio.ifi.in2000.team_13.ignis.data.utils.NoNetworkError
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.model.launchWindow.LaunchWindowCard
 import no.uio.ifi.in2000.team_13.ignis.model.launchWindow.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.ui.utils.SortOption
-import no.uio.ifi.in2000.team_13.ignis.data.utils.NoNetworkError
 import no.uio.ifi.in2000.team_13.ignis.ui.utils.sortOptions
 import javax.inject.Inject
 
@@ -207,5 +207,4 @@ class HomeScreenViewModel @Inject constructor(
             currentState.copy(launchWindows = groupedLaunchWindows)
         }
     }
-
 }

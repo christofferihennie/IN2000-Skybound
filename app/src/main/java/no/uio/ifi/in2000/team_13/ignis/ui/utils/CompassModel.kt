@@ -17,6 +17,12 @@ private val compassSectors = listOf(
     CompassModel("NW", 292.5f..337.5f)
 )
 
+/**
+ * Returns the compass bearing (e.g., N, NE, E) as a string for a given degree value.
+ *
+ * @param degree The degree to convert to a compass bearing. Can be any double value.
+ * @return The compass direction name corresponding to the degree.
+ */
 fun getCompassBearing(degree: Double): String {
     val normalizeValue = (((degree % 360f) + 360f) % 360f).toFloat()
 

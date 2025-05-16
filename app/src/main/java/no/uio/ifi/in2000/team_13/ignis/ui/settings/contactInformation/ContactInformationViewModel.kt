@@ -32,6 +32,9 @@ class ContactInformationViewModel @Inject constructor(private val contactInforma
         getContactInformation()
     }
 
+    /**
+     * Fetches all contact information from the repository and updates the UI state.
+     */
     fun getContactInformation() {
         viewModelScope.launch {
             try {
@@ -49,6 +52,13 @@ class ContactInformationViewModel @Inject constructor(private val contactInforma
         }
     }
 
+    /**
+     * Adds a new contact information entry after validating email and phone.
+     *
+     * @param name Name of the contact.
+     * @param email Email address of the contact.
+     * @param phone Phone number of the contact.
+     */
     fun addContactInformation(name: String, email: String, phone: String) {
         viewModelScope.launch {
             try {
@@ -86,6 +96,9 @@ class ContactInformationViewModel @Inject constructor(private val contactInforma
         }
     }
 
+    /**
+     * Resets the isSuccessful flag in the UI state.
+     */
     fun resetSuccessful() {
         _uiState.update { it.copy(isSuccessful = false) }
     }
