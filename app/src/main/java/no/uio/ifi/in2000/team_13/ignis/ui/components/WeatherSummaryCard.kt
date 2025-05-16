@@ -37,12 +37,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast.SafetyCalculation
 import no.uio.ifi.in2000.team_13.ignis.model.launchWindow.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.model.launchWindow.LaunchWindowForecastDetails
-import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
-import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateRange
-import no.uio.ifi.in2000.team_13.ignis.utils.getCompassBearing
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.fullLocalDateRange
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.getCompassBearing
 
 @Composable
 fun WeatherSummaryCard(

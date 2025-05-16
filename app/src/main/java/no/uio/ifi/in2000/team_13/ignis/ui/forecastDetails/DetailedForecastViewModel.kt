@@ -19,8 +19,8 @@ import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.Location
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedForecast
-import no.uio.ifi.in2000.team_13.ignis.utils.NoNetworkError
-import no.uio.ifi.in2000.team_13.ignis.utils.UiState
+import no.uio.ifi.in2000.team_13.ignis.data.utils.NoNetworkError
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.UiState
 import javax.inject.Inject
 
 @HiltViewModel

@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails
+package no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.groundForecastDetails
 
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.lazy.LazyColumn
@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.HourlyForecastDetails
-import no.uio.ifi.in2000.team_13.ignis.ui.components.DetailedWeatherCard
 
 @Composable
 fun ForecastGroundList(detailedList: List<HourlyForecastDetails>) {

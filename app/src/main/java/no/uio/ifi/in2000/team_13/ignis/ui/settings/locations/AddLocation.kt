@@ -20,7 +20,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team_13.ignis.LocalSnackbarHostState
-import no.uio.ifi.in2000.team_13.ignis.utils.parseCoordinates
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.parseCoordinates
 
 @Composable
 fun AddLocation(addLocation: (locationName: String, latitude: Double, longitude: Double) -> Unit) {

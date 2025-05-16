@@ -35,13 +35,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.LocalSnackbarHostState
 import no.uio.ifi.in2000.team_13.ignis.ScreenInformation
-import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation.SafetyLevel
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast.SafetyCalculation.SafetyLevel
 import no.uio.ifi.in2000.team_13.ignis.ui.components.LoadingSpinner
 import no.uio.ifi.in2000.team_13.ignis.ui.components.LocationAndDateHeader
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortMenu
 import no.uio.ifi.in2000.team_13.ignis.ui.components.WeatherSummaryCard
-import no.uio.ifi.in2000.team_13.ignis.utils.getSafetyLevelColor
-import no.uio.ifi.in2000.team_13.ignis.utils.getSafetyLevelTitle
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.getSafetyLevelColor
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.getSafetyLevelTitle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

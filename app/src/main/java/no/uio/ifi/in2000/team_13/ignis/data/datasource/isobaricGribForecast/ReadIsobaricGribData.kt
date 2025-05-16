@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.ignis.service
+package no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast
 
 import android.util.Log
 import kotlinx.serialization.Serializable

@@ -29,15 +29,15 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.LocalSnackbarHostState
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast.SafetyCalculation
 import no.uio.ifi.in2000.team_13.ignis.model.launchWindow.LaunchWindowForecast
 import no.uio.ifi.in2000.team_13.ignis.model.launchWindow.LaunchWindowForecastDetails
-import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation
 import no.uio.ifi.in2000.team_13.ignis.ui.components.LoadingSpinner
 import no.uio.ifi.in2000.team_13.ignis.ui.components.LocationAndDateHeader
 import no.uio.ifi.in2000.team_13.ignis.ui.components.SortMenu
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
-import no.uio.ifi.in2000.team_13.ignis.utils.getSafetyLevelColor
-import no.uio.ifi.in2000.team_13.ignis.utils.getSafetyLevelTitle
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.getSafetyLevelColor
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.getSafetyLevelTitle
 
 @Composable
 fun HomeScreen(

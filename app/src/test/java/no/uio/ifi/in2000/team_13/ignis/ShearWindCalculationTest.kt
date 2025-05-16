@@ -1,6 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis
 
-import no.uio.ifi.in2000.team_13.ignis.service.ReadIsobaricGribData
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.ReadIsobaricGribData
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test

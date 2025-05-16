@@ -10,16 +10,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Instant
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast.SafetyCalculation.SafetyLevel
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.FavoritesRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.model.launchWindow.LaunchWindowCard
-import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation.SafetyLevel
-import no.uio.ifi.in2000.team_13.ignis.ui.components.SortOption
-import no.uio.ifi.in2000.team_13.ignis.utils.NoNetworkError
-import no.uio.ifi.in2000.team_13.ignis.utils.sortOptions
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.SortOption
+import no.uio.ifi.in2000.team_13.ignis.data.utils.NoNetworkError
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.sortOptions
 import javax.inject.Inject
 
 

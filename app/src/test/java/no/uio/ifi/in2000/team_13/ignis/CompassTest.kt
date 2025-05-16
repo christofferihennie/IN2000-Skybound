@@ -1,6 +1,6 @@
 package no.uio.ifi.in2000.team_13.ignis
 
-import no.uio.ifi.in2000.team_13.ignis.utils.getCompassBearing
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.getCompassBearing
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

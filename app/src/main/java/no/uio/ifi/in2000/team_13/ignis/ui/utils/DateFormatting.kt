@@ -1,6 +1,6 @@
 @file:OptIn(FormatStringsInDatetimeFormats::class)
 
-package no.uio.ifi.in2000.team_13.ignis.utils
+package no.uio.ifi.in2000.team_13.ignis.ui.utils
 
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime

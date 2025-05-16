@@ -5,14 +5,14 @@ import IsobaricGribForecastData
 import android.util.Log
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.IsobaricGribForecastDataSource
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.ReadIsobaricGribData
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.ReadIsobaricGribData.MeteorologyData
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.GribDataCacheRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LaunchWindowsInformationRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
 import no.uio.ifi.in2000.team_13.ignis.model.isobaricGribForecast.AvailableGribFileResponse
 import no.uio.ifi.in2000.team_13.ignis.service.GribFilesStorage
-import no.uio.ifi.in2000.team_13.ignis.service.ReadIsobaricGribData
-import no.uio.ifi.in2000.team_13.ignis.service.ReadIsobaricGribData.MeteorologyData
-import no.uio.ifi.in2000.team_13.ignis.utils.NoNetworkError
+import no.uio.ifi.in2000.team_13.ignis.data.utils.NoNetworkError
 import java.io.File
 import java.util.Locale
 import javax.inject.Inject

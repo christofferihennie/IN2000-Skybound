@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails
+package no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.airForecastDetails
 
 import IsobaricGribForecastData
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +14,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import no.uio.ifi.in2000.team_13.ignis.ui.components.WindIcon
 
 @Composable
 fun GribForecastDataCard(data: IsobaricGribForecastData, modifier: Modifier) {

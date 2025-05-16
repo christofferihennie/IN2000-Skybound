@@ -3,10 +3,10 @@ package no.uio.ifi.in2000.team_13.ignis
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import no.uio.ifi.in2000.team_13.ignis.utils.fullLocalDateRange
-import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
-import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
-import no.uio.ifi.in2000.team_13.ignis.utils.timeSpanWithMonth
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.fullLocalDateRange
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.justLocalTime
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.localDateWithMonth
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.timeSpanWithMonth
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

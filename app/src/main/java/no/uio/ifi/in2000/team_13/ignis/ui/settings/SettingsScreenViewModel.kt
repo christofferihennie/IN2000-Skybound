@@ -13,7 +13,7 @@ import kotlinx.datetime.LocalTime
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LaunchWindowsInformationRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
-import no.uio.ifi.in2000.team_13.ignis.utils.UiState
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.UiState
 import javax.inject.Inject
 
 @HiltViewModel

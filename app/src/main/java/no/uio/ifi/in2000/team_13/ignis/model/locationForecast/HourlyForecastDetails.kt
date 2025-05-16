@@ -1,7 +1,7 @@
 package no.uio.ifi.in2000.team_13.ignis.model.locationForecast
 
 import kotlinx.datetime.Instant
-import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation.SafetyResult
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast.SafetyCalculation.SafetyResult
 
 data class DetailedForecast(
     val fromTime: Instant,

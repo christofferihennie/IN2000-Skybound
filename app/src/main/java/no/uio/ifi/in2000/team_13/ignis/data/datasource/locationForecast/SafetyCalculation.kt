@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.ignis.service
+package no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast
 
 import androidx.compose.ui.util.fastRoundToInt
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.WeatherConditionsRepository
@@ -479,7 +479,7 @@ class SafetyCalculation @Inject constructor(
         println("---------------------------------------------------------------------------------------------")
         parameters.forEach {
             println(
-                String.format(
+                String.Companion.format(
                     Locale.US,
                     "%-20s %-10.2f %-6s %-8.2f %-8.2f %-8.2f %-8.1f %-8.1f",
                     it.label.keys.firstOrNull(),
@@ -496,4 +496,3 @@ class SafetyCalculation @Inject constructor(
         println("---------------------------------------------------------------------------------------------")
     }
 }
-

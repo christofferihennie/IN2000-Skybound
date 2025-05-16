@@ -1,8 +1,7 @@
-package no.uio.ifi.in2000.team_13.ignis.utils
+package no.uio.ifi.in2000.team_13.ignis.ui.utils
 
 
 import no.uio.ifi.in2000.team_13.ignis.model.launchWindow.LaunchWindowCard
-import no.uio.ifi.in2000.team_13.ignis.ui.components.SortOption
 
 fun sortOptions(
     list: List<LaunchWindowCard>,

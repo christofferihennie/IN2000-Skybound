@@ -7,8 +7,8 @@ import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LocationForecastResponse
-import no.uio.ifi.in2000.team_13.ignis.utils.FetchError
-import no.uio.ifi.in2000.team_13.ignis.utils.NoNetworkError
+import no.uio.ifi.in2000.team_13.ignis.data.utils.FetchError
+import no.uio.ifi.in2000.team_13.ignis.data.utils.NoNetworkError
 import java.net.ConnectException
 import java.net.UnknownHostException
 import javax.inject.Inject

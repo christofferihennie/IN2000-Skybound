@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.ignis.service
+package no.uio.ifi.in2000.team_13.ignis.service.room
 
 import androidx.room.TypeConverter
 import kotlinx.datetime.Instant

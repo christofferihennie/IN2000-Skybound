@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.WeatherConditionsRepository
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.WeatherConditions
-import no.uio.ifi.in2000.team_13.ignis.utils.UiState
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.UiState
 import javax.inject.Inject
 
 @HiltViewModel

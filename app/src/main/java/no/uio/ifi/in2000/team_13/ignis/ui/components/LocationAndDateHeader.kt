@@ -16,7 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Instant
-import no.uio.ifi.in2000.team_13.ignis.utils.localDateWithMonth
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.localDateWithMonth
 
 @Composable
 fun LocationAndDateHeader(

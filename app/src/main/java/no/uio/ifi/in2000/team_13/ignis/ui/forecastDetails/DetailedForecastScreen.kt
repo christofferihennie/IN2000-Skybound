@@ -40,9 +40,12 @@ import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.LocalSnackbarHostState
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.HourlyForecastDetails
 import no.uio.ifi.in2000.team_13.ignis.ui.components.LoadingSpinner
+import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.airForecastDetails.GribDataForecastList
+import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.airForecastDetails.GribDropDownMenu
+import no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.groundForecastDetails.ForecastGroundList
 import no.uio.ifi.in2000.team_13.ignis.ui.theme.IgnisTheme
-import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
-import no.uio.ifi.in2000.team_13.ignis.utils.timeSpanWithMonth
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.justLocalTime
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.timeSpanWithMonth
 import kotlin.time.Duration.Companion.hours
 
 

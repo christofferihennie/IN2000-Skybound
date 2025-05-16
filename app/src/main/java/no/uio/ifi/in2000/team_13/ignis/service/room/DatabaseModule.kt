@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.ignis.service
+package no.uio.ifi.in2000.team_13.ignis.service.room
 
 import android.content.Context
 import androidx.room.Room
@@ -58,7 +58,7 @@ object DatabaseModule {
     fun provideDatabase(@ApplicationContext appContext: Context): IgnisDatabase =
         Room.databaseBuilder(
             appContext, IgnisDatabase::class.java, "ignis_database"
-        ).fallbackToDestructiveMigration().addCallback(object : RoomDatabase.Callback() {
+        ).fallbackToDestructiveMigration(false).addCallback(object : RoomDatabase.Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
                 val appContextSafe = appContext.applicationContext

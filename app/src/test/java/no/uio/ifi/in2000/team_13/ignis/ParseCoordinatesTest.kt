@@ -1,7 +1,7 @@
 package no.uio.ifi.in2000.team_13.ignis
 
-import no.uio.ifi.in2000.team_13.ignis.utils.isCoordinatesBetween
-import no.uio.ifi.in2000.team_13.ignis.utils.parseCoordinates
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.isCoordinatesBetween
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.parseCoordinates
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -9,7 +9,7 @@ import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.GribDataCache
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.LaunchWindowInformation
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.WeatherConditions
-import no.uio.ifi.in2000.team_13.ignis.service.DatabaseTypeConverters
+import no.uio.ifi.in2000.team_13.ignis.service.room.DatabaseTypeConverters
 
 @Database(
     entities = [

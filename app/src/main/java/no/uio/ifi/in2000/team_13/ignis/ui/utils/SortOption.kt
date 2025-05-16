@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.ignis.ui.components
+package no.uio.ifi.in2000.team_13.ignis.ui.utils
 
 enum class SortOption(val displayName: String) {
     DATE("date"),

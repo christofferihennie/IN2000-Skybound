@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.ignis.utils
+package no.uio.ifi.in2000.team_13.ignis.ui.utils
 
 data class CompassModel(
     val name: String,

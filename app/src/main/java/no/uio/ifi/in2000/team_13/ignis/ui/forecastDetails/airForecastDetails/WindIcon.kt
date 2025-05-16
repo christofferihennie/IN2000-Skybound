@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.ignis.ui.components
+package no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.airForecastDetails
 
 
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +18,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import no.uio.ifi.in2000.team_13.ignis.utils.getCompassBearing
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.getCompassBearing
 
 
 @Composable
@@ -30,7 +30,8 @@ fun WindIcon(degrees: Double, dpSize: TextUnit) {
     ) {
         Text(
             text = getCompassBearing(degrees), style = TextStyle(
-                fontSize = 12.sp, lineHeight = 12.sp,
+                fontSize = 12.sp,
+                lineHeight = 12.sp,
                 platformStyle = PlatformTextStyle(includeFontPadding = false)
             )
         )

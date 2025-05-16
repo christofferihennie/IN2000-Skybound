@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.ignis.ui.components
+package no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.groundForecastDetails
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,8 +29,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.HourlyForecastDetails
-import no.uio.ifi.in2000.team_13.ignis.utils.getCompassBearing
-import no.uio.ifi.in2000.team_13.ignis.utils.justLocalTime
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.getCompassBearing
+import no.uio.ifi.in2000.team_13.ignis.ui.utils.justLocalTime
 
 
 @Composable

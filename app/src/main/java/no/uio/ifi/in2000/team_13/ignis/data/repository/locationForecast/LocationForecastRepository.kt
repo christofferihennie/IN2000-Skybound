@@ -11,6 +11,7 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast.LocationForecastDataSource
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast.SafetyCalculation
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.FavoritesRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LaunchWindowsInformationRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
@@ -21,8 +22,7 @@ import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedForecast
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.HourlyForecastDetails
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.LocationForecastResponse
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast._LocationForecastTimeseries
-import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation
-import no.uio.ifi.in2000.team_13.ignis.utils.NoNetworkError
+import no.uio.ifi.in2000.team_13.ignis.data.utils.NoNetworkError
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.hours
 

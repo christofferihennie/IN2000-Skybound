@@ -9,8 +9,8 @@ import io.ktor.client.request.headers
 import io.ktor.client.statement.HttpResponse
 import no.uio.ifi.in2000.team_13.ignis.model.isobaricGribForecast.AvailableGribFileResponse
 import no.uio.ifi.in2000.team_13.ignis.service.GribFilesStorage
-import no.uio.ifi.in2000.team_13.ignis.utils.FetchError
-import no.uio.ifi.in2000.team_13.ignis.utils.NoNetworkError
+import no.uio.ifi.in2000.team_13.ignis.data.utils.FetchError
+import no.uio.ifi.in2000.team_13.ignis.data.utils.NoNetworkError
 import java.io.File
 import java.io.InputStream
 import java.net.ConnectException

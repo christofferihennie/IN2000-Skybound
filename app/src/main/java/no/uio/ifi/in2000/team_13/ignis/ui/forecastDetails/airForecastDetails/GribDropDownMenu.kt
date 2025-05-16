@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails
+package no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails.airForecastDetails
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth

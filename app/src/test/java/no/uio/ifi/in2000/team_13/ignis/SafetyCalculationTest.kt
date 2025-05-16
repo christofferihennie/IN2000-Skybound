@@ -1,11 +1,11 @@
 package no.uio.ifi.in2000.team_13.ignis
 
 import kotlinx.coroutines.runBlocking
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast.SafetyCalculation
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast.SafetyCalculation.Parameter
+import no.uio.ifi.in2000.team_13.ignis.data.datasource.locationForecast.SafetyCalculation.SafetyLevel
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.WeatherConditionsRepository
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.WeatherConditions
-import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation
-import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation.Parameter
-import no.uio.ifi.in2000.team_13.ignis.service.SafetyCalculation.SafetyLevel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
