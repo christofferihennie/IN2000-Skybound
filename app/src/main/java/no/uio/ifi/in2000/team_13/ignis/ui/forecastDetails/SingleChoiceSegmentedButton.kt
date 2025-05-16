@@ -15,8 +15,12 @@ import androidx.compose.ui.unit.dp
 
 // Multi choice button for Ground, Air and switching between grib files.
 @Composable
-fun MultiChoiceSegmentedButton(
-    selectedIndex: Int, onIndexChange: (Int) -> Unit, options: List<String>, widthScale: Dp
+fun SingleChoiceSegmentedButton(
+    selectedIndex: Int,
+    onIndexChange: (Int) -> Unit,
+    options: List<String>,
+    widthScale: Dp,
+    optionsEnables: List<Boolean> = options.map { true },
 ) {
     val cornerRadius = 12.dp
     SingleChoiceSegmentedButtonRow(
@@ -48,9 +52,12 @@ fun MultiChoiceSegmentedButton(
                     Text(label, fontWeight = MaterialTheme.typography.labelLarge.fontWeight)
                 },
                 icon = {},
+                enabled = optionsEnables[index],
                 colors = SegmentedButtonDefaults.colors(
                     activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     activeContentColor = MaterialTheme.colorScheme.primary,
+                    disabledInactiveContentColor = MaterialTheme.colorScheme.outlineVariant,
+                    disabledInactiveContainerColor = MaterialTheme.colorScheme.surfaceDim
                 )
             )
         }

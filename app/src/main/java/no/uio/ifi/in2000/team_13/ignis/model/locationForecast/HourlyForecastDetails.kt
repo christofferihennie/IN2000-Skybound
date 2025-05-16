@@ -2,9 +2,10 @@ package no.uio.ifi.in2000.team_13.ignis.model.locationForecast
 
 import kotlinx.datetime.Instant
 
-data class LaunchWindowForecastDetails(
+data class DetailedForecast(
     val fromTime: Instant,
     val toTime: Instant,
+    val isFavorite: Boolean,
     val details: List<HourlyForecastDetails>
 )
 

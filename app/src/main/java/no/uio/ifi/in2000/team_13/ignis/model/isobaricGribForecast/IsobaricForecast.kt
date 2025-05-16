@@ -1,7 +1,5 @@
 import kotlinx.datetime.Instant
-import kotlinx.serialization.Serializable
 
-@Serializable
 data class IsobaricGribForecast(
     val coordinates: Map<String, Double>,
     val time: Instant,
@@ -9,7 +7,6 @@ data class IsobaricGribForecast(
     val forecast: List<IsobaricGribForecastData>
 )
 
-@Serializable
 data class IsobaricGribForecastData(
     val height: Int,
     val temperature: Double?,
@@ -17,10 +14,3 @@ data class IsobaricGribForecastData(
     val windSpeed: Double?,
     val shearWind: Double?,
 )
-
-@Serializable
-data class IsobaricGribForecastTwoPairs(
-    val isobaricGribForecastFirst: IsobaricGribForecast?,
-    val isobaricGribForecastSecond: IsobaricGribForecast?,
-)
-

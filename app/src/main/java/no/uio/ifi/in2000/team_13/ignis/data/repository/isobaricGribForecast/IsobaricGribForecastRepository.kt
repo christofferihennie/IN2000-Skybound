@@ -2,7 +2,6 @@ package no.uio.ifi.in2000.team_13.ignis.data.repository.isobaricGribForecast
 
 import IsobaricGribForecast
 import IsobaricGribForecastData
-import IsobaricGribForecastTwoPairs
 import android.util.Log
 import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.data.datasource.isobaricGribForecast.IsobaricGribForecastDataSource
@@ -172,19 +171,17 @@ class IsobaricGribForecastRepository @Inject constructor(
 
     /**
      * Fetches all available Grib files then finds grib files that overlap
-     * in the time window of timeStart to timeEnd
+     * in the time window of timeStart to timeEnd.
      * It then fetches each grib files data by using getIsobaricGribForecast() method.
      *
-     * @param lat The latitude coordinate of the location
-     * @param lon The longitude coordinate of the location
      * @param timeStart The start time Instant of the time window
      * @param timeEnd The end time Instant of the time window
-     * @return IsobaricGribForecastTwoPairs data class
+     * @return List of Instants representing relevant GRIB file times
      * @throws Exception If an error occurs during data retrieval or processing
      */
     suspend fun findRelevantGrib(
-        lat: Double, lon: Double, timeStart: Instant, timeEnd: Instant
-    ): IsobaricGribForecastTwoPairs = try {
+        timeStart: Instant, timeEnd: Instant
+    ): List<Instant> = try {
         // if check in case the theres not 4 hour time difference in time window
         val newStartTime = if (timeEnd != timeStart + 4.hours) timeEnd - 3.hours
         else timeStart
@@ -192,25 +189,13 @@ class IsobaricGribForecastRepository @Inject constructor(
         val sorted = getAvailableGribFileList().sortedBy { it.params.time }
 
         // Finds 3 hour grib time windows that overlap in the 4 hour time window of ground data
-        val overlapping = sorted.filterIndexed { index, grib ->
+        sorted.filterIndexed { index, grib ->
             val start = grib.params.time
             val end = start + 3.hours
 
             // checks if it lands in time window
             newStartTime < end && timeEnd > start
-        }
-
-        // gets grib file data for all overlapping grib's
-        val gribForecast = overlapping.map { grib ->
-            val forecast = getIsobaricGribForecast(grib.params.time, lat, lon)
-            forecast
-        }
-
-        IsobaricGribForecastTwoPairs(
-            isobaricGribForecastFirst = gribForecast.getOrNull(0),
-            isobaricGribForecastSecond = gribForecast.getOrNull(1),
-        )
-
+        }.map { it.params.time }
     } catch (e: NoNetworkError) {
         Log.w("IsobaricGribForecastRepository", "No network error: ${e.message}")
         throw e
@@ -219,8 +204,15 @@ class IsobaricGribForecastRepository @Inject constructor(
         throw e
     }
 
+    /**
+     * Formats a double value to two decimal places using the default locale.
+     *
+     * @param data The double value to format
+     * @return The value rounded to two decimal places
+     */
     private fun justTwoDecimals(data: Double): Double {
         val locale = Locale.getDefault()
         return String.format(locale, "%.2f", data).toDouble()
     }
 }
+
