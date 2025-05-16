@@ -1,6 +1,6 @@
 # TEAM 13 - Skybound (Project Ignis)
 
-## Group Members
+## Team Members
 - Maria Malmstedt Andersen
 - Markus Thomas Anglero
 - Christopher Frølich-Braathen
