@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import kotlinx.datetime.Instant
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.FavoritesWithLocation
 
@@ -16,19 +17,19 @@ interface FavoritesDao {
     suspend fun getAllFavorites(): List<FavoritesWithLocation>
 
     @Query("DELETE FROM favorites WHERE locationId = :locationId AND launchWindow = :launchWindow")
-    suspend fun deleteByLocationAndTime(locationId: Long, launchWindow: Long)
+    suspend fun deleteByLocationAndTime(locationId: Long, launchWindow: Instant)
 
     @Query("SELECT COUNT(*) FROM favorites WHERE locationId = :locationId AND launchWindow = :launchWindow")
-    suspend fun favoriteExists(locationId: Long, launchWindow: Long): Int
+    suspend fun favoriteExists(locationId: Long, launchWindow: Instant): Int
 
     @Query("UPDATE favorites SET launchWindowColor = :newLaunchWindowColor WHERE locationId = :locationId AND launchWindow = :launchWindow")
     suspend fun updateLaunchWindowColor(
-        locationId: Long, launchWindow: Long, newLaunchWindowColor: String
+        locationId: Long, launchWindow: Instant, newLaunchWindowColor: String
     )
 
     @Transaction
-    @Query("SELECT * FROM location WHERE id = :locationId")
-    suspend fun getFavoritesByLocationId(locationId: Long): List<FavoritesWithLocation>
+    @Query("SELECT * FROM location WHERE id = :locationId LIMIT 1")
+    suspend fun getFavoritesByLocationId(locationId: Long): FavoritesWithLocation
 
     @Insert
     suspend fun insertFavorite(favorite: Favorites)
