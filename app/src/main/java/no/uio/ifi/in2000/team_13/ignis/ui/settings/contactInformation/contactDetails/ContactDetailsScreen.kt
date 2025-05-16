@@ -58,7 +58,7 @@ fun ContactDetailsScreen(
         viewModel.getContactInformation(id)
     }
 
-    val uiState: ContactDetailsViewModel.ContactDetailsUiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsState()
     Log.d("ContactDetailsScreen", "Contact id: $id")
 
     when {
@@ -73,7 +73,7 @@ fun ContactDetailsScreen(
             Text("Error: ${uiState.error}")
         }
 
-        uiState.contactInformation != null -> {
+        uiState.data != null -> {
             ContentDetails(viewModel, dismiss)
         }
 
@@ -88,9 +88,9 @@ fun ContactDetailsScreen(
 fun ContentDetails(
     viewModel: ContactDetailsViewModel = hiltViewModel(), dismiss: () -> Unit
 ) {
-    val uiState: ContactDetailsViewModel.ContactDetailsUiState =
+    val uiState =
         viewModel.uiState.collectAsState().value
-    val contactInformation: ContactInformation? = uiState.contactInformation
+    val contactInformation: ContactInformation? = uiState.data
     var name by remember { mutableStateOf(contactInformation?.name) }
     var phone by remember { mutableStateOf(contactInformation?.phone) }
     var email by remember { mutableStateOf(contactInformation?.email) }
