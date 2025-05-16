@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 enum class ScreenInformation(val label: String) {
     Home("Your favorited launch windows are displayed here, sorted based on the weather criteria you’ve set under Settings → Weather Conditions."),
     ForecastDetails("This is a detailed four-hour ground-level weather forecast to help you assess short-term launch viability."),
-    WeatherForecastAirDetails("This is a detailed view of the forecasted upper-level conditions for your selected time slot. Each time slot is three hours. The conditions shown are altitude, temperature, wind speed, wind shear, and wind direction. They are filtered based on the maximum altitude you’ve set under Settings → Maximum Rocket Altitude."),
+    WeatherForecastAirDetails("This is a detailed view of the forecasted upper-level conditions for your selected time slot. Each time slot is three hours. The conditions shown are altitude, temperature, wind speed, wind shear, and wind direction (indicating the direction toward which the wind is blowing). They are filtered based on the maximum altitude you’ve set under Settings → Maximum Rocket Altitude."),
     LaunchWindowGreen("These time slots meet all your launch criteria. Conditions are optimal for a launch."),
     LaunchWindowYellow("These time slots partially meet your criteria. A launch may be possible, but reevaluation is advised."),
     LaunchWindowRed("These time slots do not meet your criteria. A launch is not recommended."),
