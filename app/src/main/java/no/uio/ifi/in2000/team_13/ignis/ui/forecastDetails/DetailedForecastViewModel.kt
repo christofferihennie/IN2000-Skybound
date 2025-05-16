@@ -12,9 +12,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Instant
+import no.uio.ifi.in2000.team_13.ignis.data.repository.database.FavoritesRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.database.LocationsRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.isobaricGribForecast.IsobaricGribForecastRepository
 import no.uio.ifi.in2000.team_13.ignis.data.repository.locationForecast.LocationForecastRepository
+import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Favorites
 import no.uio.ifi.in2000.team_13.ignis.model.databaseTables.Location
 import no.uio.ifi.in2000.team_13.ignis.model.locationForecast.DetailedForecast
 import no.uio.ifi.in2000.team_13.ignis.utils.NoNetworkError
@@ -25,6 +27,7 @@ import javax.inject.Inject
 class DetailedForecastViewModel @Inject constructor(
     private val locationForecastRepository: LocationForecastRepository,
     private val locationsRepository: LocationsRepository,
+    private val favoritesRepository: FavoritesRepository,
     private val isobaricGribForecastRepository: IsobaricGribForecastRepository,
 ) : ViewModel() {
 
@@ -135,6 +138,36 @@ class DetailedForecastViewModel @Inject constructor(
             _snackbarMessages.emit("Error fetching air forecast")
         } finally {
             _groundLocationForecastUiState.update { it.copy(isLoading = false) }
+        }
+    }
+
+    /**
+     * Toggles the favorite status of the launch window.
+     */
+    fun toggleFavorite() = viewModelScope.launch {
+        val launchWindow = _groundLocationForecastUiState.value.data
+        if (launchWindow == null) {
+            _snackbarMessages.emit("No launch window available")
+            return@launch
+        }
+        if (launchWindow.isFavorite == true) {
+            _groundLocationForecastUiState.update { state ->
+                state.copy(data = state.data?.copy(isFavorite = false))
+            }
+            favoritesRepository.removeFavoriteByFields(
+                _location.value.id, launchWindow.fromTime
+            )
+        } else {
+            _groundLocationForecastUiState.update { state ->
+                state.copy(data = state.data?.copy(isFavorite = true))
+            }
+            favoritesRepository.addFavoriteIfNotExists(
+                Favorites(
+                    locationId = _location.value.id,
+                    launchWindow = launchWindow.fromTime.toEpochMilliseconds(),
+                    launchWindowColor = launchWindow.safetyResult.safetyLevel.toString()
+                )
+            )
         }
     }
 }

@@ -44,7 +44,6 @@ fun ContactCard(contact: ContactInformation, navigateToContact: (Long) -> Unit) 
                 Text(contact.phone, style = MaterialTheme.typography.bodyMedium)
                 Text(contact.email, style = MaterialTheme.typography.bodyMedium)
             }
-
         }
         Icon(
             Icons.Outlined.ChevronRight, contentDescription = "Navigate to contact, ${contact.name}"

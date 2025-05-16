@@ -53,6 +53,7 @@ fun HomeScreen(
     }
 
     LaunchedEffect(Unit) {
+        viewModel.fetchLaunchWindows()
         viewModel.snackbarMessages.collect { message ->
             val noNetwork = snackbarHostState.showSnackbar(message, "Try Again")
             if (noNetwork == SnackbarResult.ActionPerformed) {

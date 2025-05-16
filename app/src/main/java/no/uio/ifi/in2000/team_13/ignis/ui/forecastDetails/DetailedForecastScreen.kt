@@ -109,7 +109,7 @@ fun TestingDetailedForecastScreen(
                     )
                 }
                 IconButton(
-                    onClick = {}) {
+                    onClick = { viewModel.toggleFavorite() }) {
                     Icon(
                         modifier = Modifier.size(32.dp),
                         imageVector = if (groundLocationForeCastUiState.data?.isFavorite == true) Icons.Default.Star else Icons.Default.StarBorder,

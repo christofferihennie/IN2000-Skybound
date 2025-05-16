@@ -65,7 +65,6 @@ class HomeScreenViewModel @Inject constructor(
 
     init {
         fetchLaunchWindowsRange()
-        fetchLaunchWindows()
         fetchFavoriteLaunchWindows()
     }
 

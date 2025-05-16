@@ -386,6 +386,22 @@ class LocationForecastRepository @Inject constructor(
         val launchWindow: List<_LocationForecastTimeseries> =
             groupForecastIntoGroups(locationForecastAtActiveLocation.first).first { it.first().time == time }
 
+        val launchWindowDetails = calculateAverages(launchWindow)
+        val safetyStatus: SafetyCalculation.SafetyResult =
+            safetyCalculation.calculateSafetyLevel(
+                temperature = launchWindowDetails.temperature.toDouble(),
+                humidity = launchWindowDetails.humidity.toDouble(),
+                windSpeed = launchWindowDetails.windStrength.toDouble(),
+                windSpeedOfGust = launchWindowDetails.windGustStrength.toDouble(),
+                precipitationAmount = launchWindowDetails.precipitationAmount,
+                fogFraction = launchWindowDetails.fogFraction,
+                dewPoint = launchWindowDetails.dewPoint,
+                cloudCoverageLow = launchWindowDetails.cloudFractionLow,
+                cloudCoverageMedium = launchWindowDetails.cloudFractionMedium,
+                cloudCoverageHigh = launchWindowDetails.cloudFractionHigh
+            )
+
+
         launchWindow.map {
             HourlyForecastDetails(
                 time = it.time,
@@ -413,6 +429,7 @@ class LocationForecastRepository @Inject constructor(
                 isFavorite = favoritesRepository.isFavorite(
                     locationForecastAtActiveLocation.second.id, launchWindow.first().time
                 ),
+                safetyResult = safetyStatus,
                 details = details
             )
         }
