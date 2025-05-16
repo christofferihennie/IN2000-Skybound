@@ -106,7 +106,7 @@ class ReadIsobaricGribData @Inject constructor() {
     fun readIsobaricGribFileForecastAtLocation(
         gribFile: File, lat: Double, lon: Double
     ): List<MeteorologyData> {
-        val forecastData: MutableList<MeteorologyData> = mutableListOf()
+        var forecastData: MutableList<MeteorologyData> = mutableListOf()
 
         try {
             GridDataset.open(gribFile.absolutePath).use { dataset ->
@@ -150,12 +150,14 @@ class ReadIsobaricGribData @Inject constructor() {
                     }
                 }
 
+                forecastData = forecastData.sortedByDescending { it.pressureLevel }.toMutableList()
+
                 // Calculate shear wind for each level
                 forecastData.forEachIndexed { index, data ->
-                    if (index == 0) return@forEachIndexed
+                    if (index == forecastData.size - 1) return@forEachIndexed
 
-                    val lowerLevel = forecastData[index - 1]
-                    val upperLevel = data
+                    val upperLevel = forecastData[index + 1]
+                    val lowerLevel = data
 
                     // Assume pressure level at ground is 1013.25 hPa
                     val pressureAtGroundLevel = 1013.25
@@ -177,7 +179,7 @@ class ReadIsobaricGribData @Inject constructor() {
                         ).toInt()
                     )
 
-                    forecastData[index] = upperLevel.copy(shearWind = shearWind)
+                    forecastData[index + 1] = upperLevel.copy(shearWind = shearWind)
                 }
             }
         } catch (e: Exception) {
@@ -272,18 +274,9 @@ class ReadIsobaricGribData @Inject constructor() {
 
         val geoCS = grid.coordinateSystem
 
-        // Get grid information for debugging
-        val gridBounds =
-            "Lat: [${geoCS.yHorizAxis.minValue}-${geoCS.yHorizAxis.maxValue}], " +
-                    "Lon: [${geoCS.xHorizAxis.minValue}-${geoCS.xHorizAxis.maxValue}]"
-        Log.d(
-            "ReadIsobaricGribData",
-            "Grid bounds: $gridBounds, Point: ${point.latitude}, ${point.longitude}",
-        )
 
         // Try with original coordinates
         var dataIndex = geoCS.findXYindexFromLatLon(point.latitude, point.longitude, null)
-        Log.d("ReadIsobaricGribData", "XYIndex: ${dataIndex[0]}, ${dataIndex[1]}")
 
 
         // If not found, try with normalized longitude
