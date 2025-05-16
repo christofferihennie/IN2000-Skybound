@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team_13.ignis.ui.forecastDetails
 
 import IsobaricGribForecast
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -127,11 +128,11 @@ class DetailedForecastViewModel @Inject constructor(
                     )
                 }
             }
-
         } catch (_: NoNetworkError) {
             _snackbarMessages.emit("No network connection. Please try again later.")
         } catch (e: Exception) {
-            _snackbarMessages.emit("Error fetching air forecast: ${e.message}")
+            Log.w("DetailedForecastViewModel", "Error fetching GRIB files: ${e.message}")
+            _snackbarMessages.emit("Error fetching air forecast")
         } finally {
             _groundLocationForecastUiState.update { it.copy(isLoading = false) }
         }
